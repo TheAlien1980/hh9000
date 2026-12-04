@@ -629,7 +629,7 @@ themeApply();
     <label class="f" for="ecoMode">Strom sparen</label>
     <select id="ecoMode"><option value="0">Aus</option><option value="1">Automatisch bei niedriger Spannung</option><option value="2">Immer, wenn die Heizung aus ist</option></select>
     <div id="ecoVoltRow"><label class="f" for="ecoVolt">Automatisch unter (V)</label><input type="number" id="ecoVolt" step="0.1" min="10.5" max="13.5"></div>
-    <div class="kv stack" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
+    <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
     <p class="hint">Solange die Heizung aus ist und niemand das Display bedient, spart der ESP Strom: WLAN im Stromsparbetrieb, langsamerer Prozessor, Display-Controller und LED-Ring aus. Die Heizung wird nur noch alle 3 Minuten kurz abgefragt, dazwischen kann ihre Elektronik schlafen (solange die Weboberfläche offen ist, laufend). <b>Er bleibt im WLAN und über den Fernzugriff erreichbar</b> – Wochenplan, Timer und Home Assistant funktionieren weiter, die Seite reagiert nur etwas träger. Drehen, Drücken oder Tippen am Display weckt ihn sofort. Am Display unter Menü › Sparmodus ein- und ausschaltbar.</p>
   </div>
   <div class="card" id="bkCard">
@@ -1727,7 +1727,7 @@ function setSummaries(){
 }
 // Sparmodus
 function ecoUI(){const m=+$('ecoMode').value;$('ecoVoltRow').hidden=m!=1;const e=S&&S.eco;
-  $('ecoState').textContent=!e?'–':e.active?'spart Strom (Display aus, Heizung aus)':m==0?'aus':e.low?'Batterie niedrig – spart, sobald das Display aus ist':m==2?'an – spart, sobald Display und Heizung aus sind':'bereit (spart erst bei niedriger Spannung)'}
+  $('ecoState').textContent=!e?'–':e.active?'spart Strom':m==0?'aus':e.low?'bereit (Batterie niedrig)':m==2?'bereit':'wartet auf niedrige Spannung'}
 $('ecoMode').onchange=()=>{ecoUI();autoSave('eco',{ecoMode:+$('ecoMode').value},'Sparmodus gespeichert',100)};
 $('ecoVolt').onchange=()=>{const v=+$('ecoVolt').value;if(!(v>=10.5&&v<=13.5))return toast('Spannung: 10,5–13,5 V');autoSave('ecov',{ecoVolt:v},'Sparmodus gespeichert')};
 // Sichern & Wiederherstellen
