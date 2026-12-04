@@ -1,7 +1,7 @@
 {
- "version": "3.19.1",
+ "version": "3.19.2",
  "file": "firmware.bin",
- "size": 1883856,
- "sha256": "059644da9b3cc6375b421bf64d6d7a0af423cc3888780e04d597960644e10ed4",
- "notes": "Sparmodus: kurzer Status (spart Strom / bereit / aus)"
+ "size": 1883632,
+ "sha256": "95306f3e3cd4b7effe3462fa5f096d1b80dbfc6202b98960b9f9d3330f701f7c",
+ "notes": "Sicherheit: Backup nur über die eigene Oberfläche und Passwörter nur auf Anforderung; Wetter/Standort nur per HTTPS mit Zertifikatsprüfung"
 }
