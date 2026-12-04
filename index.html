@@ -242,7 +242,9 @@ nav button svg{width:24px;height:24px}
 nav button.act{color:var(--txt)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--toast-fg);border:1px solid var(--toast-line);padding:11px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:30;font-size:14px;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
-.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;align-items:baseline}
+.kv>b{text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:minmax(0,1fr);gap:2px}.kv.stack>b{text-align:left}
 .kv span{color:var(--mut)}
 pre{background:var(--pre-bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11.5px;line-height:1.5;max-height:300px;overflow:auto;white-space:pre-wrap;margin:10px 0 0;color:var(--pre-fg)}
 .err{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -627,7 +629,7 @@ themeApply();
     <label class="f" for="ecoMode">Strom sparen</label>
     <select id="ecoMode"><option value="0">Aus</option><option value="1">Automatisch bei niedriger Spannung</option><option value="2">Immer, wenn die Heizung aus ist</option></select>
     <div id="ecoVoltRow"><label class="f" for="ecoVolt">Automatisch unter (V)</label><input type="number" id="ecoVolt" step="0.1" min="10.5" max="13.5"></div>
-    <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
+    <div class="kv stack" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
     <p class="hint">Solange die Heizung aus ist und niemand das Display bedient, spart der ESP Strom: WLAN im Stromsparbetrieb, langsamerer Prozessor, Display-Controller und LED-Ring aus. Die Heizung wird nur noch alle 3 Minuten kurz abgefragt, dazwischen kann ihre Elektronik schlafen (solange die Weboberfläche offen ist, laufend). <b>Er bleibt im WLAN und über den Fernzugriff erreichbar</b> – Wochenplan, Timer und Home Assistant funktionieren weiter, die Seite reagiert nur etwas träger. Drehen, Drücken oder Tippen am Display weckt ihn sofort. Am Display unter Menü › Sparmodus ein- und ausschaltbar.</p>
   </div>
   <div class="card" id="bkCard">

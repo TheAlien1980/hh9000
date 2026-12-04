@@ -1,7 +1,7 @@
 {
- "version": "3.18.2",
+ "version": "3.18.3",
  "file": "firmware.bin",
- "size": 1881008,
- "sha256": "5578f378440de3d4018c8301e47037e2929558c05ab3c4638cebe5d222e10e29",
- "notes": "Online-Update: „Jetzt prüfen“ zeigt sofort das neue Ergebnis statt der vorherigen Prüfung"
+ "size": 1881056,
+ "sha256": "1f46d5743f5273f7c6cb2e5aa65ab6dc59a5350a2910beb8334f02e425a68ca9",
+ "notes": "Weboberfläche: lange Werte brechen sauber um, Sparmodus-Status unter der Überschrift"
 }
