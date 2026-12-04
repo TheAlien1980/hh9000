@@ -1,7 +1,7 @@
 {
- "version": "3.18.1",
+ "version": "3.18.2",
  "file": "firmware.bin",
- "size": 1880976,
- "sha256": "c811e4526acb8e2432a413a6a7f862c83d4ae720b73209ce2b620823a2a34955",
- "notes": "Protokoll: Anzeige nur seit der letzten Firmware-Version; MQTT trennt bei kurzen WLAN-Aussetzern nicht mehr still (keine doppelte Verbindung)"
+ "size": 1881008,
+ "sha256": "5578f378440de3d4018c8301e47037e2929558c05ab3c4638cebe5d222e10e29",
+ "notes": "Online-Update: „Jetzt prüfen“ zeigt sofort das neue Ergebnis statt der vorherigen Prüfung"
 }
