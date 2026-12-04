@@ -505,7 +505,7 @@ themeApply();
     <p class="hint">„Sperre aufheben“ ist nur aktiv, wenn sich die Heizung nach wiederholten Störungen gesperrt hat. Es löscht den Fehlerspeicher – vorher die Ursache beheben (z.B. tanken), sonst sperrt sie sich wieder.</p>
   </div>
 <div class="card">
-    <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
+    <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logVer">Nur seit der letzten Firmware-Version</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
     <p class="hint st" id="logInfo"></p>
     <pre id="log">–</pre>
     <div class="row"><button class="btn small sec" id="logShare">Teilen / Speichern</button></div>
@@ -890,7 +890,7 @@ function mock(p,b){
     if(M.fo.st=='load'){M.fo.got+=300000;if(M.fo.got>=1870000){M.fo.got=1870000;M.fo.st='none';M.fo.inst=1}}
     return{ok:true,state:M.fo.st,cur:M.fo.inst?'3.17.1':'3.17.0',latest:'3.17.1',newer:!M.fo.inst,notes:'Demo-Änderungen',size:1870000,got:M.fo.got,checkedAgo:M.fo.st=='idle'?null:5,heaterOn:false}}
   if(p=='/api/system')return b&&b.rollback?{ok:true}:{fw:'2.2.0 (Demo)',reset:'Firmware-Update (Weboberfläche)',resetAt:'29.11.2026 22:33',uptime:188460,confirmed:true,rollback:true,prev:'2.1.0 (Nov 24 2026 10:12:44)'};
-  if(p=='/api/log'){M.logN=(M.logN||3)+1;const l=[];for(let i=M.logN;i>0;i--)l.push('23.11. 18:'+pad(i%60)+':00  Demo-Eintrag '+i);return{log:l.slice(0,150),seq:M.logN,prev:['23.11. 07:12:40  Demo: Heizen gestartet (Display)','23.11. 07:12:02  Demo: Start: 3.5.0, Grund: Einschalten','──────── Neustart ────────']}}
+  if(p=='/api/log'){M.logN=(M.logN||3)+1;const l=[];for(let i=M.logN;i>0;i--)l.push('23.11. 18:'+pad(i%60)+':00  Demo-Eintrag '+i);return{log:l.slice(0,150),seq:M.logN,prev:['23.11. 07:12:40  Demo: Heizen gestartet (Display)','23.11. 07:12:02  Firmware aktualisiert: 3.4.0 → 3.5.0 (Demo)','23.11. 07:12:02  Demo: Start: 3.5.0, Grund: Firmware-Update','──────── Neustart ────────','23.11. 06:50:11  Demo: alter Eintrag vor dem Update','──────── Neustart ────────']}}
   if(p=='/api/unlock'){M.locked=false;M.fault=undefined;return{ok:true,msg:'Sperre aufgehoben – die Heizung kann wieder gestartet werden'}}
   if(p=='/api/fault/ack'){M.fault=undefined;return{ok:true}}
   if(p=='/api/errors')return{ok:true,errors:[{code:'0x02',text:'Kein Start',count:1,detail:{flags:0,count:1,state:0x2e,stateText:'Glühen',temp:-6,voltage:11.94,hours:697,minutes:12}},{code:'0x88',text:'Dosierpumpe Unterbrechung',count:2,raw:'02 88 01'}]};
@@ -1551,7 +1551,7 @@ $('hostSave').onclick=()=>{const h=$('sHost').value.trim();if(!/^[A-Za-z0-9-]{1,
   cardSave('host','hostSave',{host:h},'Hostname gespeichert')};
 $('wClear').onclick=async()=>{if(!confirm('Passwortschutz der Weboberfläche entfernen?'))return;await api('/api/settings',{clearWebPass:true});toast('Passwortschutz entfernt');DIRTY.acc=false;$('accSave').disabled=true;loadSettings()};
 // Protokoll: "Leeren" blendet nur bisherige Zeilen aus (wie cls), der ESP behält sie (max. 150 Zeilen)
-let LOG={log:[],seq:0},logClr=0,logClrLine='';try{logClr=+localStorage.getItem('sh_logclr')||0;logClrLine=localStorage.getItem('sh_logclrline')||''}catch(e){}
+let LOG={log:[],seq:0},logClr=0,logClrLine='',logVer=false;try{logClr=+localStorage.getItem('sh_logclr')||0;logClrLine=localStorage.getItem('sh_logclrline')||'';logVer=localStorage.getItem('sh_logver')==='1'}catch(e){}
 function logVisible(){
   // Zeilennummer beginnt nach jedem Neustart (oder auf einem neuen Board) wieder bei 0: alte "Leeren"-Marke verwerfen
   if(LOG.seq&&logClr>LOG.seq){logClr=0;try{localStorage.removeItem('sh_logclr')}catch(e){}}
@@ -1561,7 +1561,14 @@ function logVisible(){
 function logPrev(){let p=LOG.prev||[];
   if(logClrLine){if((LOG.log||[]).includes(logClrLine))p=[];else{const k=p.indexOf(logClrLine);if(k>=0)p=p.slice(0,k)}}
   return p.length?['','──── vor dem letzten Neustart ────'].concat(p):[]}
-function logShow(){const v=logVisible().concat(logPrev());if(LOG.more)v.push('','… ältere Einträge: im WLAN direkt über die IP des ESP abrufen (über den Fernzugriff nur die neuesten).');
+function logShow(){let v=logVisible().concat(logPrev()),cut=false;
+  // "Nur seit der letzten Firmware-Version": neueste Zeile "Firmware aktualisiert" samt den übrigen Startzeilen
+  // dieses Neustarts (bis zur nächsten Trennlinie)
+  if(logVer){const k=v.findIndex(l=>/Firmware aktualisiert:/.test(l));
+    if(k>=0){const j=v.findIndex((l,i)=>i>k&&(l===''||/^─+ /.test(l)));v=v.slice(0,j<0?v.length:j);cut=true}}
+  if(LOG.more&&!cut)v.push('','… ältere Einträge: im WLAN direkt über die IP des ESP abrufen (über den Fernzugriff nur die neuesten).');
+  if(logVer)v.unshift(cut?'(nur Einträge seit der letzten Firmware-Version)':'(kein Firmware-Wechsel in den geladenen Einträgen – alles wird angezeigt)','');
+  $('logVer').textContent=logVer?'Seit letzter Version ✓':'Nur seit der letzten Firmware-Version';
   $('log').textContent=v.join('\n')||(logClr||logClrLine?'(geleert – neue Einträge erscheinen hier)':'–')}
 // Systeminfo: letzter Neustart, vorherige Firmware, Rückfall
 let SYS=null;
@@ -1579,7 +1586,8 @@ async function logLoad(){if(logBusy)return;logBusy=true;
 // läuft automatisch, solange die Seite offen ist
 setInterval(()=>{if(!document.hidden&&$('log').offsetParent)logLoad()},REMOTE?20000:5000);
 $('logCls').onclick=()=>{logClr=LOG.seq||0;logClrLine=(LOG.log&&LOG.log[0])||(LOG.prev&&LOG.prev[0])||'';try{localStorage.setItem('sh_logclr',logClr);localStorage.setItem('sh_logclrline',logClrLine)}catch(e){}logShow();toast('Anzeige geleert')};
-$('logAll').onclick=()=>{logClr=0;logClrLine='';try{localStorage.removeItem('sh_logclr');localStorage.removeItem('sh_logclrline')}catch(e){}logShow();toast('Alles wird angezeigt')};
+$('logVer').onclick=e=>{logVer=!logVer;try{localStorage.setItem('sh_logver',logVer?'1':'0')}catch(x){}logShow();toast(logVer?'Nur Einträge seit der letzten Firmware-Version':'Alles wird angezeigt')};
+$('logAll').onclick=()=>{logClr=0;logClrLine='';logVer=false;try{localStorage.removeItem('sh_logclr');localStorage.removeItem('sh_logclrline');localStorage.removeItem('sh_logver')}catch(e){}logShow();toast('Alles wird angezeigt')};
 $('logShare').onclick=async()=>{await logLoad();const t=(LOG.log||[]).concat(logPrev()).join('\n');if(!t){toast('Protokoll ist leer');return}
   saveFile(`hh9000-protokoll-${stamp()}.txt`,t+'\n','text/plain')};
 let errAt=0;

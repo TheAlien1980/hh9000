@@ -1,7 +1,7 @@
 {
- "version": "3.18.0",
+ "version": "3.18.1",
  "file": "firmware.bin",
- "size": 1880240,
- "sha256": "ff4c423225c9de16bfdb9bc4a23bb4c90f57e47292d5e88f80fedb5386e7f761",
- "notes": "Zugangsdaten nicht mehr in der Firmware (WLAN, Web-Passwort im Gerät gespeichert), zufälliges Setup-WLAN-Passwort je Gerät (steht am Display)"
+ "size": 1880976,
+ "sha256": "c811e4526acb8e2432a413a6a7f862c83d4ae720b73209ce2b620823a2a34955",
+ "notes": "Protokoll: Anzeige nur seit der letzten Firmware-Version; MQTT trennt bei kurzen WLAN-Aussetzern nicht mehr still (keine doppelte Verbindung)"
 }
