@@ -510,7 +510,7 @@ themeApply();
     <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logVer">Nur seit der letzten Firmware-Version</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
     <p class="hint st" id="logInfo"></p>
     <pre id="log">–</pre>
-    <div class="row"><button class="btn small sec" id="logShare">Teilen / Speichern</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small sec" id="logShare" title="Ganzes Protokoll als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit letztem Update kopieren</button></div>
   </div>
   </div>
   <div class="spage" data-sp="verbindung" hidden>
@@ -652,7 +652,9 @@ themeApply();
       <p class="hint" id="foMsg" aria-live="polite">–</p>
       <div class="prog" id="foProg" hidden><i id="foBar"></i></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" id="foCheck">Jetzt prüfen</button><button class="btn" id="foGo" hidden>Installieren</button></div>
-      <p class="hint">Der ESP prüft einmal am Tag selbst, ob es eine neue Version gibt. Installiert wird nur, wenn du hier tippst, und nur bei ausgeschalteter Heizung. Klappt auch über den Fernzugriff.</p>
+      <div class="row" style="margin:12px 0 0"><div><b>Automatisch installieren</b><p class="hint" style="margin-top:2px" id="foAutoHint">Neue Versionen selbst installieren – nur wenn die Heizung aus ist und in der nächsten Stunde kein Start geplant ist (Wochenplan, Timer, „Warm um“). Eine Version, von der du „Zur vorherigen Version zurück“ gewählt hast, wird nie automatisch installiert.</p></div><label class="toggle"><input type="checkbox" id="foAuto"><span></span></label></div>
+      <p class="hint" id="foAutoSt" hidden></p>
+      <p class="hint">Der ESP prüft einmal am Tag selbst (mit „Automatisch installieren“ alle 6 h) und jedes Mal, wenn du diese Seite oder „Zustand &amp; Diagnose“ öffnest. Klappt auch über den Fernzugriff.</p>
     </div>
     <div id="fwLocal">
       <label class="f" for="fwFile">Oder Datei hochladen (.bin)</label>
@@ -1277,7 +1279,7 @@ async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   $('wxPlace').textContent=s.wxPlace||(s.wxLat!=null?s.wxLat.toFixed(2)+', '+s.wxLon.toFixed(2):'nicht gesetzt');
   $('dSrc').value=s.depSource??0;$('dMax').value=s.depMax??60;$('dAfter').value=s.depAfter??10;if(Array.isArray(s.depCurve)&&s.depCurve.length==10)DC=s.depCurve.slice();dDraw();
   $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
-  $('bProt').checked=s.battProt!==false;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
+  $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
   if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
   $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %'}setSummaries()}catch(e){}}
 const BPRE={0:[12.2,11.9,'Blei (Nass), Ruhespannung: 12,7 V voll · 12,2 V ≈ 50 % (tiefer schadet bei häufiger Entladung) · 11,9 V ≈ 20 %.'],
@@ -1297,10 +1299,14 @@ function foShow(r){const g=$('foGo'),m=$('foMsg'),pr=$('foProg');clearTimeout(fo
     err:'Fehler: '+(r.error||'unbekannt')+(r.newer?' · Version '+r.latest+' liegt bereit.':'')}[r.state]||'–';
   m.textContent=t;pr.hidden=r.state!='load'&&r.state!='done';$('foBar').style.width=(r.state=='done'?100:r.size?r.got/r.size*100:0)+'%';
   g.hidden=!(r.newer&&(r.state=='avail'||r.state=='err'));g.textContent='Version '+r.latest+' installieren';g.disabled=busy;$('foCheck').disabled=busy||r.state=='done';
+  const as=$('foAutoSt');as.hidden=!(r.auto&&(r.autoWhy||r.blocked));as.textContent=r.autoWhy?'Automatisch: '+r.autoWhy+'.':r.blocked?'Version '+r.blocked+' wurde zurückgenommen und wird nicht automatisch installiert.':'';
   if(busy)foTimer=setTimeout(foLoad,REMOTE?2500:1000);
   if(r.state=='done'&&!r.heaterOn&&!foReload){foReload=1;if(REMOTE)foTimer=setTimeout(()=>{foReload=0;foLoad()},30000);else setTimeout(()=>location.reload(),25000)}
   else if(r.state=='done')foTimer=setTimeout(foLoad,10000)}
 async function foLoad(a){try{const r=await api('/api/fwonline',a?{action:a}:undefined);foShow(r);return r}catch(e){$('foMsg').textContent='Fehler: '+e.message;$('foCheck').disabled=false;$('foGo').disabled=false}}
+$('foAuto').onchange=()=>autoSave('fwauto',{fwAuto:$('foAuto').checked},$('foAuto').checked?'Automatische Updates an':'Automatische Updates aus',100);
+// beim Öffnen von System bzw. Zustand & Diagnose: neu prüfen, wenn die letzte Prüfung über 1 min her ist
+async function foAutoCheck(){const r=await foLoad();if(r&&r.state!='check'&&r.state!='load'&&r.state!='done'&&(r.checkedAgo==null||r.checkedAgo>60))foLoad('check')}
 $('foCheck').onclick=()=>{$('foMsg').textContent='Prüfe auf GitHub …';$('foCheck').disabled=true;foLoad('check')};
 $('foGo').onclick=()=>{const v=$('foGo').textContent.replace(/^Version | installieren$/g,'');
   if(S&&S.mode!=='off')return toast('Bitte die Heizung zuerst ausschalten');
@@ -1563,11 +1569,12 @@ function logVisible(){
 function logPrev(){let p=LOG.prev||[];
   if(logClrLine){if((LOG.log||[]).includes(logClrLine))p=[];else{const k=p.indexOf(logClrLine);if(k>=0)p=p.slice(0,k)}}
   return p.length?['','──── vor dem letzten Neustart ────'].concat(p):[]}
+function verCut(v){const k=v.findIndex(l=>/Firmware aktualisiert:/.test(l));if(k<0)return{v,cut:false};
+  const j=v.findIndex((l,i)=>i>k&&(l===''||/^─+ /.test(l)));return{v:v.slice(0,j<0?v.length:j),cut:true}}
 function logShow(){let v=logVisible().concat(logPrev()),cut=false;
   // "Nur seit der letzten Firmware-Version": neueste Zeile "Firmware aktualisiert" samt den übrigen Startzeilen
   // dieses Neustarts (bis zur nächsten Trennlinie)
-  if(logVer){const k=v.findIndex(l=>/Firmware aktualisiert:/.test(l));
-    if(k>=0){const j=v.findIndex((l,i)=>i>k&&(l===''||/^─+ /.test(l)));v=v.slice(0,j<0?v.length:j);cut=true}}
+  if(logVer){const r=verCut(v);v=r.v;cut=r.cut}
   if(LOG.more&&!cut)v.push('','… ältere Einträge: im WLAN direkt über die IP des ESP abrufen (über den Fernzugriff nur die neuesten).');
   if(logVer)v.unshift(cut?'(nur Einträge seit der letzten Firmware-Version)':'(kein Firmware-Wechsel in den geladenen Einträgen – alles wird angezeigt)','');
   $('logVer').textContent=logVer?'Seit letzter Version ✓':'Nur seit der letzten Firmware-Version';
@@ -1592,6 +1599,11 @@ $('logVer').onclick=e=>{logVer=!logVer;try{localStorage.setItem('sh_logver',logV
 $('logAll').onclick=()=>{logClr=0;logClrLine='';logVer=false;try{localStorage.removeItem('sh_logclr');localStorage.removeItem('sh_logclrline');localStorage.removeItem('sh_logver')}catch(e){}logShow();toast('Alles wird angezeigt')};
 $('logShare').onclick=async()=>{await logLoad();const t=(LOG.log||[]).concat(logPrev()).join('\n');if(!t){toast('Protokoll ist leer');return}
   saveFile(`hh9000-protokoll-${stamp()}.txt`,t+'\n','text/plain')};
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}}
+// Einträge seit dem letzten Firmware-Update (unabhängig von "Leeren"/Filter der Anzeige) – z.B. zum Einfügen in einen Chat
+$('logCopyVer').onclick=async()=>{await logLoad();const all=(LOG.log||[]).concat(LOG.prev&&LOG.prev.length?['','──── vor dem letzten Neustart ────'].concat(LOG.prev):[]);
+  const r=verCut(all);if(!r.v.length){toast('Protokoll ist leer');return}
+  await copyText(r.v.join('\n')+'\n');toast(r.cut?`${r.v.filter(l=>/^\d/.test(l)).length} Einträge seit dem letzten Update kopiert`:'Kein Update in den geladenen Einträgen – alles kopiert')};
 let errAt=0;
 async function errLoad(){$('errInfo').textContent='Lese Fehlerspeicher …';let r;
   try{r=await api('/api/errors')}catch(e){r={ok:false,error:e.message}}
@@ -1634,7 +1646,7 @@ $('scBtn').onclick=async()=>{if(scBusy)return;scBusy=true;$('scBtn').disabled=tr
     const n=Object.values(r).filter(v=>v!=null).length;$('scInfo').textContent=`${n} Messwerte gefunden.`+(SC.length==1?' Für den Vergleich nach ein paar Minuten nochmal scannen.':'');scRender()}
   catch(e){$('scInfo').textContent='Fehler: '+e.message}finally{scBusy=false;$('scBtn').disabled=false}};
 $('scCopy').onclick=async()=>{const t=$('scOut').textContent;if(!t){toast('Noch kein Scan');return}
-  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Kopiert')};
+  await copyText(t);toast('Kopiert')};
 $('scClear').onclick=()=>{SC=[];scRender()};
 
 /* ---------- W-Bus mithören ---------- */
@@ -1686,7 +1698,7 @@ $('restart').onclick=async()=>{if(!confirm('HH9000 neu starten?'))return;await a
 /* ---------- Einstellungen: Übersicht und Unterseiten ---------- */
 let SET=null;
 function spShow(k){document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.sp!=k);$('setHome').hidden=!!k;window.scrollTo(0,0);
-  if(k=='zustand'){logLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad()}if(!k)setSummaries()}
+  if(k=='zustand'){logLoad();foAutoCheck();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foAutoCheck()}if(!k)setSummaries()}
 document.querySelectorAll('.srow').forEach(b=>b.onclick=()=>{try{history.pushState({sp:b.dataset.sp},'','#'+b.dataset.sp)}catch(e){}spShow(b.dataset.sp)});
 document.querySelectorAll('.spback').forEach(b=>b.onclick=()=>{if(history.state&&history.state.sp)history.back();else spShow('')});
 window.addEventListener('popstate',e=>{if($('tab-set').classList.contains('act'))spShow(e.state&&e.state.sp||'')});

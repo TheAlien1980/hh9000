@@ -1,7 +1,7 @@
 {
- "version": "3.18.3",
+ "version": "3.19.0",
  "file": "firmware.bin",
- "size": 1881056,
- "sha256": "1f46d5743f5273f7c6cb2e5aa65ab6dc59a5350a2910beb8334f02e425a68ca9",
- "notes": "Weboberfläche: lange Werte brechen sauber um, Sparmodus-Status unter der Überschrift"
+ "size": 1883904,
+ "sha256": "927cd5578efd736844565ec3f02c3d487d91b1df92b8be4fc494bd0d176c37de",
+ "notes": "Automatisch installieren (Heizung aus, kein Start in der nächsten Stunde, nie eine zurückgenommene Version); Prüfung beim Öffnen von System und Zustand & Diagnose; Protokoll: alles teilen oder seit letztem Update kopieren"
 }
