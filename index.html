@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Heizmeister Hagena 9000</title>
+<meta name="apple-mobile-web-app-title" content="Heizmeister">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--app-w:560px;--r:20px;color-scheme:dark;
+/* Dunkel (Standard, echtes Schwarz) */
+--bg:#000;--bg-img:none;--card:#0c0c0d;--card2:#151517;--line:#1f1f22;--txt:#f4f4f5;--mut:#8b8b92;--dim:#55555c;
+--heat:#ff6b1a;--heat2:#ff9a3c;--vent:#33a6ff;--ok:#33d17a;--bad:#ff4d4f;--warn:#ffc857;
+--btn-bg:#fff;--btn-fg:#000;--press:#222;--focus:#555;--seg-act:#2a2a2e;--toggle-off:#2a2a2e;--mbtn-off:#444;
+--danger-line:#3a1416;--danger-press:#1d0b0b;--tactive-bg:linear-gradient(135deg,#1a0f05,#0c0c0d);--tactive-line:#3a2310;
+--overlay:rgba(0,0,0,.7);--sheet:#0c0c0d;--grab:#333;--nav-bg:rgba(0,0,0,.92);--toast-bg:#1c1c1f;--toast-line:#333;--toast-fg:#f4f4f5;
+--pre-bg:#070708;--pre-fg:#bdbdc4;--banner-bg:#1d0b0b;--banner-line:#4a1717;--banner-fg:#ffb3b3;
+--demo-bg:#101a26;--demo-line:#1b3655;--demo-fg:#9fcbff;--wbox-bg:#1f1606;--wbox-line:#4d3510;--wbox-fg:#ffd38a;
+--ring-track:#1a1a1c;--ring-off:#3a3a3e;--glow:.35;
+--ch-ax:#8b8b92;--ch-grid:#232327;--ch-base:#3a3a3e;--ch-cross:#ffffff;--ch-ring:#0c0c0d;--ch-volt:#c9c9cf;--tip-bg:#1c1c1f;--tip-line:#333}
+/* Hell: fröhlich, sonnig */
+:root[data-theme="light"]{color-scheme:light;
+--bg:#f3f7fc;--bg-img:radial-gradient(700px 500px at 110% 110%,#dceeff 0%,rgba(220,238,255,0) 70%);
+--card:#ffffff;--card2:#f1f5fa;--line:#dfe7f1;--txt:#14202e;--mut:#5b6b7c;--dim:#9aa7b5;
+--heat:#ff6a13;--heat2:#ff9a3c;--vent:#1d8cf0;--ok:#16a35f;--bad:#e23d42;--warn:#c98b00;
+--btn-bg:#14202e;--btn-fg:#ffffff;--press:#e6edf5;--focus:#8fb0d3;--seg-act:#ffffff;--toggle-off:#cfd8e3;--mbtn-off:#9aa7b5;
+--danger-line:#f3c4c6;--danger-press:#fde8e8;--tactive-bg:linear-gradient(135deg,#fff1e2,#ffffff);--tactive-line:#ffd6ad;
+--overlay:rgba(20,32,46,.35);--sheet:#ffffff;--grab:#cfd8e3;--nav-bg:rgba(255,255,255,.92);--toast-bg:#14202e;--toast-line:#14202e;--toast-fg:#ffffff;
+--pre-bg:#f6f9fc;--pre-fg:#3b4a5a;--banner-bg:#fff0f0;--banner-line:#f5c2c4;--banner-fg:#b4232a;
+--demo-bg:#e8f2ff;--demo-line:#bcd8fb;--demo-fg:#1d5fae;--wbox-bg:#fff6e0;--wbox-line:#ffd88a;--wbox-fg:#7a5000;
+--ring-track:#e8eef5;--ring-off:#c5d0dc;--glow:.22;
+--ch-ax:#6b7a8a;--ch-grid:#e6ecf3;--ch-base:#c5d0dc;--ch-cross:#14202e;--ch-ring:#ffffff;--ch-volt:#4b5a6b;--tip-bg:#ffffff;--tip-line:#dfe7f1}
+:root[data-theme="light"] .card{box-shadow:0 1px 2px rgba(20,32,46,.04),0 6px 20px rgba(20,32,46,.05)}
+:root[data-theme="light"] .seg button.act:not(.h):not(.v){box-shadow:0 1px 3px rgba(20,32,46,.15)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}  /* "hidden" muss immer gewinnen, auch gegen display:flex */
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg-img),var(--bg);background-attachment:fixed;padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--app-w);margin:0 auto;padding:16px 18px 6px}
+.brand{display:flex;align-items:center;min-width:0;position:relative}
+.hright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.hline{display:flex;align-items:baseline;gap:7px}
+#via{display:inline-flex;align-items:center;gap:4px}#via svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}#via circle,#via path[d^="M7 18"]{fill:none}#via circle{fill:currentColor;stroke:none}
+.ver{font:500 11px/1.3 system-ui,sans-serif;color:var(--dim);opacity:.8;background:none;border:0;padding:0;cursor:pointer;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+:root:not([data-theme="light"]) .ver{opacity:.6}
+.ver.new{opacity:1;color:var(--ok)}.ver.new::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:4px;vertical-align:1px}  /* im Dark Mode etwas dunkler */
+.ver:hover{color:var(--mut);opacity:1;text-decoration:underline}
+header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+/* Überschrift wie Lagerfeuer: Schrift mit Feuerverlauf und aufsteigenden Flammenzungen (reines CSS) */
+:root{--fire-a:#d94e00;--fire-b:#ff7a00;--fire-c:#ffa31f;--tongue:#ffe680;--tongue2:#fff6c8}
+:root[data-theme="light"]{--fire-a:#b84200;--fire-b:#e06400;--fire-c:#f08a00;--tongue:#ffb000;--tongue2:#ffd25a}
+header h1{color:var(--fire-b);padding:4px 2px 2px;margin:-4px -2px -2px;
+  /* vier Ebenen mit Flammenzungen, je eigene Kachelhöhe = eigene Steiggeschwindigkeit, nahtlos wiederholt */
+  background-image:
+    radial-gradient(ellipse 22% 62% at 30% 100%,var(--tongue2),rgba(255,230,128,0) 72%),
+    radial-gradient(ellipse 18% 56% at 72% 100%,var(--tongue),rgba(255,230,128,0) 72%),
+    radial-gradient(ellipse 20% 66% at 50% 100%,var(--tongue2),rgba(255,230,128,0) 72%),
+    radial-gradient(ellipse 15% 52% at 18% 100%,var(--tongue),rgba(255,230,128,0) 72%),
+    linear-gradient(0deg,var(--fire-a) 0%,var(--fire-b) 45%,var(--fire-c) 100%);
+  background-size:5.2em 1.9em,6.4em 1.6em,4.6em 2.3em,7.3em 1.4em,100% 100%;background-repeat:repeat;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:fireTongues 1.8s linear infinite}
+@keyframes fireTongues{
+  0%{background-position:0 0,1.3em 0,2.6em 0,3.9em 0,0 0}
+  100%{background-position:0 -1.9em,1.3em -1.6em,2.6em -2.3em,3.9em -1.4em,0 0}}
+@media (prefers-reduced-motion:reduce){header h1{animation:none}}
+@media (max-width:360px){header h1{font-size:17px;letter-spacing:0}.ver{font-size:10px}header{padding-left:14px;padding-right:14px}}
+.hstat{flex:none;display:flex;align-items:flex-start;gap:12px}
+#clock{color:var(--mut);font-size:13px;line-height:1.3}#clock.nt{color:var(--warn);cursor:pointer}
+.inds{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-top:2px;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.off{background:var(--bad)}
+.ind{display:inline-flex;align-items:center;gap:5px;font:500 11px/13px system-ui,sans-serif;color:var(--dim);letter-spacing:.3px}
+.indt{opacity:.8}:root:not([data-theme="light"]) .indt{opacity:.6}  /* Beschriftung wie die Versionsnummer */
+/* Statuspunkte in der Kopfzeile dezent: kleiner, gedämpfte Farbe, kein Leuchten */
+.ind .dot{width:7px;height:7px;opacity:.6}
+.ind .dot.on,.ind .dot.off{box-shadow:none}
+@media (max-width:400px){.ind{font-size:0;gap:0}.inds{gap:6px;padding-top:4px}.hstat{gap:8px}}  /* sehr schmal: nur die Punkte (Antippen erklärt sie) */
+main{max-width:var(--app-w);margin:0 auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+details.more{position:relative;text-transform:none;letter-spacing:0}
+details.more summary{list-style:none;cursor:pointer;font-size:20px;line-height:1;padding:0 6px 4px;color:var(--mut);border-radius:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+details.more .menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-size:14px;font-weight:500;padding:10px 12px;border-radius:8px;cursor:pointer}
+details.more .menu button:hover{background:var(--line)}details.more .menu button.dng{color:var(--bad)}
+.card h2 .csv{text-transform:none;letter-spacing:0;padding:4px 10px;font-size:12px}
+p.hint.st{margin:-6px 0 8px}
+.card h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.tab{display:none}.tab.act{display:block}
+/* Status */
+.hero{display:flex;flex-direction:column;align-items:center;padding:22px 16px 18px}
+.heroTop{display:grid;grid-template-columns:minmax(0,112px) auto minmax(0,112px);justify-content:center;align-items:center;gap:12px;width:100%}
+.ring{position:relative;width:clamp(168px,50vw,210px);aspect-ratio:1}
+.ring>svg{position:absolute;inset:0;transform:rotate(135deg)}  /* nur der Bogen, nicht die Symbole */
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:clamp(40px,12vw,52px);font-weight:300;letter-spacing:-2px;line-height:1}
+.big small{font-size:22px;color:var(--mut);margin-left:2px}
+.lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+.tgt{margin-top:8px;font-size:14px;color:var(--mut)}
+#arc.pulse{animation:arcPulse 1.6s ease-in-out infinite}
+@keyframes arcPulse{0%,100%{stroke-opacity:.18}50%{stroke-opacity:.55}}
+@media (prefers-reduced-motion:reduce){#arc.pulse{animation:none;stroke-opacity:.35}}
+/* Status unten im Ring */
+.ring .tgt{margin-top:3px;font-size:13px}
+.state{margin-top:6px;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;max-width:140px;line-height:1.2}
+.state>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state svg{width:13px;height:13px;flex:none}
+.rem{color:var(--mut);font-size:11.5px;margin-top:1px;min-height:14px}
+.halTxt{margin-top:12px;color:#ff3b30;font:600 15px/1.35 ui-monospace,Menlo,Consolas,monospace;text-align:center;min-height:42px;max-width:300px}
+.heat-c{color:var(--heat)}.vent-c{color:var(--vent)}
+.running.heat .ring{filter:drop-shadow(0 0 22px rgba(255,107,26,var(--glow)))}
+.running.vent .ring{filter:drop-shadow(0 0 22px rgba(51,166,255,var(--glow)))}
+.spin{animation:spin 1.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.flick{animation:fl 1.2s ease-in-out infinite}@keyframes fl{50%{opacity:.55;transform:scale(.92)}}
+/* Kacheln links und rechts vom Ring, je drei untereinander */
+.stats.side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.stat{background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center;min-width:0}
+.stat b{display:block;font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.stat>span{font-size:11px;color:var(--mut)}
+@media (max-width:360px){.ring{width:156px}.big{font-size:36px}.ring .tgt,#outside{font-size:11px!important}.state{font-size:11px;max-width:118px}.rem{font-size:10.5px}}
+@media (max-width:380px){.heroTop{gap:6px}.stats.side{gap:6px}.stat{padding:8px 2px}.stat b{font-size:13px}.stat>span{font-size:10px}}
+/* Modes */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtn{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-weight:600;transition:.2s}
+.mbtn svg{width:28px;height:28px}
+.mbtn:active{transform:scale(.97)}
+.mbtn.heat.act{background:linear-gradient(160deg,#ff7a1f,#d9480f);border-color:#ff7a1f;color:#fff;box-shadow:0 6px 24px rgba(255,107,26,.35)}
+.mbtn.vent.act{background:linear-gradient(160deg,#3aa8ff,#1668d6);border-color:#3aa8ff;color:#fff;box-shadow:0 6px 24px rgba(51,166,255,.3)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 4px;text-align:center;cursor:pointer;font-weight:600;font-size:14px;transition:.15s}
+.chip.act{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+.chip.wide{grid-column:span 2}
+/* Stepper */
+.stepper{display:flex;align-items:center;justify-content:space-between}
+.sbtn{width:56px;height:56px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:28px;line-height:1;cursor:pointer}
+.sbtn:active{background:var(--press)}
+.sval{font-size:42px;font-weight:300}.sval small{font-size:18px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--heat);margin-top:14px}
+/* Forms */
+.row{display:flex;gap:10px;align-items:center;margin:10px 0}
+.row>*{flex:1}
+label.f{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
+#tKind button{white-space:nowrap;padding-left:4px;padding-right:4px}
+@media (max-width:400px){#tKind button{font-size:13.5px}}
+.snext{background:var(--card2);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}.snext b{font-weight:600}
+.nx{color:var(--mut);font-size:12px;margin-top:2px}
+.stab small{display:block;font-size:11px;color:var(--mut);font-weight:400}.stab small.fail{color:var(--bad)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.hint.notime{color:var(--warn);margin:8px 2px 4px}
+#schedList.paused{opacity:.45}
+.sgrp{margin:28px 4px 10px;font-size:19px;font-weight:700;letter-spacing:.1px;color:var(--txt)}
+/* Einstellungen: Übersicht + Unterseiten */
+.sidx{padding:6px 0}
+.srow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.srow:last-child{border-bottom:0}.srow:active{background:var(--card2)}
+.srow>svg{width:24px;height:24px;flex:none;color:var(--mut)}
+.srow .stx{flex:1;min-width:0}.srow .stx b{display:block;font-weight:600;font-size:16px}
+.srow .stx small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .stx small.bad{color:var(--bad)}.srow .stx small.warn{color:var(--warn)}
+.srow .chev{color:var(--dim);font-size:22px;flex:none}
+.sphead{display:flex;align-items:center;gap:6px;margin:18px 0 6px}.sphead .sgrp{margin:0}
+.spback{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.spback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
+.spback:active{background:var(--card2)}
+.sgrp:first-of-type{margin-top:8px}
+.tsel{display:flex;align-items:center;gap:6px}.tsel select{flex:1;text-align:center;text-align-last:center}.tsel b{font-size:20px;color:var(--mut)}
+input[type=text],input[type=password],input[type=number],input[type=time],select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;min-height:46px}
+input:focus,select:focus{border-color:var(--focus)}
+.btn{background:var(--btn-bg);color:var(--btn-fg);border:0;border-radius:14px;padding:14px;font-weight:700;width:100%;cursor:pointer}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--danger-line)}
+.btn.small{padding:9px 14px;width:auto;font-size:13px;border-radius:11px}
+.seg.strange{position:sticky;top:6px;z-index:6;margin:12px 0;background:var(--card2);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;border:1px solid var(--line)}
+.seg button{flex:1;background:none;border:0;padding:10px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mut)}
+.seg button.act{background:var(--seg-act);color:var(--txt)}
+.seg button.act.h{background:var(--heat);color:#fff}.seg button.act.v{background:var(--vent);color:#fff}
+.toggle{position:relative;width:50px;height:30px;flex:none}
+.toggle input{opacity:0;width:0;height:0}
+.toggle span{position:absolute;inset:0;background:var(--toggle-off);border-radius:30px;transition:.2s;cursor:pointer}
+.toggle span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+span{background:var(--ok)}.toggle input:checked+span:before{transform:translateX(20px)}
+.hint{font-size:12px;color:var(--mut);margin:8px 0 0}
+/* Timer */
+.tactive{display:flex;align-items:center;gap:14px;background:var(--tactive-bg);border:1px solid var(--tactive-line);border-radius:16px;padding:14px}
+.tactive .ic{width:44px;height:44px;border-radius:50%;background:rgba(255,107,26,.15);display:flex;align-items:center;justify-content:center;color:var(--heat);flex:none}
+.tactive .ic.v{background:rgba(51,166,255,.15);color:var(--vent)}
+.tactive .tx{flex:1}.tactive b{font-size:20px;display:block}.tactive span{color:var(--mut);font-size:13px}
+/* WLAN-Liste */
+.wrow .meta b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv{display:flex;flex-direction:column;gap:4px;flex:none}
+.mv button{width:30px;height:22px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:10px;line-height:1;cursor:pointer;padding:0}
+.mv button:disabled{opacity:.3;cursor:default}
+.wifiEd{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.wrow.dis .meta{opacity:.4}
+/* WLAN-Suche */
+.wfRow{display:flex;gap:8px;align-items:center}.wfRow input{flex:1;min-width:0}.wfRow .btn{flex:none;width:auto;margin:0;padding:0 14px;height:44px}
+.wfScan{margin-top:8px;border:1px solid var(--line);border-radius:12px;max-height:260px;overflow:auto}
+.wfScan button{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.wfScan button:last-child{border-bottom:0}.wfScan button:active{background:var(--card2)}
+.wfScan .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfScan .inf{font-size:12px;color:var(--mut);flex:none}
+.wfScan .bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px;flex:none}.wfScan .bars i{width:3px;background:var(--dim);border-radius:1px}.wfScan .bars i.on{background:var(--txt)}
+.wfScan .msg{padding:12px;color:var(--mut);font-size:13px}
+/* WLAN-Test */
+.wfRes{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13.5px;line-height:1.4}
+.wfRes.ok{border-color:var(--ok);color:var(--ok)}.wfRes.warn{border-color:var(--warn);color:var(--warn)}.wfRes.bad{border-color:var(--bad);color:var(--bad)}
+.wfRes small{display:block;color:var(--mut);margin-top:3px}
+.wfBtns .btn{padding-left:6px;padding-right:6px}
+/* Schedule */
+.sitem{display:flex;align-items:center;gap:9px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sitem:last-child{border-bottom:0}
+.sitem .t{font-size:24px;font-weight:300;min-width:64px}
+.sitem .meta{flex:1;min-width:0;cursor:pointer}
+.days{display:flex;gap:1px;margin-bottom:3px}
+.days i{font-style:normal;font-size:11px;width:17px;text-align:center;color:var(--dim)}
+.days i.on{color:var(--txt);font-weight:700}
+.sitem .sub{font-size:12px;color:var(--mut)}
+.del{width:36px;height:36px;flex:none;border-radius:12px;border:1px solid var(--danger-line);background:transparent;color:var(--bad);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.del svg{width:19px;height:19px}.del:active{background:var(--danger-press)}
+.sitem.dis .t,.sitem.dis .meta{opacity:.4}
+.daypick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.daypick button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-weight:600;cursor:pointer;font-size:13px}
+.daypick button.act{background:var(--btn-bg);color:var(--btn-fg)}
+.empty{text-align:center;color:var(--mut);padding:24px 0}
+/* Sheet */
+.sheet-bg{position:fixed;inset:0;background:var(--overlay);display:none;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--sheet);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));z-index:21;transform:translateY(105%);transition:transform .25s;max-height:92vh;overflow:auto;max-width:600px;margin:0 auto}
+.sheet{visibility:hidden}.sheet.open{transform:none;visibility:visible}.sheet-bg.open{display:block}
+.grab{width:40px;height:5px;background:var(--grab);border-radius:5px;margin:0 auto 12px}
+/* Nav */
+nav{position:fixed;bottom:0;left:0;right:0;justify-content:center;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;max-width:calc(var(--app-w) / 4);background:none;border:0;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.act{color:var(--txt)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--toast-fg);border:1px solid var(--toast-line);padding:11px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:30;font-size:14px;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.kv span{color:var(--mut)}
+pre{background:var(--pre-bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11.5px;line-height:1.5;max-height:300px;overflow:auto;white-space:pre-wrap;margin:10px 0 0;color:var(--pre-fg)}
+.err{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.errd{font-size:12px;color:var(--mut);margin:-2px 0 8px;line-height:1.4}
+.err code{color:var(--heat)}
+.swbox{border-color:var(--wbox-line);background:var(--wbox-bg);color:var(--wbox-fg)}
+.swbox b{display:block;font-size:15px;margin-bottom:4px}.swbox p{margin:0 0 10px;font-size:13px;line-height:1.4}
+.swbox .swt{display:flex;flex-direction:column;gap:8px}.swbox .btn{width:100%;box-sizing:border-box;display:block;text-align:center;text-decoration:none}
+.banner{background:var(--banner-bg);border:1px solid var(--banner-line);color:var(--banner-fg);border-radius:14px;padding:10px 14px;font-size:13px;margin-top:12px;display:none}
+.demo{background:var(--demo-bg);border-color:var(--demo-line);color:var(--demo-fg)}
+.prog{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.dcurve svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.dcurve .ax{font:10.5px system-ui;fill:var(--ch-ax);font-variant-numeric:tabular-nums}
+.dcurve .gl{stroke:var(--ch-grid);stroke-width:1}
+.dcurve .vl{font:600 10.5px system-ui;fill:var(--txt);font-variant-numeric:tabular-nums}
+.dcurve .pt{fill:var(--card);stroke:#e86a24;stroke-width:2.5;cursor:ns-resize}
+.dcurve .pt.sel{fill:#e86a24}
+.dcurve .now{stroke:#3093e6;stroke-width:1.5;stroke-dasharray:4 3}
+.dsel{display:flex;align-items:center;gap:8px;margin-top:6px}.dsel span{flex:1;font-size:13px;color:var(--mut)}
+.sbtn.small{width:38px;height:38px;font-size:20px}
+.wxr{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:6px;cursor:pointer}
+.wxr small{color:var(--mut)}
+.fbox{background:var(--banner-bg);border:1px solid var(--banner-line);color:var(--banner-fg);border-radius:14px;padding:12px 14px;margin-top:12px}
+.fbox b{display:block}.fbox span{display:block;font-size:13px;margin-top:3px;line-height:1.45}
+.fbox #faultUnlock{background:var(--bad);color:#fff;border:0}
+.mdue{display:flex;align-items:center;gap:12px;background:var(--wbox-bg);border:1px solid var(--wbox-line);color:var(--wbox-fg);border-radius:14px;padding:12px 14px;margin-top:12px}
+.mdue div{flex:1;min-width:0}.mdue b{display:block}.mdue span{font-size:13px;opacity:.9}
+.mdue .btn{flex:none;background:#ffc857;color:#000}
+.stab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.stab th{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;text-align:right;padding:0 0 6px}
+.stab th:first-child,.stab td:first-child{text-align:left}
+.stab td{text-align:right;padding:8px 0;border-top:1px solid var(--line)}
+.stab td:first-child{color:var(--mut)}
+.stab tr.tot td{font-weight:600}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{font:11px system-ui;fill:var(--ch-ax);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--ch-grid);stroke-width:1}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--tip-bg);color:var(--txt);border:1px solid var(--tip-line);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.45;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:2;font-variant-numeric:tabular-nums}
+.tip.on{opacity:1}.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-top:2px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend i.band{height:10px;width:12px;border-radius:3px;opacity:.5}
+.legend i.dash{height:0;border-top:2px dashed;background:none!important}
+.rate{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.rate b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.rate span{color:var(--mut);font-size:13px}
+.banner.warn{background:var(--wbox-bg);border-color:var(--wbox-line);color:var(--wbox-fg)}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Easter Eggs ---------- */
+.ring .hal{position:absolute;inset:8%;border-radius:50%;display:none;
+  background:radial-gradient(circle,#fff6c0 0 3%,#ffd23a 5%,#ff3a00 13%,#b00000 30%,#3a0000 52%,#0a0000 64%,#1c1c1c 66%,#5a5a5a 69%,#1a1a1a 72%,#000 100%);
+  box-shadow:0 0 30px rgba(255,0,0,.45),inset 0 0 18px #000;animation:halGlow 2.4s ease-in-out infinite}
+.ring.halOn>svg,.ring.halOn .center{opacity:0;transition:opacity .4s}
+.ring.halOn .hal{display:block}
+@keyframes halGlow{50%{filter:brightness(1.35) saturate(1.2);box-shadow:0 0 46px rgba(255,0,0,.65),inset 0 0 18px #000}}
+.halTxt::after{content:"▌";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stat.o9k{animation:shake .12s linear infinite;background:#3a0a0a}
+.stat.o9k b{color:#ff3b30}.stat.o9k span{color:#ff8a80;font-weight:700;white-space:nowrap;font-size:9px}
+@keyframes shake{0%{transform:translate(1px,0) rotate(.6deg)}50%{transform:translate(-1px,1px) rotate(-.6deg)}100%{transform:translate(1px,-1px)}}
+.flakes{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.flakes i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+:root[data-theme="light"] .flakes i{background:#9cc3e6}
+@keyframes fall{to{transform:translate(var(--dx),105vh)}}
+.xhat{position:absolute;left:-9px;top:-15px;width:26px;height:22px;transform:rotate(-18deg);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ring .hal{animation:none}.stat.o9k{animation:none}.flakes{display:none}}
+@media (max-width:440px){header h1{font-size:min(18px,4.3vw);letter-spacing:0}#via{font-size:10.5px}}
+</style>
+<script>
+/* Darstellung: pro Gerät gespeichert (dark = Standard, light, auto = wie das Gerät) */
+function themeApply(){var c='dark';try{c=localStorage.getItem('sh_theme')||'dark'}catch(e){}
+  var t=c==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):c;
+  document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f3f7fc':'#000000';return c}
+themeApply();
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Heizmeister Hagena 9000</h1><svg class="xhat" id="xhat" hidden viewBox="0 0 40 34" aria-hidden="true"><path d="M3 27 C8 12 20 2 31 6 C36 8 37 14 35 17 C31 12 25 13 22 16 C19 20 18 24 17 27 Z" fill="#d32f2f"/><circle cx="35" cy="18" r="4.2" fill="#fff"/><rect x="1" y="25" width="20" height="7" rx="3.5" fill="#fff"/></svg></div>
+  <div class="hstat"><div class="inds" hidden><span class="ind" id="indNet" title="MQTT"><span class="dot" id="dotNet"></span><span class="indt">MQTT</span></span><span class="ind" id="indBus" title="Heizung (W-Bus)"><span class="dot" id="dotBus"></span><span class="indt">W-Bus</span></span></div>
+  <div class="hright"><div class="hline"><button class="ver" id="ver" hidden title="Firmware-Version"></button><span id="clock">--:--</span></div><button class="ver" id="via" title="Zugriffsweg – antippen zum Wechseln"></button></div></div>
+</header>
+
+<main>
+<div class="card swbox" id="swBox" hidden></div>
+<div class="banner" id="banner"></div>
+
+<!-- ============ FERNZUGRIFF EINRICHTEN (nur auf der Online-Version) ============ -->
+<section id="remoteSetup" style="display:none">
+  <div class="card">
+    <h2>Fernzugriff einrichten</h2>
+    <p class="hint" style="margin-top:0">Zugangsdaten deines MQTT-Brokers (z.B. HiveMQ Cloud). Sie werden nur auf diesem Gerät gespeichert.</p>
+    <label class="f">Broker-Adresse</label><input type="text" id="rHost" placeholder="xxxxxxxx.s1.eu.hivemq.cloud" autocomplete="off" autocapitalize="off">
+    <div class="row"><div><label class="f">WebSocket-Port</label><input type="number" id="rPort" value="8884"></div><div><label class="f">Basis-Topic</label><input type="text" id="rBase" value="HH9000" autocapitalize="off"></div></div>
+    <label class="f">Benutzer</label><input type="text" id="rUser" autocomplete="username" autocapitalize="off">
+    <label class="f">Passwort</label><input type="password" id="rPass" autocomplete="current-password">
+    <button class="btn" id="rSave" style="margin-top:16px">Verbinden</button>
+  </div>
+</section>
+
+
+<!-- ============ STEUERUNG ============ -->
+<section class="tab act" id="tab-ctl">
+  <div class="fbox" id="faultBox" hidden role="alert">
+    <b id="faultTitle"></b><span id="faultTxt"></span>
+    <div class="row" style="margin:10px 0 0"><button class="btn small" id="faultUnlock" hidden>Sperre aufheben</button><button class="btn small sec" id="faultAck">Ausblenden</button></div>
+  </div>
+  <div class="mdue" id="maintDue" hidden>
+    <div><b>Wartungslauf fällig</b><span id="maintDueTxt"></span></div>
+    <button class="btn small" id="maintRunNow">Jetzt starten</button>
+  </div>
+  <div class="card hero" id="hero">
+    <div class="heroTop">
+    <div class="stats side">
+      <div class="stat"><b id="volt">–</b><span>Spannung</span></div>
+      <div class="stat" title="Gebläsedrehzahl"><b id="fan">–</b><span id="fanLbl">Gebläse</span></div>
+      <div class="stat"><b id="pwr">–</b><span>Leistung</span></div>
+    </div>
+    <div class="ring" id="ringBox">
+      <svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="92" fill="none" style="stroke:var(--ring-track)" stroke-width="12" stroke-linecap="round" stroke-dasharray="433.5 578"/>
+      <circle id="arc" cx="105" cy="105" r="92" fill="none" stroke="#333" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 578" style="transition:stroke-dasharray .6s,stroke .4s"/></svg>
+      <div class="center">
+        <div class="big" id="temp" title="Ist-Temperatur (Sensor im Heizgerät)" aria-label="Ist-Temperatur">--<small>°C</small></div>
+        <div class="tgt" id="tgtLine">Ziel <b id="tgtSmall">--</b> °C</div>
+        <div class="tgt" id="ventLine" hidden>Lüfter <b id="vSmall">--</b> %</div>
+        <div class="tgt" id="outside" style="margin-top:1px;font-size:13px"></div>
+        <div class="state" id="state" aria-live="polite">–</div>
+        <div class="rem" id="rem"></div>
+      </div>
+    </div>
+    <div class="stats side">
+      <div class="stat"><b id="flame">–</b><span>Flamme</span></div>
+      <div class="stat"><b id="fuel">–</b><span>l/h</span></div>
+      <div class="stat" title="Luftdruck (Sensor der Heizung)"><b id="press">–</b><span>hPa</span></div>
+    </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Betriebsart</h2>
+    <div class="modes">
+      <button class="mbtn heat" data-mode="heat"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.3 1.2-4 2.4-5 0 2 .8 3.2 2 3.7C11.2 9 10.2 5.6 12 2z"/></svg>Heizen</button>
+      <button class="mbtn vent" data-mode="vent"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2.5 0 2.5 4-3 7zM14 12c4-1 7 0 7 3 0 2.5-4 2.5-7-3zM12 14c1 4 0 7-3 7-2.5 0-2.5-4 3-7zM10 12c-4 1-7 0-7-3 0-2.5 4-2.5 7 3z"/></svg>Lüften</button>
+    </div>
+  </div>
+
+  <div class="card" id="tgtCard">
+    <h2>Zieltemperatur</h2>
+    <div class="stepper">
+      <button class="sbtn" id="tMinus">−</button>
+      <div class="sval"><span id="tgt">20</span><small>°C</small></div>
+      <button class="sbtn" id="tPlus">+</button>
+    </div>
+    <input type="range" id="tRange" min="5" max="35" step="1">
+  </div>
+  <div class="card" id="ventCard" hidden>
+    <h2>Lüftergeschwindigkeit</h2>
+    <div class="stepper">
+      <button class="sbtn" id="vMinus">−</button>
+      <div class="sval"><span id="vLvl">50</span><small>%</small></div>
+      <button class="sbtn" id="vPlus">+</button>
+    </div>
+    <input type="range" id="vRange" min="0" max="100" step="10" style="accent-color:var(--vent)">
+    <p class="hint" id="ventHint" hidden>Die Heizung hat Befehl 0x2A abgelehnt – die Lüfterstufe wird nicht übernommen (siehe Protokoll).</p>
+  </div>
+
+  <div class="card">
+    <h2>Laufzeit <span id="durInfo" style="text-transform:none;letter-spacing:0"></span></h2>
+    <div class="chips" id="durChips"></div>
+  </div>
+
+  <div class="card">
+    <h2>Vorwahl-Timer</h2>
+    <div id="timerActive" style="display:none"></div>
+    <div id="timerForm">
+      <div class="seg" id="tKind"><button data-k="in" class="act">Start in …</button><button data-k="at">Start um …</button><button data-k="dep">Warm um …</button></div>
+      <p class="hint notime" id="tNoTime" hidden>„Start um“ und „Warm um“ brauchen die Uhrzeit – sie fehlt gerade (Stromausfall ohne Internet). Der ESP übernimmt sie gleich von diesem Gerät, alternativ am Display unter Menü › Uhrzeit stellen.</p>
+      <div id="tIn">
+        <div class="chips" style="margin-top:12px" id="inChips"></div>
+        <div class="row"><div><label class="f">Stunden</label><input type="number" id="inH" min="0" max="167" value="1"></div><div><label class="f">Minuten</label><input type="number" id="inM" min="0" max="59" step="5" value="0"></div></div>
+      </div>
+      <div id="tAt" style="display:none"><label class="f" id="tAtLbl">Uhrzeit (nächstes Vorkommen)</label><input type="time" id="atTime" value="07:30"></div>
+      <div id="tOpts">
+      <label class="f">Betriebsart</label>
+      <div class="seg" id="tMode"><button data-m="heat" class="act h">Heizen</button><button data-m="vent">Lüften</button></div>
+      </div>
+      <p class="hint" id="tPreview"></p>
+      <button class="btn" id="tSet" style="margin-top:12px">Timer setzen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WOCHENPLAN ============ -->
+<section class="tab" id="tab-plan">
+  <div class="card">
+    <h2>Wochenplan <button class="btn small" id="addSched">+ Neu</button></h2>
+    <div id="schedNext" class="snext" hidden></div>
+    <p class="hint notime" id="schedNoTime" hidden>Uhrzeit unbekannt – der Wochenplan ist pausiert, bis der ESP eine Uhrzeit hat (aus dem Internet, vom Router, von diesem Gerät oder am Display gestellt).</p>
+    <div id="schedList"></div>
+  </div>
+  <p class="hint" style="padding:0 6px">Der Wochenplan läuft direkt auf dem ESP32, das Handy muss nicht verbunden sein. Die Uhrzeit holt er aus dem Internet, vom Router oder von deinem Handy. Er braucht sie nur einmal nach einem Stromausfall.</p>
+</section>
+
+<!-- ============ STATISTIK ============ -->
+<section class="tab" id="tab-stat">
+  <div class="card">
+    <h2>Betrieb &amp; Verbrauch</h2>
+    <div class="rate"><b id="stRate">–</b><span id="stRateTxt">aktueller Verbrauch</span></div>
+    <table class="stab" id="stTable"></table>
+    <p class="hint" id="stSince"></p>
+  </div>
+  <div class="seg strange" id="stRange"><button data-r="24h">24 h</button><button data-r="7d">7 Tage</button><button data-r="30d">1 Monat</button><button data-r="1y">1 Jahr</button></div>
+  <div class="card">
+    <h2><span>Heizstunden · <span class="rtxt"></span></span> <button class="btn small sec csv" data-csv="heat" title="Als Tabelle für Excel speichern">CSV</button></h2>
+    <div class="chart" id="chHeat"></div>
+  </div>
+  <div class="card">
+    <h2><span>Diesel · <span class="rtxt"></span></span> <button class="btn small sec csv" data-csv="fuel" title="Als Tabelle für Excel speichern">CSV</button></h2>
+    <div class="chart" id="chFuel"></div>
+  </div>
+  <div class="card">
+    <h2><span>Temperatur · <span class="rtxt lt"></span></span> <button class="btn small sec csv" data-csv="temp" title="Als Tabelle für Excel speichern">CSV</button></h2>
+    <div class="legend"><span><i style="background:#e86a24"></i>Heizgerät (Innenraum)</span><span><i style="background:#3093e6"></i>Außen (Wetter)</span><span><i class="dash" style="border-color:var(--ch-volt)"></i>Ziel</span><span><i style="background:#f2b233"></i>Heizleistung (W, rechte Achse)</span></div>
+    <div class="chart" id="chTemp"></div>
+  </div>
+  <div class="card">
+    <h2><span>Bordspannung · <span class="rtxt lt"></span></span> <button class="btn small sec csv" data-csv="volt" title="Als Tabelle für Excel speichern">CSV</button></h2>
+    <div class="legend"><span><i style="background:var(--ch-volt)"></i>Spannung</span><span><i class="dash" style="border-color:var(--warn)"></i>Warnung</span><span><i class="dash" style="border-color:var(--bad)"></i>Abschaltung</span><span><i class="band" style="background:#e86a24"></i>Heizen</span></div>
+    <div class="chart" id="chVolt"></div>
+    <p class="hint" id="stLineHint" hidden>Temperatur und Spannung werden höchstens 1 Monat gespeichert – bei „1 Jahr“ ist hier der letzte Monat zu sehen.</p>
+  </div>
+</section>
+
+<!-- ============ EINSTELLUNGEN ============ -->
+<section class="tab" id="tab-set">
+  <div id="setHome">
+  <h3 class="sgrp">Einstellungen</h3>
+  <div class="card sidx">
+    <button class="srow" data-sp="zustand"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span class="stx"><b>Zustand &amp; Diagnose</b><small id="sum-zustand"></small></span><span class="chev">›</span></button>
+    <button class="srow" data-sp="verbindung"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1"/></svg><span class="stx"><b>Verbindung &amp; Zugang</b><small id="sum-verbindung"></small></span><span class="chev">›</span></button>
+    <button class="srow" data-sp="heizbetrieb"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.3 1.2-4 2.4-5 0 2 .8 3.2 2 3.7C11.2 9 10.2 5.6 12 2z"/></svg><span class="stx"><b>Heizbetrieb</b><small id="sum-heizbetrieb"></small></span><span class="chev">›</span></button>
+    <button class="srow" data-sp="display"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span class="stx"><b>Display &amp; Darstellung</b><small id="sum-display"></small></span><span class="chev">›</span></button>
+    <button class="srow" data-sp="system"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span class="stx"><b>System</b><small id="sum-system"></small></span><span class="chev">›</span></button>
+    <button class="srow" data-sp="erweitert"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span class="stx"><b>Erweitert (W-Bus)</b><small id="sum-erweitert"></small></span><span class="chev">›</span></button>
+  </div>
+  </div>
+  <div class="spage" data-sp="zustand" hidden>
+  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Zustand &amp; Diagnose</h3></div>
+<div class="card">
+    <h2>Heizgerät</h2>
+    <div class="kv" id="devInfo"></div>
+  </div>
+<div class="card">
+    <h2>Fehlerspeicher <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="errRead">Neu auslesen</button><button id="errClear" class="dng">Fehlerspeicher löschen …</button></div></details></h2>
+    <p class="hint st" id="errInfo"></p>
+    <div id="errList"><p class="hint">Wird beim Öffnen dieser Seite ausgelesen.</p></div>
+    <div class="row"><button class="btn small sec" id="errShare">Teilen / Speichern</button></div>
+    <button class="btn danger" id="errUnlock" disabled style="margin-top:10px" title="Nur aktiv, wenn die Heizung eine Sperre meldet">Sperre aufheben</button>
+    <p class="hint">„Sperre aufheben“ ist nur aktiv, wenn sich die Heizung nach wiederholten Störungen gesperrt hat. Es löscht den Fehlerspeicher – vorher die Ursache beheben (z.B. tanken), sonst sperrt sie sich wieder.</p>
+  </div>
+<div class="card">
+    <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
+    <p class="hint st" id="logInfo"></p>
+    <pre id="log">–</pre>
+    <div class="row"><button class="btn small sec" id="logShare">Teilen / Speichern</button></div>
+  </div>
+  </div>
+  <div class="spage" data-sp="verbindung" hidden>
+  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Verbindung &amp; Zugang</h3></div>
+<div class="card">
+    <h2>Zugriff</h2>
+    <p class="hint" id="swHint" style="margin-top:0"></p>
+    <button class="btn sec" id="swBtn"></button>
+  </div>
+<div class="card">
+    <h2>WLAN <button class="btn small" id="addWifi">+ WLAN</button></h2>
+    <div id="wifiList"></div>
+    <div id="wifiEd" class="wifiEd" hidden>
+      <label class="f" for="wfSsid">Name (SSID)</label>
+      <div class="wfRow"><input type="text" id="wfSsid" autocomplete="off" autocapitalize="off" maxlength="32" placeholder="eingeben oder suchen"><button class="btn sec small" id="wfScanBtn">Suchen</button></div>
+      <div id="wfScan" class="wfScan" hidden></div>
+      <label class="f" for="wfPass">Passwort</label><input type="password" id="wfPass" autocomplete="new-password" maxlength="63">
+      <div id="wfRes" class="wfRes" hidden aria-live="polite"></div>
+      <div class="row wfBtns" style="margin-top:10px"><button class="btn sec" id="wfCancel">Abbrechen</button><button class="btn sec" id="wfTest">Testen</button><button class="btn" id="wfSave">Übernehmen</button></div>
+    </div>
+    <p class="hint">Reihenfolge = Priorität: Der ESP nimmt das <b>oberste</b> WLAN, das er gut empfängt, und wechselt im Betrieb dorthin, sobald es in Reichweite ist (nur 2,4 GHz). Mit ▲ ▼ umsortieren. Ausgeschaltete WLANs behalten ihr Passwort. Hat das verbundene WLAN 3 Minuten lang kein Internet (z.B. LTE-Router ohne Empfang), wechselt der ESP zum nächsten bekannten WLAN in Reichweite und meidet das alte eine Weile. Änderungen gelten sofort, ohne Neustart.</p>
+    <label class="f" for="sHost">Gerätename im Netz (Hostname)</label>
+    <div class="wfRow"><input type="text" id="sHost" autocapitalize="off"><button class="btn small" id="hostSave" disabled>Speichern</button></div>
+    <p class="hint" style="margin-top:4px">Erreichbar unter <b id="hostUrl">http://hh9000.local</b>. Ändern startet den ESP neu.</p>
+  </div>
+<div class="card" id="mqttCard">
+    <h2>Fernzugriff &amp; Home Assistant (MQTT)</h2>
+    <div class="row" style="margin:0"><div>MQTT aktivieren</div><label class="toggle"><input type="checkbox" id="mEn"><span></span></label></div>
+    <div class="row" style="margin:6px 0 0"><div>Verschlüsselt (TLS)<p class="hint" style="margin-top:2px">Für Cloud-Broker immer an (Port 8883).</p></div><label class="toggle"><input type="checkbox" id="mTls"><span></span></label></div>
+    <label class="f">Broker</label><input type="text" id="mHost" placeholder="xxxxxxxx.s1.eu.hivemq.cloud" autocapitalize="off">
+    <div class="row"><div><label class="f">Port</label><input type="number" id="mPort"></div><div><label class="f">Basis-Topic</label><input type="text" id="mBase"></div></div>
+    <div class="row"><div><label class="f">Benutzer</label><input type="text" id="mUser" autocomplete="off"></div><div><label class="f">Passwort</label><input type="password" id="mPass" placeholder="unverändert"></div></div>
+    <p class="hint">Über den Broker ist die Weboberfläche auch unterwegs nutzbar. Home Assistant findet das Gerät automatisch (MQTT-Discovery).</p>
+    <button class="btn" id="mqttSave" disabled>Speichern (startet neu)</button>
+  </div>
+<div class="card" id="remoteCard" style="display:none">
+    <h2>Fernzugriff (dieses Handy)</h2>
+    <div class="kv" id="remoteInfo"></div>
+    <button class="btn sec" id="rLogout" style="margin-top:12px">Zugangsdaten auf diesem Gerät löschen</button>
+  </div>
+<div class="card" id="accCard">
+    <h2>Zugangsschutz</h2>
+    <div class="row"><div><label class="f">Benutzer</label><input type="text" id="wUser"></div><div><label class="f">Passwort</label><input type="password" id="wPass" placeholder="leer = kein Schutz"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec small" id="wClear">Passwortschutz entfernen</button><button class="btn small" id="accSave" disabled>Speichern</button></div>
+  </div>
+  </div>
+  <div class="spage" data-sp="heizbetrieb" hidden>
+  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Heizbetrieb</h3></div>
+<div class="card">
+    <h2>Warm um … (Vorheizen bis zur Abfahrt)</h2>
+    <p class="hint" style="margin-top:0">Für „Warm um“ berechnet der ESP den Start aus der Temperatur: je kälter, desto früher. Kurz vorher (ab „höchstens“ + 15 min vor der Abfahrt) ruft er die Außentemperatur alle 5 min frisch ab und rechnet den Start jedes Mal neu – der Start hängt also von der echten Temperatur kurz vor der Abfahrt ab, nicht von der beim Einstellen.</p>
+    <label class="f" for="wxQ">Standort für die Außentemperatur (Open-Meteo)</label>
+    <div class="row" style="margin:0"><input type="text" id="wxQ" placeholder="Ort, z.B. Babenhausen" autocomplete="off"><button class="btn small sec" id="wxSearch" style="flex:none">Suchen</button></div>
+    <div id="wxRes"></div>
+    <div class="kv" style="margin-top:10px"><span>Standort</span><b id="wxPlace">nicht gesetzt</b><span>Außen jetzt</span><b id="wxTemp">–</b></div>
+    <label class="f" for="dSrc">Temperatur für die Berechnung</label>
+    <select id="dSrc"><option value="0">Außentemperatur (Wetter), sonst Innenraum</option><option value="1">Innenraum (Sensor der Heizung), sonst Wetter</option></select>
+    <label class="f" style="margin-top:14px">Vorlaufzeit je Temperatur</label>
+    <div class="dcurve"><svg id="dCurve" viewBox="0 0 340 210" role="img" aria-label="Vorheizkurve: Vorlaufzeit in Minuten je Temperatur"></svg></div>
+    <div class="dsel"><span id="dSelTxt">Punkt antippen oder ziehen</span><button class="sbtn small" id="dSelM" aria-label="Weniger Minuten">−</button><button class="sbtn small" id="dSelP" aria-label="Mehr Minuten">+</button></div>
+    <div class="row"><div><label class="f" for="dMax">höchstens (min)</label><input type="number" id="dMax" min="5" max="180"></div><div><label class="f" for="dAfter">Nachlauf nach Abfahrt, nur Wochenplan (min)</label><input type="number" id="dAfter" min="0" max="60"></div></div>
+    <button class="btn small sec" id="dReset" style="margin-top:10px">Standardkurve</button>
+  </div>
+<div class="card">
+    <h2>Wartungslauf</h2>
+    <p class="hint" style="margin-top:0">Webasto empfiehlt, die Heizung <b>auch im Sommer etwa einmal im Monat 10–20 Minuten</b> laufen zu lassen. Sonst kann der Diesel in Pumpe und Leitungen verharzen, und die Heizung startet im Herbst nicht. Jeder normale Heizbetrieb mit mindestens 10 Minuten Flamme zählt.</p>
+    <div class="kv" style="margin-top:10px"><span>Letzter Heizbetrieb</span><b id="mLast">–</b></div>
+    <label class="f" for="mMode">Betriebsart</label>
+    <select id="mMode"><option value="0">Aus</option><option value="1">Nur erinnern</option><option value="2">Automatisch starten</option></select>
+    <div class="row"><div><label class="f" for="mDays">fällig nach (Tagen)</label><input type="number" id="mDays" min="7" max="120"></div><div><label class="f" for="mRun">Dauer (min)</label><input type="number" id="mRun" min="10" max="30"></div></div>
+    <div id="mAuto"><label class="f" for="mAt">Uhrzeit für den automatischen Lauf</label><input type="time" id="mAt">
+      <p class="hint" style="color:var(--banner-fg)">⚠ Automatisch nur einschalten, wenn das Fahrzeug immer im Freien steht. In einer geschlossenen Garage sammeln sich Abgase, das ist lebensgefährlich. Der Batterieschutz gilt auch hier.</p></div>
+    <button class="btn sec" id="mRunBtn" style="margin-top:12px">Jetzt starten</button>
+  </div>
+<div class="card">
+    <h2>Batterieschutz</h2>
+    <div class="row" style="margin:0"><div><b>Batterieschutz aktiv</b><p class="hint" style="margin-top:2px">Warnt bei niedriger Spannung, schaltet die Heizung ab und verhindert neue Starts (auch Timer, Wochenplan, Home Assistant). Die Spannung misst die Heizung selbst, gemittelt über ca. 30 s.</p></div>
+    <label class="toggle"><input type="checkbox" id="bProt"><span></span></label></div>
+    <label class="f">Batterietyp</label>
+    <select id="bType"><option value="0">Blei (Nass)</option><option value="1">AGM</option><option value="2">Gel</option><option value="3">LiFePO4</option><option value="4">Eigene Werte</option></select>
+    <div class="row"><div><label class="f">Warnung unter (V)</label><input type="number" id="bWarn" step="0.1" min="9" max="14.5"></div><div><label class="f">Abschalten unter (V)</label><input type="number" id="bOff" step="0.1" min="9" max="14.5"></div></div>
+    <p class="hint" id="bInfo"></p>
+  </div>
+  <div class="card">
+    <h2>Verbrauch &amp; Kosten</h2>
+    <p class="hint" style="margin-top:0">Berechnet aus der Frequenz der Dosierpumpe, die die Heizung meldet, × ca. 32 µl pro Pumpenhub (abgeleitet aus dem Datenblatt: 2 kW ≈ 0,24 l/h bei 2,1 Hz). Die Vorförderung beim Start zählt mit. Zum Abgleichen: Nach dem Tanken den tatsächlichen Verbrauch mit der Statistik vergleichen und den Faktor anpassen (tatsächlich ÷ geschätzt × 100).</p>
+    <div class="row"><div><label class="f" for="fFac">Korrekturfaktor (%)</label><input type="number" id="fFac" min="50" max="200" step="1"></div>
+    <div><label class="f" for="dPrice">Dieselpreis (€/l)</label><input type="number" id="dPrice" min="0" max="10" step="0.01" inputmode="decimal"></div></div>
+    <button class="btn danger" id="stReset" style="margin-top:12px">Statistik zurücksetzen</button>
+  </div>
+  </div>
+  <div class="spage" data-sp="display" hidden>
+  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Display &amp; Darstellung</h3></div>
+<div class="card" id="dpCard" hidden>
+    <h2>Drehregler-Display</h2>
+    <label class="f" for="dpBright">Helligkeit: <b id="dpBrightV">80 %</b></label>
+    <input type="range" id="dpBright" min="10" max="100" step="10">
+    <label class="f" for="dpSleep">Display aus nach</label>
+    <select id="dpSleep"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie</option></select>
+    <label class="f" for="dpLedB">LED-Ring Helligkeit: <b id="dpLedBV">25 %</b></label>
+    <input type="range" id="dpLedB" min="10" max="100" step="10">
+    <label class="f" for="dpLed">LED-Ring unter dem Display: aus nach</label>
+    <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
+    <p class="hint">Gilt für das Display am Gerät und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Nachts (20–7 Uhr) ist das Display automatisch dunkler.</p>
+  </div>
+<div class="card">
+    <h2>Darstellung</h2>
+    <div class="seg" id="themeSeg"><button data-k="dark">Dunkel</button><button data-k="light">Hell</button><button data-k="auto">Automatisch</button></div>
+    <p class="hint">Gilt nur für dieses Gerät. „Automatisch“ folgt der Einstellung von Handy bzw. Computer.</p>
+  </div>
+  </div>
+  <div class="spage" data-sp="system" hidden>
+  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">System</h3></div>
+  <div class="card" id="ecoCard">
+    <h2>Sparmodus</h2>
+    <label class="f" for="ecoMode">Strom sparen</label>
+    <select id="ecoMode"><option value="0">Aus</option><option value="1">Automatisch bei niedriger Spannung</option><option value="2">Immer, wenn die Heizung aus ist</option></select>
+    <div id="ecoVoltRow"><label class="f" for="ecoVolt">Automatisch unter (V)</label><input type="number" id="ecoVolt" step="0.1" min="10.5" max="13.5"></div>
+    <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
+    <p class="hint">Solange die Heizung aus ist und niemand das Display bedient, spart der ESP Strom: WLAN im Stromsparbetrieb, langsamerer Prozessor, Display-Controller und LED-Ring aus. Die Heizung wird nur noch alle 3 Minuten kurz abgefragt, dazwischen kann ihre Elektronik schlafen (solange die Weboberfläche offen ist, laufend). <b>Er bleibt im WLAN und über den Fernzugriff erreichbar</b> – Wochenplan, Timer und Home Assistant funktionieren weiter, die Seite reagiert nur etwas träger. Drehen, Drücken oder Tippen am Display weckt ihn sofort. Am Display unter Menü › Sparmodus ein- und ausschaltbar.</p>
+  </div>
+  <div class="card" id="bkCard">
+    <h2>Sichern &amp; Wiederherstellen</h2>
+    <p class="hint" style="margin-top:0">Speichert alle Einstellungen in einer Datei: WLAN-Liste, Wochenplan, „Warm um“-Kurve und Standort, Batterieschutz, Wartungslauf, MQTT, Zugangsschutz, Display, Sparmodus, Dieselpreis. Praktisch vor einem Board-Tausch oder Zurücksetzen. Statistik und Protokoll sind nicht enthalten.</p>
+    <div class="row" style="margin:0"><div><b>Passwörter mitsichern</b><p class="hint" style="margin-top:2px">WLAN-, MQTT- und Web-Passwort. Die Datei dann sicher aufbewahren.</p></div><label class="toggle"><input type="checkbox" id="bkPw" checked><span></span></label></div>
+    <button class="btn" id="bkSave" style="margin-top:10px">Sicherung herunterladen</button>
+    <label class="f" for="bkFile">Wiederherstellen aus Datei</label>
+    <input type="file" id="bkFile" accept=".json,application/json" style="width:100%;color:var(--mut)">
+    <div id="bkInfo" class="wfRes" hidden></div>
+    <button class="btn danger" id="bkRestore" hidden style="margin-top:10px">Wiederherstellen (ESP startet neu)</button>
+  </div>
+<div class="card" id="fwCard">
+    <h2>Firmware-Update</h2>
+    <div class="kv"><span>Installiert</span><b id="fwVer">–</b><span>Letzter Neustart</span><b id="sysReset">–</b><span>Läuft seit</span><b id="sysUp">–</b><span>Vorherige Version</span><b id="sysPrev">–</b></div>
+    <p class="hint" id="sysHint"></p>
+    <button class="btn sec" id="sysBack" hidden style="margin-bottom:10px">Zur vorherigen Version zurück</button>
+    <div id="fwOnline">
+      <label class="f">Online-Update (von GitHub)</label>
+      <p class="hint" id="foMsg" aria-live="polite">–</p>
+      <div class="prog" id="foProg" hidden><i id="foBar"></i></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" id="foCheck">Jetzt prüfen</button><button class="btn" id="foGo" hidden>Installieren</button></div>
+      <p class="hint">Der ESP prüft einmal am Tag selbst, ob es eine neue Version gibt. Installiert wird nur, wenn du hier tippst, und nur bei ausgeschalteter Heizung. Klappt auch über den Fernzugriff.</p>
+    </div>
+    <div id="fwLocal">
+      <label class="f" for="fwFile">Oder Datei hochladen (.bin)</label>
+      <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="width:100%;color:var(--mut)">
+      <p class="hint">In der Arduino IDE: <b>Sketch → Kompilierte Binärdatei exportieren</b>. Danach im Sketch-Ordner unter <code>build/…/</code> die Datei <b>HH9000.ino.bin</b> wählen, nicht „merged“, „bootloader“ oder „partitions“. Heizung vorher ausschalten.</p>
+      <div class="prog" id="fwProg" hidden><i id="fwBar"></i></div>
+      <p class="hint" id="fwMsg" aria-live="polite"></p>
+      <button class="btn" id="fwGo" style="margin-top:6px">Firmware hochladen</button>
+    </div>
+    <p class="hint" id="fwRemote" hidden>Eine Datei hochladen geht nur im selben WLAN wie der ESP (direkt über seine IP-Adresse). Das Online-Update oben klappt auch über den Fernzugriff.</p>
+  </div>
+  <button class="btn danger" id="restart" style="margin:6px 0 20px">HH9000 neu starten</button>
+  </div>
+  <div class="spage" data-sp="erweitert" hidden>
+  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Erweitert (W-Bus)</h3></div>
+<div class="card">
+    <h2>W-Bus Diagnose</h2>
+    <p class="hint" style="margin-top:0">Kommando + Daten in Hex, Header/Länge/Prüfsumme werden ergänzt. Bsp.: <code>50 05</code> (Sensoren), <code>51 0A</code> (Gerätename)</p>
+    <div class="row"><input type="text" id="raw" value="50 05" autocomplete="off"><button class="btn small" id="rawSend" style="flex:none">Senden</button></div>
+    <pre id="rawOut" style="display:none"></pre>
+  </div>
+<div class="card">
+    <h2>Messwerte scannen</h2>
+    <p class="hint" style="margin-top:0">Fragt alle Messwert-Nummern der Heizung ab (<code>50 xx</code> und <code>50 30 xx</code>, dauert ca. 30 s). Zweimal scannen – z.B. kurz nach dem Start und nach ein paar Minuten Heizen – dann werden geänderte Werte markiert (▲ gestiegen, ▼ gefallen).</p>
+    <button class="btn" id="scBtn">Scan starten</button>
+    <p class="hint" id="scInfo"></p>
+    <pre id="scOut" hidden style="white-space:pre;overflow-x:auto;max-height:420px"></pre>
+    <div class="row"><button class="btn small sec" id="scCopy">Ergebnis kopieren</button><button class="btn small sec" id="scClear">Zurücksetzen</button></div>
+  </div>
+<div class="card">
+    <h2>W-Bus mithören</h2>
+    <p class="hint" style="margin-top:0">Zum Belauschen des Original-Bedienteils: Bedienteil normal an die Heizung anschließen, den ESP mit dem LIN-Modul parallel an dieselbe W-Bus-Leitung (dazu Masse und 12 V). Im Mithörmodus sendet der ESP nichts und steuert die Heizung nicht. Endet automatisch nach 2 h. Die Aufzeichnung bleibt im ESP, bis das nächste Mithören gestartet oder der ESP neu gestartet wird – „Teilen / Speichern“ holt sie jederzeit vollständig, auch nach Neuladen der Seite oder von einem anderen Gerät.</p>
+    <button class="btn" id="snBtn">Mithören starten</button>
+    <div class="row" style="margin-top:10px"><input type="text" id="snMarkTxt" placeholder="Markierung, z.B. Rad auf Stufe 3" maxlength="45" autocomplete="off"><button class="btn small sec" id="snMark" style="flex:none">Markieren</button></div>
+    <div class="row" style="margin:10px 0 0;align-items:center"><div><b>Nur neue Telegramme</b><p class="hint" style="margin-top:2px">Wiederholungen ausblenden – so fällt ein neuer Befehl sofort auf.</p></div>
+    <label class="toggle"><input type="checkbox" id="snNew" checked><span></span></label></div>
+    <p class="hint" id="snInfo"></p>
+    <pre id="snOut" hidden style="white-space:pre;overflow-x:auto;max-height:420px"></pre>
+    <div class="row"><button class="btn small sec" id="snShare">Teilen / Speichern</button></div>
+  </div>
+  </div>
+</section>
+</main>
+
+<!-- Uhrzeit stellen (wenn HH9000 noch keine Uhrzeit hat) -->
+<div class="sheet-bg" id="tsBg"></div>
+<div class="sheet" id="tsSheet">
+  <div class="grab"></div>
+  <h2 style="margin:0 0 6px;font-size:18px">Uhrzeit stellen</h2>
+  <p class="hint" style="margin-top:0">HH9000 konnte noch keine Uhrzeit holen (kein Internet, keine Router-Zeit, kein Handy). Ohne Uhrzeit laufen Wochenplan, „Start um“ und „Warm um“ nicht. Sobald ein Zeitserver erreichbar ist, wird die Uhrzeit automatisch übernommen – auch wenn du sie hier gestellt hast.</p>
+  <button class="btn" id="tsPhone">Uhrzeit dieses Geräts übernehmen</button>
+  <label class="f" style="margin-top:14px">Oder von Hand</label>
+  <input type="datetime-local" id="tsInput">
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="tsCancel">Abbrechen</button><button class="btn" id="tsSet">Stellen</button></div>
+</div>
+
+<!-- Zeitplan-Editor -->
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h2 style="margin:0 0 6px;font-size:18px" id="shTitle">Neuer Eintrag</h2>
+  <div class="seg" id="shKind"><button data-k="depart" class="act">Warm um (Abfahrt)</button><button data-k="start">Start um</button></div>
+  <label class="f" id="shTimeLbl">Abfahrtszeit</label><input type="time" id="shTime" value="06:30">
+  <label class="f">Wochentage</label>
+  <div class="daypick" id="shDays"></div>
+  <p class="hint" id="shNext"></p>
+  <div class="row" style="margin-top:8px"><button class="btn small sec" data-preset="31">Mo–Fr</button><button class="btn small sec" data-preset="96">Sa–So</button><button class="btn small sec" data-preset="127">Täglich</button></div>
+  <div id="shStartOpts">
+  <label class="f">Betriebsart</label>
+  <div class="seg" id="shMode"><button data-m="heat" class="act h">Heizen</button><button data-m="vent">Lüften</button></div>
+  <label class="f">Laufzeit</label><select id="shDur"></select>
+  </div>
+  <p class="hint" id="shDepHint">Der Start wird aus der Temperatur berechnet, damit es zur Abfahrt warm ist (Einstellungen → „Warm um“).</p>
+  <label class="f">Zieltemperatur</label>
+  <div class="stepper"><button class="sbtn" id="shTm">−</button><div class="sval"><span id="shTgt">20</span><small>°C</small></div><button class="sbtn" id="shTp">+</button></div>
+  <div class="row" style="margin-top:18px"><button class="btn danger" id="shDel">Löschen</button><button class="btn" id="shSave">Speichern</button></div>
+</div>
+
+<nav>
+  <button class="act" data-tab="ctl"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.3 1.2-4 2.4-5 0 2 .8 3.2 2 3.7C11.2 9 10.2 5.6 12 2z"/></svg>Steuerung</button>
+  <button data-tab="plan"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Wochenplan</button>
+  <button data-tab="stat"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</button>
+  <button data-tab="set"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const DUR=[[30,'30 min'],[60,'1 h'],[120,'2 h'],[240,'4 h'],[480,'8 h'],[960,'16 h'],[1440,'24 h'],[0,'Dauerhaft']];
+const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const FLAME='<svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.3 1.2-4 2.4-5 0 2 .8 3.2 2 3.7C11.2 9 10.2 5.6 12 2z"/></svg>';
+const FAN='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2.5 0 2.5 4-3 7zM14 12c4-1 7 0 7 3 0 2.5-4 2.5-7-3zM12 14c1 4 0 7-3 7-2.5 0-2.5-4 3-7zM10 12c-4 1-7 0-7-3 0-2.5 4-2.5 7 3z"/></svg>';
+const $=id=>document.getElementById(id);
+let eggHal=0,egg9k=0;  // Easter Eggs (siehe Ende der Datei)
+const EGG=new URLSearchParams(location.search).get('egg')||'';  // zum Testen: ?egg=xmas|newyear
+let S=null,selDur=60,tgt=22,tgtLock=0,vlv=50,vlvLock=0,demo=false,sched=[],editIdx=-1,ed=null;
+const durLabel=m=>(DUR.find(d=>d[0]==m)||[0,m+' min'])[1];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function fmtSec(s){if(s<0)return'';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:m?`${m} min`:`${s%60} s`}
+function pad(n){return String(n).padStart(2,'0')}
+function fmtT(t){return t==null?'–':(Math.round(t*10)/10).toString().replace('.',',')+' °C'}
+function fmtV(v){return v==null?'–':Number(v).toFixed(2).replace('.',',')+' V'}
+
+/* ---------- Fernzugriff über MQTT (WebSocket, TLS) ----------
+   Läuft diese Seite NICHT auf dem ESP (z.B. https://… auf GitHub Pages),
+   werden alle Befehle über den MQTT-Broker an den ESP geschickt. */
+const REMOTE=location.protocol=='https:'||/[?&]remote/.test(location.search);
+let RC=null,mq=null,cid='web_'+Math.random().toString(16).slice(2,10),rpcWait={},espOnline=null,lastStateAt=0,brokerState='connecting';
+try{RC=JSON.parse(localStorage.getItem('sh_remote')||'null')}catch(e){}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('MQTT-Bibliothek konnte nicht geladen werden'));document.head.appendChild(s)})}
+async function remoteInit(){
+  if(!RC){$('remoteSetup').style.display='block';document.querySelectorAll('.tab').forEach(t=>t.style.display='none');document.querySelector('nav').style.display='none';return}
+  $('remoteCard').style.display='block';
+  $('remoteInfo').innerHTML=`<span>Broker</span><b>${RC.host}:${RC.port}</b><span>Benutzer</span><b>${RC.user}</b><span>Topic</span><b>${RC.base}</b>`;
+  try{await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js')}catch(e){brokerState='error';render();return toast(e.message)}
+  const T=x=>RC.base+'/'+x;
+  mq=mqtt.connect(`wss://${RC.host}:${RC.port}/mqtt`,{username:RC.user,password:RC.pass,clientId:cid,clean:true,reconnectPeriod:4000,connectTimeout:15000,keepalive:30});
+  mq.on('connect',()=>{brokerState='ok';mq.subscribe([T('state'),T('avail'),T('rpc/res/'+cid)]);render();loadSched();loadSettings()});
+  mq.on('reconnect',()=>{brokerState='connecting';render()});
+  mq.on('offline',()=>{brokerState='error';render();setTimeout(remoteCheck,3000)});
+  mq.on('error',e=>{brokerState='error';render();if(/auth|Not authorized|Bad user/i.test(e.message))toast('Broker: Benutzer/Passwort falsch')});
+  mq.on('message',(t,m)=>{const s=m.toString();
+    if(t==T('state')){try{S=JSON.parse(s);lastStateAt=Date.now();lanRemember();render()}catch(e){}}
+    else if(t==T('avail')){espOnline=s=='online';render();if(!espOnline)setTimeout(remoteCheck,3000)}
+    else{try{const r=JSON.parse(s),w=rpcWait[r.id];if(!w)return;delete rpcWait[r.id];clearTimeout(w.t);
+      r.code>=400?w.rej(new Error((r.data&&r.data.error)||('Fehler '+r.code))):w.res(r.data)}catch(e){}}});
+}
+function rpc(path,body){return new Promise((res,rej)=>{
+  if(!mq||!mq.connected)return rej(new Error('Keine Verbindung zum Broker'));
+  const id=Math.random().toString(36).slice(2,10);
+  const t=setTimeout(()=>{delete rpcWait[id];rej(new Error('ESP antwortet nicht'))},15000);
+  rpcWait[id]={res,rej,t};
+  mq.publish(RC.base+'/rpc/req',JSON.stringify({id,m:body===undefined?'GET':'POST',p:path,b:body===undefined?null:body,r:cid}),{qos:1});
+})}
+$('rSave').onclick=()=>{const c={host:$('rHost').value.trim().replace(/^wss?:\/\//,'').replace(/\/.*$/,''),port:+$('rPort').value||8884,user:$('rUser').value.trim(),pass:$('rPass').value,base:$('rBase').value.trim()||'HH9000'};
+  if(!c.host||!c.user||!c.pass)return toast('Bitte Broker, Benutzer und Passwort angeben');
+  try{localStorage.setItem('sh_remote',JSON.stringify(c))}catch(e){return toast('Speichern im Browser nicht möglich')}location.reload()};
+$('rLogout').onclick=()=>{if(!confirm('Zugangsdaten auf diesem Gerät löschen?'))return;try{localStorage.removeItem('sh_remote')}catch(e){}location.reload()};
+
+/* ---------- Automatisch zwischen Fernzugriff (GitHub) und lokal (WLAN) wechseln ----------
+   Die https-Seite darf den ESP (http) nicht direkt abfragen – daher wird die Seite gewechselt:
+   Fernzugriff klappt nicht -> zur lokalen Seite (zuletzt gemeldete IP des ESP oder <host>.local);
+   lokale Seite verliert den ESP -> zum Fernzugriff. ?from=… verhindert Hin-und-her-Springen. */
+const REMOTE_URL='https://thealien1980.github.io/hh9000/';
+const FROM=(location.search.match(/[?&]from=(\w+)/)||[])[1]||'';
+let swShown=false,swTimer=null,lanFails=0;
+function lanList(){try{return JSON.parse(localStorage.getItem('sh_lan')||'[]')}catch(e){return[]}}
+function lanRemember(){const w=S&&S.wifi;if(!w||!w.ip||!/^\d+\.\d+\.\d+\.\d+$/.test(w.ip)||w.ip=='0.0.0.0')return;
+  const l=lanList();if(l[0]&&l[0].ip==w.ip&&l[0].ssid==(w.ssid||''))return;
+  const n=[{ip:w.ip,ssid:w.ssid||''}].concat(l.filter(x=>x.ip!=w.ip)).slice(0,4);try{localStorage.setItem('sh_lan',JSON.stringify(n))}catch(e){}}
+function lanHost(){try{return localStorage.getItem('sh_host')||'hh9000'}catch(e){return'hh9000'}}
+function swClose(){clearInterval(swTimer);swTimer=null;$('swBox').hidden=true}
+function swOffer(title,text,targets,auto){
+  clearInterval(swTimer);swTimer=null;swShown=true;const b=$('swBox');
+  b.innerHTML=`<b>${title}</b><p>${text}</p><div class="swt">${targets.map((t,i)=>`<a class="btn${i?' sec':''}" href="${t.url}">${t.lbl}</a>`).join('')}<button class="btn sec" id="swStay">Hier bleiben</button></div>`;
+  b.hidden=false;$('swStay').onclick=swClose;window.scrollTo(0,0);
+  if(!auto||!targets.length)return;let n=5;const a=b.querySelector('a');const lbl=a.textContent;
+  const tick=()=>{if(n<=0){clearInterval(swTimer);location.href=targets[0].url;return}a.textContent=lbl+' ('+n+' s)';n--};tick();swTimer=setInterval(tick,1000)}
+function lanTargets(){return lanList().map(x=>({lbl:(x.ssid?'WLAN „'+x.ssid+'“':'Zuletzt bekannt')+' · '+x.ip,url:'http://'+x.ip+'/?from=remote'}))
+  .concat([{lbl:lanHost()+'.local',url:'http://'+lanHost()+'.local/?from=remote'}])}
+function offerLan(why,manual){swOffer(manual?'Lokal im WLAN öffnen':'Fernzugriff gerade nicht möglich',
+  (why?why+' ':'')+'Ist dein Handy im selben WLAN wie HH9000, geht es direkt:',lanTargets(),!manual&&FROM!='lan')}
+function offerRemote(manual){swOffer(manual?'Fernzugriff öffnen':'HH9000 im WLAN nicht erreichbar',
+  manual?'Über das Internet (MQTT-Broker) – funktioniert auch, wenn dein Handy in einem anderen WLAN ist.':'Das Handy ist wohl nicht mehr im WLAN von HH9000. Über das Internet geht es weiter:',
+  [{lbl:'Fernzugriff (über Internet)',url:REMOTE_URL+'?from=lan'}],!manual&&FROM!='remote')}
+// Fernzugriff: nach dem Start prüfen und bei Problemen die lokale Seite anbieten (einmal automatisch)
+function remoteCheck(){if(!REMOTE||demo||swShown||!RC)return;
+  if(!navigator.onLine)return offerLan('Das Handy hat kein Internet.');
+  if(brokerState!='ok')return offerLan('Keine Verbindung zum Broker (Internet?).');
+  if(espOnline===false)return offerLan('HH9000 ist gerade nicht mit dem Internet verbunden.')}
+function swInit(){
+  $('swHint').textContent=REMOTE?'Du nutzt gerade den Fernzugriff über das Internet. Im selben WLAN wie HH9000 geht es auch direkt (schneller, ohne Internet).'
+    :'Du bist gerade direkt im WLAN mit HH9000 verbunden. Unterwegs oder in einem anderen WLAN geht es über den Fernzugriff.';
+  $('swBtn').textContent=REMOTE?'Lokal im WLAN öffnen':'Fernzugriff öffnen';
+  $('swBtn').onclick=()=>REMOTE?offerLan('',true):offerRemote(true);
+  if(REMOTE){setTimeout(remoteCheck,8000);window.addEventListener('offline',()=>setTimeout(remoteCheck,1500))}}
+if(REMOTE&&location.protocol=='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- API (lokal per HTTP, unterwegs per MQTT, Demo ohne ESP) ---------- */
+async function api(path,body){
+  if(demo)return mock(path,body);
+  if(REMOTE){const r=await rpc(path,body);if(path=='/api/status'){S=r;lastStateAt=Date.now()}return r}
+  // X-HH9000: Herkunftskennung – der ESP nimmt Befehle nur damit an (Schutz gegen fremde Webseiten)
+  const o=body!==undefined?{method:'POST',headers:{'Content-Type':'application/json','X-HH9000':'1'},body:JSON.stringify(body)}:{headers:{'X-HH9000':'1'}};
+  const r=await fetch(path,o);
+  if(r.status==429)throw new Error(await r.text());
+  const j=await r.json();
+  if(!r.ok&&j&&j.error)throw new Error(j.error);return j;
+}
+const M={eco:{mode:1,low:false,active:false},timeSrc:'Internet (NTP)',mqttEn:true,mode:'off',phase:'off',remaining:0,duration:60,target:22,online:true,state:4,stateText:'Aus',temp:7,voltage:12.6,flame:false,power:0,fan:0,timer:{active:false},timeValid:true,bus:{ok:0,err:0},opHours:412.5,workHours:430.1,starts:918,wifi:{rssi:-61,ip:'192.168.4.1'},mqtt:false,end:0,fuelRate:0,fw:'1.8.2 (Demo)',fwNew:'3.17.1',fanMin:3560,fanMax:4750,pressure:1013,fault:(/[?&]fault/.test(location.search)?{code:'0x02',text:'Kein Start',fuel:true,at:'17:54'}:undefined),locked:/[?&]fault=lock/.test(location.search),ventLevel:50,cmd:0,outside:-3.4,outsideAge:12,place:'Babenhausen, Hessen, Deutschland',preheat:{minutes:25,temp:-3.4,source:'Außen (Wetter)'},maint:{mode:1,due:true,interval:30,runMin:15,at:'12:00',daysSince:34,last:'18.10.2026'},batt:{enabled:true,state:'ok',avg:12.62,warn:12.2,off:11.8,type:'AGM',startBlocked:false}};
+let MS=[{enabled:true,days:31,hour:7,minute:30,mode:'heat',kind:'depart',duration:60,target:21},{enabled:false,days:96,hour:9,minute:0,mode:'vent',duration:30,target:20}];
+function mock(p,b){
+  const now=Date.now();
+  if(p=='/api/status'){const d=new Date();M.time=pad(d.getHours())+':'+pad(d.getMinutes());
+    if(M.mode!='off'){M.remaining=M.end?Math.max(0,Math.round((M.end-now)/1000)):-1;
+      if(M.mode=='heat'){const run=(now-(M.startAt||now))/1000;if(run<8){M.fan=77;M.fanRpm=3723;M.power=0;M.flame=false;M.state=0x2E;M.stateText='Glühen'}else{M.temp=Math.min(M.target+1,M.temp+.05);M.fan=99;M.fanRpm=4745;M.power=1650;M.flame=true;M.state=0x41;M.stateText='Standheizbetrieb'}}
+      else{M.fanRpm=Math.round(3560+(M.ventLevel-10)*13.2);M.fan=Math.round(M.fanRpm/48);M.cmd=0x2A;M.power=0;M.flame=false;M.state=0x1C;M.stateText='Lüften'}}
+    else{M.fan=0;M.fanRpm=0;M.power=0;M.flame=false;M.state=4;M.stateText='Aus'}
+    M.fuelRate=M.power>50?+(M.power/8333).toFixed(3):0;
+    if(M.timer.active){M.timer.in=Math.round((M.timer.atMs-now)/1000)}
+    return JSON.parse(JSON.stringify(M))}
+  if(p=='/api/control'){if(b.action=='off'){M.mode='off';M.phase='off';M.duration=60}else{M.mode=M.phase=b.action;M.startAt=now;M.duration=b.duration;M.end=b.duration?now+b.duration*60000:0;if(b.target)M.target=b.target}return{ok:true}}
+  if(p=='/api/duration'){M.duration=b.duration;if(M.mode!='off')M.end=b.duration?now+b.duration*60000:0;return{ok:true}}
+  if(p=='/api/target'){M.target=b.target;return{ok:true}}
+  if(p=='/api/ventlevel'){if(b.level<=0){if(M.mode=='vent'){M.mode=M.phase='off'}}else M.ventLevel=b.level;return{ok:true}}
+  if(p=='/api/timer'){if(b.cancel)M.timer={active:false};else{const at=new Date(now+b.inMinutes*60000);M.timer={active:true,atMs:+at,mode:b.mode,depart:!!b.depart,duration:b.duration||60,target:b.target,at:pad(at.getHours())+':'+pad(at.getMinutes())}}return{ok:true}}
+  if(p=='/api/stats'){const days=[],months=[];for(let i=29;i>=0;i--){const d=new Date(now-i*864e5);const h=(d.getDay()>0&&d.getDay()<6)?(0.4+((i*7)%5)/10):((i%3)?0:1.2);days.push({d:d.toISOString().slice(0,10),h:+h.toFixed(2),l:+(h*0.17).toFixed(2),s:h?1+(i%2):0})}
+    for(let k=11;k>=0;k--){const d=new Date();d.setMonth(d.getMonth()-k);const m=d.getMonth();const win=[0,1,2,10,11].includes(m)?1:[3,9].includes(m)?0.4:0.05;months.push({m:d.getFullYear()+'-'+String(m+1).padStart(2,'0'),h:+(22*win).toFixed(1),l:+(22*win*0.17).toFixed(1)})}
+    const hours=[];for(let k=23;k>=0;k--){const t=Math.floor(now/3600000-k)*3600,hr=new Date(t*1000).getHours();const on=hr==6||hr==7||hr==17;hours.push({t,h:on?(hr==7?0.4:0.8):0,l:on?(hr==7?0.07:0.15):0,s:hr==6||hr==17?1:0})}
+    return{hours,rateLph:M.mode=='heat'?0.192:0,factor:100,stored:true,since:'01.10.2026',today:{heatH:0.75,ventH:0,starts:1,fuelL:0.13},week:{heatH:3.4,ventH:0.5,starts:5,fuelL:0.58},month:{heatH:11.2,ventH:1.5,starts:16,fuelL:1.9,fails:2},year:{heatH:38.5,ventH:6,starts:61,fuelL:6.5,fails:3},total:{heatH:38.5,ventH:6,starts:61,fuelL:6.5,fails:3},price:1.65,days,months}}
+  if(p=='/api/history'){const mo=b&&b.range=='30d',wk=mo||b&&b.range=='7d',st=(b&&b.step)||2,iv=st*(mo?3600:wk?600:60),span=mo?30*86400:wk?7*86400:86400,t=[],tin=[],tout=[],v=[],f=[],z=[];const n0=Math.floor(now/1000/iv)*iv,pp=[];
+    for(let tt=n0-span+iv;tt<=n0;tt+=iv){const dn=Math.floor((n0-tt)/86400);z.push(dn>=3&&dn<=4?19:21);const hr=new Date(tt*1000).getHours()+new Date(tt*1000).getMinutes()/60;const heat=(hr>=6.6&&hr<7.5)||(hr>=17&&hr<17.6);
+      const out=-2-3*Math.cos((hr-15)/24*2*Math.PI)+(wk?Math.sin(tt/86400/7*2*Math.PI*3)*3:0);const ph=heat?(hr>=17?hr-17:hr-6.6):0;t.push(tt);tout.push(+out.toFixed(1));tin.push(+(heat?Math.min(21,out+3+ph*45):out+3).toFixed(1));v.push(+(heat?12.9:13.25-((tt%86400)/86400)*0.25).toFixed(2));f.push(heat?5:0);pp.push(heat?(ph<0.3?2000:ph<0.6?1400:900):0)}
+    return{range:wk?'7d':'24h',step:st,interval:iv,span,t,tin,tout,v,f,z,p:pp}}
+  if(p=='/api/maint/run'){M.maint.due=false;M.mode=M.phase='heat';M.duration=15;M.end=now+15*60000;return{ok:true}}
+  if(p=='/api/geocode')return{ok:true,results:[{name:b.q,region:'Hessen, Deutschland',lat:49.96,lon:8.95}]};
+  if(p=='/api/schedule'){if(b)MS=b.entries;return{entries:MS,max:12}}
+  if(p=='/api/wifitest'){if(b){mock.wt=Date.now();return{ok:true,state:'running'}}return Date.now()-(mock.wt||0)<3500?{state:'running',step:'Verbinde …'}:{state:'done',ssid:$('wfSsid').value.trim(),result:'ok',text:'Passwort richtig, Internet erreichbar (-66 dBm)',rssi:-66}}
+  if(p=='/api/wifiscan')return{nets:[{ssid:'Zuhause',rssi:-58,ch:6,open:false,known:true},{ssid:'FRITZ!Box 7590 KL',rssi:-66,ch:1,open:false,known:false},{ssid:'Arbeit Gast',rssi:-71,ch:11,open:false,known:true},{ssid:'Telekom_FON',rssi:-83,ch:6,open:true,known:false}]};
+  if(p=='/api/wifi')return b?{ok:true}:{nets:[{ssid:'Zuhause',en:true,passSet:true},{ssid:'Zuhause Mobil',en:true,passSet:true},{ssid:'Arbeit Gast',en:false,passSet:true},{ssid:'Freunde',en:true,passSet:true,noNet:true}],max:8,cur:'Zuhause',rssi:-61};
+  if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
+  if(p=='/api/restore')return{ok:true,restart:true};
+  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:25,ledTime:0,ledBright:30}};
+  if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
+      if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
+      res.push([id,v])}return{ok:true,res}}
+  if(p=='/api/sniff'){
+    if(b.on===true){M.sniff={frames:0,bad:0,secs:0};M.snR=[];M.snT0=now}else if(b.on===false){M.sniff=undefined}
+    const t=()=>now-(M.snT0||now);
+    if(b.mark)M.snR.push([t(),2,b.mark]);
+    if(M.sniff){M.sniff.secs=Math.round(t()/1000);const lvl=M.snLvl||'1E';
+      for(const f of ['F4 03 50 07 A0','4F 04 D0 07 04 9C','F4 03 50 05 A2','4F 0A D0 05 39 31 1A 00 00 00 00 00 '+'XX']){
+        if(f.includes('XX'))M.snR.push([t()+40,4,'4F 0A D0 05 39 31']);else M.snR.push([t(),1,f]);M.sniff.frames++}
+      if(Math.random()<.3)M.snR.push([t(),1,'34 05 22 1E 07 0E'])}
+    const from=b.from||0;return{on:!!M.sniff,oldest:0,frames:M.sniff?M.sniff.frames:0,bad:0,recs:(M.snR||[]).slice(from,from+120),next:Math.min((M.snR||[]).length,from+120)}}
+  if(p=='/api/fwonline'){const a=b&&b.action;M.fo=M.fo||{st:'idle',got:0};
+    if(a=='check')M.fo.st='avail';if(a=='install'){M.fo.st='load';M.fo.got=0}
+    if(M.fo.st=='load'){M.fo.got+=300000;if(M.fo.got>=1870000){M.fo.got=1870000;M.fo.st='none';M.fo.inst=1}}
+    return{ok:true,state:M.fo.st,cur:M.fo.inst?'3.17.1':'3.17.0',latest:'3.17.1',newer:!M.fo.inst,notes:'Demo-Änderungen',size:1870000,got:M.fo.got,checkedAgo:M.fo.st=='idle'?null:5,heaterOn:false}}
+  if(p=='/api/system')return b&&b.rollback?{ok:true}:{fw:'2.2.0 (Demo)',reset:'Firmware-Update (Weboberfläche)',resetAt:'29.11.2026 22:33',uptime:188460,confirmed:true,rollback:true,prev:'2.1.0 (Nov 24 2026 10:12:44)'};
+  if(p=='/api/log'){M.logN=(M.logN||3)+1;const l=[];for(let i=M.logN;i>0;i--)l.push('23.11. 18:'+pad(i%60)+':00  Demo-Eintrag '+i);return{log:l.slice(0,150),seq:M.logN,prev:['23.11. 07:12:40  Demo: Heizen gestartet (Display)','23.11. 07:12:02  Demo: Start: 3.5.0, Grund: Einschalten','──────── Neustart ────────']}}
+  if(p=='/api/unlock'){M.locked=false;M.fault=undefined;return{ok:true,msg:'Sperre aufgehoben – die Heizung kann wieder gestartet werden'}}
+  if(p=='/api/fault/ack'){M.fault=undefined;return{ok:true}}
+  if(p=='/api/errors')return{ok:true,errors:[{code:'0x02',text:'Kein Start',count:1,detail:{flags:0,count:1,state:0x2e,stateText:'Glühen',temp:-6,voltage:11.94,hours:697,minutes:12}},{code:'0x88',text:'Dosierpumpe Unterbrechung',count:2,raw:'02 88 01'}]};
+  return{ok:true,tx:'F4 03 50 05 A2',rx:'4F 0B D0 05 39 31 1C 00 00 00 05 DC 02'};
+}
+
+/* ---------- Rendering ---------- */
+function banner(t,cls){const b=$('banner');b.className='banner'+(cls?' '+cls:'');b.style.display='block';b.textContent=t}
+// Statuspunkte oben rechts: W-Bus (antwortet die Heizung?) und MQTT (lokal: Verbindung des ESP zum Broker;
+// im Fernzugriff: kommen aktuelle Daten über den Broker an?). '' = grau (unbekannt bzw. MQTT aus)
+function setDots(bus,net){
+  $('dotBus').className='dot '+bus;$('dotNet').className='dot '+net;
+  $('indBus').title=bus=='on'?'W-Bus: Heizung antwortet':bus=='off'?'W-Bus: keine Antwort der Heizung':'W-Bus: unbekannt (keine aktuellen Daten vom ESP)';
+  $('indNet').title=REMOTE?(net=='on'?'MQTT: aktuelle Daten vom ESP über den Broker':'MQTT: keine Verbindung zum ESP über den Broker')
+    :(net=='on'?'MQTT: ESP ist mit dem Broker verbunden (Fernzugriff/Home Assistant)':net=='off'?'MQTT: ESP nicht mit dem Broker verbunden (Internet?)':'MQTT: ausgeschaltet');
+  $('indBus').setAttribute('aria-label',$('indBus').title);$('indNet').setAttribute('aria-label',$('indNet').title);
+  // nur bei Problemen einblenden (rot) – solange alles läuft, bleibt die Kopfzeile ruhig
+  $('indBus').hidden=bus!='off';$('indNet').hidden=net!='off';$('indBus').parentNode.hidden=bus!='off'&&net!='off';
+}
+$('indBus').parentNode.onclick=()=>toast(['indNet','indBus'].filter(id=>!$(id).hidden).map(id=>$(id).title).join(' · '));
+// Ohne gültige Uhrzeit: „Start um“/„Warm um“ ausgrauen, Wochenplan als pausiert zeigen
+function timeUI(){const ok=!S||S.timeValid!==false;
+  $('tKind').querySelectorAll('button').forEach(b=>{if(b.dataset.k!='in')b.disabled=!ok});
+  if(!ok&&tKind!='in')$('tKind').querySelector('[data-k="in"]').click();
+  $('tNoTime').hidden=ok;if($('schedNoTime').hidden!=ok){$('schedNoTime').hidden=ok;renderSchedNext()}$('schedList').classList.toggle('paused',!ok)}
+// Uhrzeit vom Handy an den ESP, wenn er keine gültige Zeit hat (kein Internet/Zeitserver erreichbar)
+let timeSentAt=0;
+function sendClientTime(){if(demo||!S||S.timeValid!==false||Date.now()-timeSentAt<60000)return;timeSentAt=Date.now();
+  api('/api/time',{epoch:Math.floor(Date.now()/1000)}).then(r=>{if(r&&r.used){toast('Uhrzeit vom Handy übernommen');setTimeout(refresh,500)}}).catch(()=>{})}
+// Dialog „Uhrzeit stellen“
+function tsOpen(){const d=new Date();d.setSeconds(0,0);const l=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  $('tsInput').value=l;$('tsPhone').textContent='Uhrzeit dieses Geräts übernehmen ('+pad(d.getHours())+':'+pad(d.getMinutes())+')';
+  $('tsSheet').classList.add('open');$('tsBg').classList.add('open')}
+function tsClose(){$('tsSheet').classList.remove('open');$('tsBg').classList.remove('open')}
+async function tsSend(epoch,src){try{await api('/api/time',{epoch,force:true,src});toast('Uhrzeit gestellt');tsClose();setTimeout(refresh,400)}catch(e){toast('Fehler: '+e.message)}}
+$('clock').onclick=()=>{if(S&&!S.timeValid)tsOpen()};
+$('tsBg').onclick=tsClose;$('tsCancel').onclick=tsClose;
+$('tsPhone').onclick=()=>tsSend(Math.floor(Date.now()/1000),'phone');
+$('tsSet').onclick=()=>{const v=$('tsInput').value;if(!v)return toast('Bitte Datum und Uhrzeit wählen');tsSend(Math.floor(new Date(v).getTime()/1000),'manual')};
+function hm(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
+// Kopfzeile: über welchen Weg die Seite gerade mit HH9000 spricht
+function viaUi(){const v=$('via');if(!v)return;let t,bad=false;
+  // Symbol statt Wort (spart Platz in der Kopfzeile): WLAN-Bogen bzw. Wolke
+  const IW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2"/></svg>';
+  const IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z"/></svg>';
+  let ic=IW;
+  if(demo)t='Demo';
+  else if(REMOTE){ic=IC;t=brokerState=='ok'?(espOnline===false?'ESP offline':'Internet'):brokerState=='connecting'?'verbinde …':'keine Verbindung';bad=brokerState!='ok'||espOnline===false}
+  else{t=location.hostname||'lokal';bad=lanFails>0}
+  const h=(demo?'':ic)+'<span>'+t+'</span>';if(v.innerHTML!=h)v.innerHTML=h;
+  v.title=(demo?'Demo':REMOTE?'Fernzugriff über das Internet':'Direkt im WLAN')+' – antippen zum Wechseln';v.style.color=bad?'var(--warn)':''}
+$('via').onclick=()=>{document.querySelector('nav button[data-tab=set]').click();spShow('verbindung')};
+function render(){viaUi();
+  const b=$('banner');
+  if(REMOTE){
+    if(!RC)return;
+    if(brokerState!='ok'){banner(brokerState=='error'?'Keine Verbindung zum Broker – Internet/Zugangsdaten prüfen.':'Verbinde mit dem Broker …','demo');setDots('off','off');if(!S)return}
+    else if(espOnline===false){banner('ESP32 ist offline (Auto ohne Strom oder Internet?)'+(lastStateAt?' – letzter Stand '+hm(lastStateAt)+' Uhr.':''));setDots('','off');if(!S)return}
+    else if(!S){banner('Warte auf Daten vom ESP32 …','demo');return}
+  }
+  if(!S)return;
+  sendClientTime();
+  timeUI();
+  if($('tab-set').classList.contains('act')){if(!$('setHome').hidden)setSummaries();if(!$('ecoCard').closest('.spage').hidden)ecoUI()}
+  const stale=REMOTE&&lastStateAt&&Date.now()-lastStateAt>60000;
+  if(REMOTE){const fresh=brokerState=='ok'&&espOnline!==false&&!stale;setDots(fresh?(S.online?'on':'off'):'',fresh?'on':'off')}
+  else setDots(S.online?'on':'off',S.mqttEn===false?'':(S.mqtt?'on':'off'));
+  {const c=$('clock'),ok=!!S.timeValid;c.textContent=ok?S.time:'??:??';c.classList.toggle('nt',!ok);
+   c.title=ok?'Uhrzeit von HH9000'+(S.timeSrc?' · Quelle: '+S.timeSrc:''):'HH9000 hat noch keine Uhrzeit (kein Internet, Router oder Handy) – antippen, um sie zu stellen';}
+  const age=REMOTE&&lastStateAt?Math.round((Date.now()-lastStateAt)/1000):0;
+  if(REMOTE&&(brokerState!='ok'||espOnline===false)){}
+  else if(stale){banner('Keine aktuellen Daten seit '+hm(lastStateAt)+' Uhr.')}
+  else if(demo){b.className='banner demo';b.style.display='block';b.textContent='Demo-Modus – keine Verbindung zum ESP32.'}
+  else if(S.sniff){banner('Mithörmodus aktiv: Der ESP hört nur zu und steuert die Heizung nicht ('+S.sniff.frames+' Telegramme). Beenden unter Einstellungen › Erweiterte Optionen › W-Bus mithören.','warn')}
+  else if(!S.online){b.className='banner';b.style.display='block';b.textContent='Heizung antwortet nicht über den W-Bus. Verkabelung/Zündung prüfen.'}
+  else if(S.batt&&S.batt.enabled&&S.batt.state==='cutoff'){banner('Batterieschutz: Heizung abgeschaltet und gesperrt ('+fmtV(S.batt.avg)+'). Start wieder ab '+fmtV(S.batt.off+0.5)+', z.B. nach dem Laden.')}
+  else if(S.batt&&S.batt.enabled&&S.batt.state==='warn'){banner('Batterie schwach: '+fmtV(S.batt.avg)+' ('+S.batt.type+'). Häufige Entladung so tief schadet der Batterie. Abschaltung bei '+fmtV(S.batt.off)+'.','warn')}
+  else if(S.mode!='off'&&S.cmdOk===false){b.className='banner';b.style.display='block';b.textContent='Einschaltbefehl wird von der Heizung nicht bestätigt ('+((S.bus&&S.bus.lastErr)||'')+').'}
+  else b.style.display='none';
+
+  $('temp').innerHTML=(S.temp!=null?Math.round(S.temp):'--')+'<small>°C</small>';
+  if(Date.now()>tgtLock){tgt=S.target;showTgt()}
+  if(S.ventLevel!=null&&Date.now()>vlvLock){vlv=S.ventLevel;showVlv()}
+  {const v=S.mode=='vent';$('tgtCard').hidden=v;$('ventCard').hidden=!v;$('tgtLine').hidden=v;$('ventLine').hidden=!v;$('ventHint').hidden=!(v&&S.cmd&&S.cmd!=0x2A)}
+  const mode=S.mode, ph=S.phase;
+  const hero=$('hero');hero.className='card hero'+(mode!='off'?' running '+ph:'');
+  // Bogen: Ist-Temperatur 0..40°C
+  // Bogen als Tacho: Heizen = Heizleistung (0-2000 W), Lüften = Gebläse (0-100 %),
+  // Aus = leer bzw. grau mit Gebläse im Nachlauf. Startphase ohne Leistung: pulsierend.
+  {const MAX_W=2000;const arc=$('arc');let f=0,col='var(--ring-off)',pulse=false,tip='';
+   const fan=Math.max(0,Math.min(100,S.fan||0));
+   if(mode=='heat'&&ph=='heat'){col='var(--heat)';
+     if((S.power||0)>50){f=S.power/MAX_W;tip='Heizleistung '+S.power+' W von '+MAX_W+' W'}else{f=1;pulse=true;tip='Startphase: '+(S.stateText||'')}}
+   else if(mode!='off'){col='var(--vent)';
+     // Ring = eingestellte Lüfterstufe (reagiert sofort auf den Schiebebalken), Ist-Drehzahl in der Kachel
+     const lv=(Date.now()<vlvLock?vlv:S.ventLevel);
+     if(lv!=null){f=lv/100;tip='Lüfterstufe '+lv+' %'+(S.fanRpm!=null?' · Ist '+S.fanRpm+' U/min':'')}
+     else{f=fan/100;tip='Gebläse '+Math.round(fan)+' %'}}
+   else if(fan>0){f=fan/100;tip='Nachlauf: Gebläse '+Math.round(fan)+' %'}
+   f=Math.max(0,Math.min(1,f));arc.setAttribute('stroke-dasharray',(433.5*f)+' 578');arc.style.stroke=col;
+   arc.style.visibility=f>0.003?'visible':'hidden';  // kein Punkt bei leerem Bogen
+   arc.classList.toggle('pulse',pulse);$('ringBox').title=tip}
+  const st=$('state');
+  if(mode=='heat'&&ph=='heat')st.innerHTML=`<span class="heat-c flick" style="display:flex">${FLAME}</span><span>${S.stateText}</span>`;
+  else if(mode!='off')st.innerHTML=`<span class="vent-c spin" style="display:flex">${FAN}</span><span>${S.stateText}</span>`;
+  else st.innerHTML=`<span>${S.stateText||'Aus'}</span>`;
+  const remain=S.remaining>0?Math.max(0,S.remaining-age):S.remaining;
+  $('fwVer').textContent=S.fw||'–';
+  if(S.fw){const v=$('ver');const ver=S.fwVersion||S.fw.replace(/\s*\([^)]*\)\s*$/,'');v.textContent='v'+ver;v.title='Firmware '+ver+(S.fwBuild?' · erstellt '+S.fwBuild:'')+(S.fwNew?' · neue Version '+S.fwNew+' verfügbar – antippen':'');v.classList.toggle('new',!!S.fwNew);v.hidden=false}
+  {const f=S.fault,lk=!!S.locked;$('faultBox').hidden=!(f||lk);
+   if(f||lk){$('faultTitle').textContent=lk&&!f?'Heizung gesperrt':(f.text+(f.code?' ('+f.code+')':'')+(f.at?' · '+f.at:''));
+     $('faultTxt').textContent=(f&&f.fuel?'Häufigste Ursache: Dieselstand zu niedrig – unter ca. ¼ Tank bekommt die Standheizung keinen Kraftstoff mehr. Bitte tanken und dann erneut starten; eventuell sind zwei Versuche nötig, bis die Luft aus der Leitung ist. ':'')
+       +(lk?'Die Heizung hat sich nach wiederholten Störungen gesperrt und startet erst wieder, wenn die Sperre aufgehoben ist. Vorher die Ursache beheben (z.B. tanken).':f&&!f.fuel?'Details unter Einstellungen › Fehlerspeicher.':'Nach mehreren Fehlstarts in Folge sperrt sich die Heizung.');
+     $('faultUnlock').hidden=!lk;$('faultAck').hidden=!f}}
+  $('errUnlock').disabled=!S.locked;
+  {const mt=S.maint||{};$('maintDue').hidden=!(mt.due&&mode=='off');
+   $('maintDueTxt').textContent=(mt.daysSince!=null?'Die Heizung ist seit '+mt.daysSince+' Tagen nicht gelaufen. ':'')+(mt.mode==2?'Automatischer Start täglich um '+mt.at+'.':mt.runMin+' min Heizen hält Pumpe und Leitungen frei.');
+   $('mLast').textContent=mt.last?mt.last+' (vor '+mt.daysSince+' Tagen)':'noch nicht erfasst'}
+  $('wxTemp').textContent=S.outside!=null?fmtT(S.outside)+(S.outsideAge>=0?' (vor '+S.outsideAge+' min)':''):'–';
+  $('outside').textContent=S.outside!=null?'Außen '+nf(S.outside,1)+'°':'';$('outside').title=S.place?'Außentemperatur '+S.place:'';
+  $('rem').textContent=mode=='off'?'':remain<0?'Dauerbetrieb':'noch '+fmtSec(remain);
+  $('press').textContent=S.pressure||'–';
+  if(Date.now()<egg9k){}else if(S.fanRpm!=null){$('fan').textContent=S.fanRpm||0;$('fanLbl').textContent='U/min'}else{$('fan').textContent=Math.round(S.fan||0)+' %';$('fanLbl').textContent='Gebläse'}
+  $('volt').textContent=S.voltage!=null?S.voltage.toFixed(1).replace('.',',')+' V':'–';
+  {const bt=S.batt,v=bt&&bt.avg!=null?bt.avg:S.voltage;$('volt').style.color=!bt||!bt.enabled||v==null?'':(v<bt.off?'var(--bad)':v<bt.warn?'var(--heat)':'')}
+  $('pwr').textContent=S.power?(S.power>=1000?nf(S.power/1000,1)+' kW':S.power+' W'):'0 W';
+  $('flame').textContent=S.flame?'An':'Aus';
+  $('fuel').textContent=S.fuelRate?nf(S.fuelRate,2):'0';
+  document.querySelectorAll('.mbtn').forEach(x=>{const a=x.dataset.mode==mode;x.classList.toggle('act',a);x.setAttribute('aria-pressed',a);x.title=a?'Nochmal tippen zum Ausschalten':''});
+  selDur=S.duration;  // aus: Vorwahl (nach dem Ausschalten wieder 1 h), an: laufende Dauer
+  renderDur();
+  $('durInfo').textContent=mode!='off'?'· läuft':'';
+  // Timer
+  const t=S.timer||{};
+  if(t.active){$('timerActive').style.display='block';$('timerForm').style.display='none';
+    let tl;
+    if(t.depart){const p=S.preheat||{};const dep=t.in>=0?new Date(Date.now()+(t.in-age)*1000):null;const st=dep&&p.minutes?new Date(dep-p.minutes*60000):null;
+      tl=`<b>Warm um ${t.at||'?'}${t.in>=0?' · in '+fmtSec(Math.max(0,t.in-age)):''}</b><span>${t.target} °C · ${st?'Start ca. '+pad(st.getHours())+':'+pad(st.getMinutes())+' ('+p.minutes+' min bei '+fmtT(p.temp)+')':preText()}</span>`}
+    else tl=`<b>${t.at?'um '+t.at:'Start geplant'}</b><span>${t.in>=0?'in '+fmtSec(Math.max(0,t.in-age))+' · ':''}${t.mode=='vent'?'Lüften':'Heizen'} · ${durLabel(t.duration)}${t.mode=='heat'?' · '+t.target+' °C':''}</span>`;
+    $('timerActive').innerHTML=`<div class="tactive"><div class="ic ${t.mode=='vent'?'v':''}">${t.mode=='vent'?FAN:FLAME}</div><div class="tx">${tl}</div><button class="btn small danger" id="tCancel">Löschen</button></div>`;
+    $('tCancel').onclick=async()=>{await api('/api/timer',{cancel:true});toast('Timer gelöscht');refresh()};
+  }else{$('timerActive').style.display='none';$('timerForm').style.display='block';tPreview()}
+  // Geräteinfo
+  $('devInfo').innerHTML=[['W-Bus',S.online?'verbunden':'keine Antwort'],['Zustand',S.stateText+' (0x'+(S.state>=0?S.state.toString(16):'??')+')'],
+    ['Glühstift',(S.glow??0)+' %'],['Dosierpumpe',(S.pump??0)+' Hz'],['Betriebsstunden',S.opHours!=null?S.opHours+' h':'–'],['Starts',S.starts??'–'],
+    ['Telegramme ok/Fehler',S.bus?S.bus.ok+' / '+S.bus.err:'–'],['WLAN',S.wifi?((S.wifi.ssid?S.wifi.ssid+', ':'')+S.wifi.ip+' ('+S.wifi.rssi+' dBm)'):'–'],['MQTT',S.mqtt?'verbunden':'getrennt'],['Uhrzeit',S.timeValid?(S.time||'')+(S.timeSrc?' · '+S.timeSrc:''):'unbekannt'],['Vorherige Firmware',SYS?(SYS.prev||(SYS.rollback?'vorhanden':'keine')):'–'],['Firmware',S.fw||'–'],['Batterie',S.batt?(S.batt.type+(S.batt.avg!=null?' · Ø '+fmtV(S.batt.avg):'')+(S.batt.enabled?'':' · Schutz aus')):'–'],['Zugriff',REMOTE?'Fernzugriff über Broker':'lokal im WLAN']]
+    .map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
+}
+function showVlv(){$('vLvl').textContent=vlv;$('vSmall').textContent=vlv;$('vRange').value=vlv}
+function showTgt(){$('tgt').textContent=tgt;$('tgtSmall').textContent=tgt;$('tRange').value=tgt}
+function renderDur(){
+  $('durChips').innerHTML=DUR.map(([m,l])=>`<div class="chip ${m==selDur?'act':''}" data-d="${m}">${l}</div>`).join('');
+  $('durChips').querySelectorAll('.chip').forEach(c=>c.onclick=async()=>{
+    selDur=+c.dataset.d;renderDur();tPreview();
+    try{await api('/api/duration',{duration:selDur});toast(S&&S.mode!='off'?'Laufzeit: '+durLabel(selDur)+' ab jetzt':'Laufzeit: '+durLabel(selDur))}catch(e){toast('Fehler: '+e.message)}
+    refresh()});
+}
+let fwBusy=false,refBusy=false;  // während eines Firmware-Uploads nicht abfragen (der ESP ist beschäftigt)
+async function refresh(){
+  if(REMOTE){render();return}
+  if(fwBusy||refBusy)return;refBusy=true;try{await refresh2()}finally{refBusy=false}}
+async function refresh2(){
+  try{S=await api('/api/status');lanFails=0;render();if(swShown&&swTimer)swClose()}
+  catch(e){if(!S&&!demo&&(location.protocol=='file:'||location.search.includes('demo'))){demo=true;S=await api('/api/status');render();loadSched();loadSettings()}
+    else{setDots('','');if(!demo)lanFails++;viaUi();if(!demo&&lanFails>=3&&!swShown)offerRemote(false)}}
+}
+
+/* ---------- Steuerung ---------- */
+// Heizen/Lüften: Tippen schaltet ein (und den anderen Modus um), nochmal tippen schaltet aus
+let ctlBusy=false;  // während ein Befehl läuft, weiteres Tippen ignorieren (sonst mehrfach gesendet)
+document.querySelectorAll('.mbtn').forEach(b=>b.onclick=async()=>{
+  if(ctlBusy)return;ctlBusy=true;document.querySelectorAll('.mbtn').forEach(x=>x.style.opacity='.6');
+  const m=(S&&S.mode==b.dataset.mode)?'off':b.dataset.mode;
+  try{await api('/api/control',{action:m,duration:selDur,target:tgt});if(S)S.mode=m;
+    toast(m=='off'?(b.dataset.mode=='heat'?'Heizen':'Lüften')+' aus':(m=='heat'?'Heizen':'Lüften')+' · '+durLabel(selDur))}
+  catch(e){toast('Fehler: '+e.message)}
+  ctlBusy=false;document.querySelectorAll('.mbtn').forEach(x=>x.style.opacity='');
+  setTimeout(refresh,300)});
+let tgtTimer;
+function changeTgt(v){tgt=Math.max(5,Math.min(35,v));showTgt();tgtLock=Date.now()+4000;clearTimeout(tgtTimer);
+  tgtTimer=setTimeout(async()=>{await api('/api/target',{target:tgt});toast('Ziel '+tgt+' °C')},600)}
+let vlvTimer;
+function changeVlv(v){vlv=Math.max(0,Math.min(100,Math.round(v/10)*10));showVlv();vlvLock=Date.now()+4000;if(S&&S.mode=='vent'&&vlv){const arc=$('arc');arc.setAttribute('stroke-dasharray',(433.5*vlv/100)+' 578')}clearTimeout(vlvTimer);
+  vlvTimer=setTimeout(async()=>{try{await api('/api/ventlevel',{level:vlv});toast(vlv?'Lüfter '+vlv+' %':'Lüften aus');if(!vlv)setTimeout(refresh,300)}catch(e){toast('Fehler: '+e.message)}},600)}
+$('vMinus').onclick=()=>changeVlv(vlv-10);$('vPlus').onclick=()=>changeVlv(vlv+10);$('vRange').oninput=e=>changeVlv(+e.target.value);
+$('tMinus').onclick=()=>changeTgt(tgt-1);$('tPlus').onclick=()=>changeTgt(tgt+1);$('tRange').oninput=e=>changeTgt(+e.target.value);
+
+/* ---------- Timer ---------- */
+let tKind='in',tMode='heat';
+const IN=[[1,'1 h'],[2,'2 h'],[3,'3 h'],[4,'4 h'],[6,'6 h'],[8,'8 h'],[10,'10 h'],[12,'12 h']];
+$('inChips').innerHTML=IN.map(([h,l])=>`<div class="chip" data-h="${h}">${l}</div>`).join('');
+$('inChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('inH').value=c.dataset.h;$('inM').value=0;tPreview()});
+$('shDur').innerHTML=DUR.map(([m,l])=>`<option value="${m}">${l}</option>`).join('');
+function seg(id,cb){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.className='');
+  b.className='act'+(b.dataset.m=='heat'?' h':b.dataset.m=='vent'?' v':'');cb(b.dataset.k||b.dataset.m)})}
+seg('tKind',k=>{tKind=k;$('tIn').style.display=k=='in'?'block':'none';$('tAt').style.display=k!='in'?'block':'none';
+  $('tOpts').style.display=k=='dep'?'none':'block';$('tAtLbl').textContent=k=='dep'?'Abfahrtszeit (nächstes Vorkommen)':'Uhrzeit (nächstes Vorkommen)';tPreview()});
+seg('tMode',m=>{tMode=m;tPreview()});
+function tMinutes(){
+  if(tKind=='in')return(+$('inH').value||0)*60+(+$('inM').value||0);
+  return Math.ceil((tAtDate()-new Date())/60000)}
+// Eigene Uhrzeit-Auswahl statt <input type="time">: Das Uhrzeit-Fenster von Android
+// wird bei großer Schrift abgeschnitten ("Festlegen" nicht erreichbar). .value bleibt "HH:MM".
+function timeSelect(id,step=5){const inp=$(id);const w=document.createElement('div');w.className='tsel';
+  const hs=document.createElement('select'),ms=document.createElement('select');
+  hs.setAttribute('aria-label','Stunde');ms.setAttribute('aria-label','Minute');
+  for(let h=0;h<24;h++)hs.add(new Option(pad(h),pad(h)));
+  const fillM=extra=>{ms.innerHTML='';for(let m=0;m<60;m+=step)ms.add(new Option(pad(m),pad(m)));
+    if(extra!=null&&extra%step){ms.add(new Option(pad(extra),pad(extra)));[...ms.options].sort((a,b)=>a.value-b.value).forEach(o=>ms.add(o))}};
+  const set=v=>{const [h,m]=String(v||'00:00').split(':').map(Number);fillM(m);hs.value=pad(h||0);ms.value=pad(m||0)};
+  const init=inp.value;inp.type='hidden';inp.after(w);w.append(hs,document.createElement('b'),ms);w.children[1].textContent=':';
+  Object.defineProperty(inp,'value',{get:()=>hs.value+':'+ms.value,set,configurable:true});set(init);
+  const fire=()=>{inp.dispatchEvent(new Event('input'));inp.dispatchEvent(new Event('change'))};hs.onchange=fire;ms.onchange=fire;
+  const lbl=document.querySelector(`label[for="${id}"]`);if(lbl)lbl.htmlFor='';}
+['atTime','shTime','mAt'].forEach(id=>timeSelect(id));
+$('shTime').addEventListener('change',()=>shNextUI());
+function tAtDate(){const [h,m]=$('atTime').value.split(':').map(Number);const n=new Date(),t=new Date();t.setHours(h,m,0,0);if(t<=n)t.setDate(t.getDate()+1);return t}
+function preText(){const p=S&&S.preheat;if(!p)return'';return p.minutes?`ca. ${p.minutes} min Vorheizen bei ${fmtT(p.temp)} (${p.source})`:`bei ${fmtT(p.temp)} kein Vorheizen nötig`}
+function tPreview(){const m=tMinutes();if(m<1){$('tPreview').textContent='';return}
+  const at=tKind=='in'?new Date(Date.now()+m*60000):tAtDate();
+  const day=d=>{const n=new Date(),t=new Date(n);t.setDate(n.getDate()+1);return d.toDateString()==n.toDateString()?'':d.toDateString()==t.toDateString()?'morgen ':WD[d.getDay()]+' '};
+  const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+  const end=new Date(at.getTime()+selDur*60000);
+  if(tKind=='dep'){const p=S&&S.preheat;let t=`Warm ${day(at)}um ${hm(at)} Uhr, ${tgt} °C: `;
+    if(p&&p.minutes){const st=new Date(at-p.minutes*60000);
+      t+=`heizt ${selDur?'ca. '+hm(st)+'–'+hm(end):'ab ca. '+hm(st)+' dauerhaft'} (${p.minutes} min Vorheizen bei ${fmtT(p.temp)}).`}
+    else if(p)t+=`bei ${fmtT(p.temp)} ist kein Vorheizen nötig.`;
+    else t+='der Start wird aus der Temperatur berechnet.';
+    $('tPreview').textContent=t+' Die Startzeit passt sich bis zuletzt der Temperatur an.';return}
+  const span=!selDur?`ab ${day(at)}${hm(at)} Uhr dauerhaft`:day(end)!=day(at)?`${day(at)}${hm(at)} bis ${day(end)}${hm(end)} Uhr`:`${day(at)}${hm(at)}–${hm(end)} Uhr`;
+  $('tPreview').textContent=`${tMode=='vent'?'Lüften':'Heizen'} ${span}`+(tMode=='heat'?`, ${tgt} °C`:'')+` · startet in ${fmtSec(Math.round((at-Date.now())/1000))}.`}
+['inH','inM','atTime'].forEach(i=>$(i).oninput=tPreview);
+$('tSet').onclick=async()=>{const m=tMinutes();if(m<1)return toast('Bitte Startzeit wählen');
+  try{await api('/api/timer',tKind=='dep'?{inMinutes:m,depart:true,mode:'heat',duration:selDur,target:tgt}:{inMinutes:m,mode:tMode,duration:selDur,target:tgt});toast('Timer gesetzt');refresh()}catch(e){toast('Fehler: '+e.message)}};
+
+/* ---------- Wochenplan ---------- */
+async function loadSched(){try{const r=await api('/api/schedule');sched=r.entries||[];renderSched()}catch(e){}}
+// Nächstes Vorkommen eines Wochenplan-Eintrags (Mo = Bit 0); bei "Warm um" zusätzlich der geschätzte Start
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+function schedNext(s){if(!s.days)return null;const now=new Date();
+  for(let d=0;d<8;d++){const t=new Date(now);t.setDate(now.getDate()+d);t.setHours(s.hour,s.minute,0,0);
+    if(t<=now||!(s.days>>((t.getDay()+6)%7)&1))continue;
+    const pm=s.kind=='depart'&&S&&S.preheat?S.preheat.minutes||0:0;return{at:t,start:new Date(t-pm*60000),pm}}return null}
+function fmtIn(sec){sec=Math.max(0,Math.round(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);
+  return d?`${d} ${d==1?'Tag':'Tage'} ${h} h ${m} min`:h?`${h} h ${m} min`:`${m} min`}
+function fmtDay(t){const n=new Date(),tm=new Date(n);tm.setDate(n.getDate()+1);
+  return t.toDateString()==n.toDateString()?'heute':t.toDateString()==tm.toDateString()?'morgen':`${WD[t.getDay()]}, ${t.getDate()}.${t.getMonth()+1}.`}
+function nextText(s,short){const n=schedNext(s);if(!n)return'';const st=n.start;
+  if(short)return 'Nächstes Mal '+fmtDay(n.at)+(s.kind=='depart'&&n.pm?`, Start ca. ${pad(st.getHours())}:${pad(st.getMinutes())}`:'')+` · in ${fmtIn((st-Date.now())/1000)}`;
+  return s.kind=='depart'?`Warm ${fmtDay(n.at)} um ${pad(n.at.getHours())}:${pad(n.at.getMinutes())}`+(n.pm?` · Start ca. ${pad(st.getHours())}:${pad(st.getMinutes())}`:'')+` · in ${fmtIn((st-Date.now())/1000)}`
+    :`Start ${fmtDay(st)} um ${pad(st.getHours())}:${pad(st.getMinutes())} · in ${fmtIn((st-Date.now())/1000)}`}
+function renderSchedNext(){const e=$('schedNext');if(S&&S.timeValid===false){e.hidden=true;return}let best=null;
+  sched.forEach(s=>{if(!s.enabled)return;const n=schedNext(s);if(n&&(!best||n.start<best.n.start))best={s,n}});
+  e.hidden=!best;if(best)e.innerHTML='<b>Nächster Start:</b> '+nextText(best.s)}
+setInterval(()=>{if(sched.length&&$('tab-plan').classList.contains('act'))renderSched()},30000);
+function renderSched(){
+  const L=$('schedList');
+  renderSchedNext();
+  if(!sched.length){L.innerHTML='<div class="empty">Noch keine Einträge.<br>Mit „+ Neu“ z.B. werktags 6:30 Uhr vorheizen.</div>';return}
+  const order=sched.map((s,i)=>[s,i]).sort((a,b)=>(a[0].hour*60+a[0].minute)-(b[0].hour*60+b[0].minute));
+  L.innerHTML=order.map(([s,i])=>`<div class="sitem ${s.enabled?'':'dis'}"><div class="t">${pad(s.hour)}:${pad(s.minute)}</div>
+   <div class="meta" data-i="${i}"><div class="days">${DAYS.map((d,k)=>`<i class="${s.days>>k&1?'on':''}">${d}</i>`).join('')}</div>
+   <div class="sub">${s.kind=='depart'?`<span class="heat-c">Warm um</span> · ${s.target} °C · Start automatisch`:`<span class="${s.mode=='heat'?'heat-c':'vent-c'}">Start: ${s.mode=='heat'?'Heizen':'Lüften'}</span> · ${durLabel(s.duration)}${s.mode=='heat'?' · '+s.target+' °C':''}`}</div>${s.enabled&&s.days?`<div class="nx">${nextText(s,true)}</div>`:''}</div>
+   <label class="toggle"><input type="checkbox" data-t="${i}" ${s.enabled?'checked':''}><span></span></label>
+   <button class="del" data-del="${i}" title="Eintrag löschen" aria-label="Eintrag löschen"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>`).join('');
+  L.querySelectorAll('.meta').forEach(m=>m.onclick=()=>openSheet(+m.dataset.i));
+  L.querySelectorAll('input[data-t]').forEach(c=>c.onchange=()=>{sched[+c.dataset.t].enabled=c.checked;saveSched()});
+  L.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{const s=sched[+b.dataset.del];
+    if(!confirm(`Eintrag ${pad(s.hour)}:${pad(s.minute)} Uhr (${s.mode=='heat'?'Heizen':'Lüften'}) wirklich löschen?`))return;
+    sched.splice(+b.dataset.del,1);saveSched()});
+}
+async function saveSched(){try{await api('/api/schedule',{entries:sched});toast('Wochenplan gespeichert')}catch(e){toast('Fehler: '+e.message)}renderSched()}
+function openSheet(i){
+  editIdx=i;ed=i>=0?{...sched[i]}:{enabled:true,days:31,hour:7,minute:30,mode:'heat',kind:'depart',duration:60,target:tgt};
+  if(!ed.kind)ed.kind='start';shKindUI();
+  $('shTitle').textContent=i>=0?'Eintrag bearbeiten':'Neuer Eintrag';$('shDel').style.display=i>=0?'block':'none';
+  $('shTime').value=pad(ed.hour)+':'+pad(ed.minute);$('shDur').value=ed.duration;$('shTgt').textContent=ed.target;
+  $('shMode').querySelectorAll('button').forEach(b=>b.className=b.dataset.m==ed.mode?'act '+(ed.mode=='heat'?'h':'v'):'');
+  renderDays();$('sheet').classList.add('open');$('sheetBg').classList.add('open')}
+function closeSheet(){$('sheet').classList.remove('open');$('sheetBg').classList.remove('open')}
+function shNextUI(){const [h,m]=$('shTime').value.split(':').map(Number);const t=nextText({...ed,hour:h,minute:m});$('shNext').textContent=t?'Nächstes Mal: '+t:'Mindestens einen Tag wählen.'}
+function renderDays(){$('shDays').innerHTML=DAYS.map((d,k)=>`<button class="${ed.days>>k&1?'act':''}" data-k="${k}">${d}</button>`).join('');
+  $('shDays').querySelectorAll('button').forEach(b=>b.onclick=()=>{ed.days^=1<<b.dataset.k;renderDays()});shNextUI()}
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ed.days=+b.dataset.preset;renderDays()});
+seg('shMode',m=>ed.mode=m);
+function shKindUI(){$('shKind').querySelectorAll('button').forEach(b=>b.className=b.dataset.k==ed.kind?'act':'');
+  const d=ed.kind=='depart';$('shStartOpts').style.display=d?'none':'block';$('shDepHint').style.display=d?'block':'none';$('shTimeLbl').textContent=d?'Abfahrtszeit':'Startzeit';shNextUI()}
+seg('shKind',k=>{ed.kind=k;if(k=='depart')ed.mode='heat';shKindUI()});
+$('shTm').onclick=()=>{ed.target=Math.max(5,ed.target-1);$('shTgt').textContent=ed.target};
+$('shTp').onclick=()=>{ed.target=Math.min(35,ed.target+1);$('shTgt').textContent=ed.target};
+$('addSched').onclick=()=>{if(sched.length>=12)return toast('Maximal 12 Einträge');openSheet(-1)};
+$('sheetBg').onclick=closeSheet;
+$('shSave').onclick=()=>{const [h,m]=$('shTime').value.split(':').map(Number);if(!ed.days)return toast('Mindestens einen Tag wählen');
+  Object.assign(ed,{hour:h,minute:m,duration:+$('shDur').value});if(editIdx>=0)sched[editIdx]=ed;else sched.push(ed);closeSheet();saveSched()};
+$('shDel').onclick=()=>{if(!confirm('Diesen Eintrag wirklich löschen?'))return;sched.splice(editIdx,1);closeSheet();saveSched()};
+
+/* ---------- Einstellungen ---------- */
+/* ---------- WLAN-Liste (Reihenfolge = Priorität) ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let wifi=[],wifiCur='',wifiRssi=null,wifiEdIdx=-1;
+async function loadWifi(){try{const r=await api('/api/wifi');wifi=(r.nets||[]).map((n,i)=>({...n,from:i}));wifiCur=r.cur||'';wifiRssi=r.rssi??null;renderWifi()}catch(e){}}
+function renderWifi(){
+  const L=$('wifiList');
+  if(!wifi.length){L.innerHTML='<div class="empty">Noch kein WLAN eingetragen.</div>';return}
+  L.innerHTML=wifi.map((w,i)=>{const cur=w.ssid==wifiCur&&w.en;
+    const sub=[`Priorität ${i+1}`,cur?`<span style="color:var(--ok)">verbunden</span>${wifiRssi!=null?' · '+wifiRssi+' dBm':''}`:null,w.en?null:'ausgeschaltet',w.noNet?'<span style="color:var(--warn)">zuletzt ohne Internet – wird gerade gemieden</span>':null,w.passBad?'<span style="color:var(--bad)">Anmeldung abgelehnt – Passwort falsch?</span>':null,w.passSet||w.pass?'Passwort gespeichert':'offenes WLAN'].filter(Boolean).join(' · ');
+    return `<div class="sitem wrow ${w.en?'':'dis'}"><div class="mv"><button data-up="${i}" ${i?'':'disabled'} aria-label="Nach oben">▲</button><button data-dn="${i}" ${i<wifi.length-1?'':'disabled'} aria-label="Nach unten">▼</button></div>
+   <div class="meta" data-e="${i}"><b>${esc(w.ssid)}</b><div class="sub">${sub}</div></div>
+   <label class="toggle"><input type="checkbox" data-wt="${i}" ${w.en?'checked':''}><span></span></label>
+   <button class="del" data-wdel="${i}" title="WLAN löschen" aria-label="WLAN löschen"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>`}).join('');
+  L.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[wifi[i-1],wifi[i]]=[wifi[i],wifi[i-1]];saveWifi()});
+  L.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[wifi[i+1],wifi[i]]=[wifi[i],wifi[i+1]];saveWifi()});
+  L.querySelectorAll('[data-wt]').forEach(c=>c.onchange=()=>{const w=wifi[+c.dataset.wt];
+    if(!c.checked&&w.ssid==wifiCur&&!confirm(`„${w.ssid}“ ist gerade verbunden. Ausschalten? Der ESP wechselt dann in ein anderes WLAN – die Seite ist kurz nicht erreichbar.`)){c.checked=true;return}
+    w.en=c.checked;saveWifi()});
+  L.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{const w=wifi[+b.dataset.wdel];
+    if(!confirm(`WLAN „${w.ssid}“ mit Passwort löschen?`+(w.ssid==wifiCur?' Es ist gerade verbunden – der ESP wechselt dann in ein anderes WLAN.':'')))return;
+    wifi.splice(+b.dataset.wdel,1);saveWifi()});
+  L.querySelectorAll('.meta[data-e]').forEach(m=>m.onclick=()=>wifiEdit(+m.dataset.e));
+}
+async function saveWifi(){
+  try{await api('/api/wifi',{nets:wifi.map(w=>({ssid:w.ssid,en:w.en,pass:w.pass||'',from:w.from??-1}))});toast('WLAN-Liste gespeichert')}
+  catch(e){toast('Fehler: '+e.message)}
+  loadWifi()}
+function wifiEdit(i){wifiEdIdx=i;$('wifiEd').hidden=false;$('wfScan').hidden=true;$('wfRes').hidden=true;$('wfSsid').value=i>=0?wifi[i].ssid:'';$('wfPass').value='';
+  $('wfPass').placeholder=i>=0&&(wifi[i].passSet||wifi[i].pass)?'unverändert':'leer = offenes WLAN';$('wfSave').textContent=i>=0?'Übernehmen':'Hinzufügen';(i>=0?$('wfPass'):$('wfSsid')).focus()}
+$('addWifi').onclick=()=>{if(wifi.length>=8)return toast('Höchstens 8 WLANs');wifiEdit(-1);wifiScan()};
+// Sichtbare WLANs suchen und per Antippen übernehmen (nur 2,4 GHz sind für den ESP sichtbar)
+let wfScanBusy=false;
+async function wifiScan(){if(wfScanBusy)return;wfScanBusy=true;const box=$('wfScan');box.hidden=false;box.innerHTML='<div class="msg">Suche WLANs … (ca. 3 s)</div>';$('wfScanBtn').disabled=true;
+  try{const r=await api('/api/wifiscan');const nets=r.nets||[];
+    if(!nets.length)box.innerHTML='<div class="msg">Keine WLANs gefunden. Der ESP sieht nur 2,4-GHz-Netze.</div>';
+    else{box.innerHTML=nets.map((n,i)=>{const q=n.rssi>=-55?4:n.rssi>=-67?3:n.rssi>=-75?2:1;
+      return `<button data-i="${i}"><span class="bars" title="${n.rssi} dBm">${[1,2,3,4].map(k=>`<i class="${k<=q?'on':''}" style="height:${k*3}px"></i>`).join('')}</span><span class="nm">${esc(n.ssid)}</span><span class="inf">${n.known?'eingetragen · ':''}${n.open?'offen':'🔒'} · ${n.rssi} dBm</span></button>`}).join('');
+      box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=nets[+b.dataset.i];$('wfSsid').value=n.ssid;box.hidden=true;
+        if(n.open){$('wfPass').value='';$('wfPass').placeholder='offenes WLAN – kein Passwort nötig'}else $('wfPass').focus();
+        if(n.known&&wifiEdIdx<0)toast('Dieses WLAN ist schon eingetragen')})}}
+  catch(e){box.innerHTML='<div class="msg">Suche fehlgeschlagen: '+esc(e.message)+'</div>'}
+  wfScanBusy=false;$('wfScanBtn').disabled=false}
+$('wfScanBtn').onclick=wifiScan;
+// WLAN testen: ESP meldet sich kurz am WLAN an (Passwort), prüft das Internet und kehrt zurück
+let wfTesting=false;
+function wfRes(cls,html){const e=$('wfRes');e.hidden=false;e.className='wfRes'+(cls?' '+cls:'');e.innerHTML=html}
+const apiT=(p,b,ms=4000)=>Promise.race([api(p,b),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+async function wifiTest(){
+  if(wfTesting)return;const ss=$('wfSsid').value.trim(),pw=$('wfPass').value;
+  if(!ss)return toast('Bitte den WLAN-Namen eingeben');
+  if(pw&&(pw.length<8||pw.length>63))return toast('Passwort: 8–63 Zeichen (leer = offenes WLAN)');
+  const from=wifiEdIdx>=0?(wifi[wifiEdIdx].from??-1):-1;
+  wfTesting=true;$('wfTest').disabled=$('wfSave').disabled=true;
+  wfRes('','Teste „'+esc(ss)+'“ …<small>Der ESP trennt sich dafür kurz vom aktuellen WLAN – die Seite ist ca. 20–40 s nicht erreichbar. Die Heizung läuft normal weiter.</small>');
+  try{await apiT('/api/wifitest',{ssid:ss,pass:pw,from},8000)}catch(e){if(!/timeout|fetch|Failed/i.test(e.message)){wfRes('bad',esc(e.message));wfTesting=false;$('wfTest').disabled=$('wfSave').disabled=false;return}}
+  const t0=Date.now();let r=null,step='';
+  while(Date.now()-t0<90000){await new Promise(z=>setTimeout(z,2000));
+    try{const j=await apiT('/api/wifitest');if(j.state=='done'&&j.ssid==ss){r=j;break}if(j.step)step=j.step}catch(e){step='ESP ist gerade im Test – kurz nicht erreichbar …'}
+    wfRes('','Teste „'+esc(ss)+'“ … '+Math.round((Date.now()-t0)/1000)+' s<small>'+esc(step||'Verbinde …')+'</small>')}
+  wfTesting=false;$('wfTest').disabled=$('wfSave').disabled=false;
+  if(!r){wfRes('warn','Kein Ergebnis – der ESP war zu lange nicht erreichbar.<small>Im Protokoll steht das Ergebnis („WLAN-Test …“).</small>');return}
+  const cls={ok:'ok',noInternet:'warn',portal:'warn',badPass:'bad',notFound:'bad',failed:'bad'}[r.result]||'';
+  const ic={ok:'✓ ',noInternet:'⚠ ',portal:'⚠ '}[r.result]||'✗ ';
+  const tip={ok:'Jetzt mit „'+$('wfSave').textContent+'“ speichern.',noInternet:'Das WLAN funktioniert, hat aber gerade kein Internet. Speichern geht trotzdem – ohne Internet wechselt der ESP zu einem anderen WLAN.',
+    portal:'Solche WLANs (Hotel, Gast-Zugang mit Anmeldeseite) kann der ESP nicht nutzen.',badPass:'Passwort prüfen (Groß-/Kleinschreibung) und erneut testen.',
+    notFound:'Ist das WLAN in Reichweite und 2,4 GHz?',failed:'Erneut testen oder das Protokoll ansehen.'}[r.result]||'';
+  wfRes(cls,ic+esc(r.text)+'<small>'+esc(tip)+'</small>');loadWifi()}
+$('wfTest').onclick=wifiTest;
+$('wfCancel').onclick=()=>{$('wifiEd').hidden=true;$('wfScan').hidden=true;$('wfPass').value=''};
+$('wfSave').onclick=()=>{const ss=$('wfSsid').value.trim(),pw=$('wfPass').value;
+  if(!ss)return toast('Bitte den WLAN-Namen eingeben');
+  if(pw&&(pw.length<8||pw.length>63))return toast('Passwort: 8–63 Zeichen (leer = offenes WLAN)');
+  if(wifi.some((w,k)=>w.ssid==ss&&k!=wifiEdIdx))return toast('Dieses WLAN ist schon eingetragen');
+  if(wifiEdIdx>=0){Object.assign(wifi[wifiEdIdx],{ssid:ss});if(pw)wifi[wifiEdIdx].pass=pw}
+  else wifi.push({ssid:ss,pass:pw,en:true,from:-1});
+  $('wifiEd').hidden=true;$('wfScan').hidden=true;$('wfPass').value='';saveWifi()};
+async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
+  SET=s;hostRemember();
+  if(!DIRTY.host){$('sHost').value=s.host||'';$('hostUrl').textContent='http://'+(s.host||'hh9000').toLowerCase()+'.local'}
+  if(!DIRTY.mqtt){$('mEn').checked=!!s.mqttEnabled;$('mHost').value=s.mqttHost||'';$('mPort').value=s.mqttPort||8883;$('mTls').checked=s.mqttTls!==false;
+    $('mBase').value=s.mqttBase||'HH9000';$('mUser').value=s.mqttUser||'';$('mPass').placeholder=s.mqttPassSet?'gesetzt – leer = unverändert':'Passwort'}
+  if(!DIRTY.acc)$('wUser').value=s.webUser||'admin';
+  $('ecoMode').value=s.ecoMode??1;$('ecoVolt').value=(s.ecoVolt??12.1).toFixed(1);ecoUI();
+  $('dPrice').value=(s.dieselPrice??1.65).toFixed(2);$('fFac').value=s.fuelFactor??100;
+  $('wxPlace').textContent=s.wxPlace||(s.wxLat!=null?s.wxLat.toFixed(2)+', '+s.wxLon.toFixed(2):'nicht gesetzt');
+  $('dSrc').value=s.depSource??0;$('dMax').value=s.depMax??60;$('dAfter').value=s.depAfter??10;if(Array.isArray(s.depCurve)&&s.depCurve.length==10)DC=s.depCurve.slice();dDraw();
+  $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
+  $('bProt').checked=s.battProt!==false;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
+  if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
+  $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %'}setSummaries()}catch(e){}}
+const BPRE={0:[12.2,11.9,'Blei (Nass), Ruhespannung: 12,7 V voll · 12,2 V ≈ 50 % (tiefer schadet bei häufiger Entladung) · 11,9 V ≈ 20 %.'],
+  1:[12.2,11.8,'AGM, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %. Verträgt etwas tiefere Entladung als Nass-Blei.'],
+  2:[12.2,11.8,'Gel, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %.'],
+  3:[12.8,12.4,'LiFePO4: Die Spannung bleibt lange fast gleich (13,0–13,3 V) und fällt erst am Ende steil ab. 12,8 V ≈ 20 % · 12,4 V ≈ 5–10 %. Unter ca. 10 V schaltet das BMS ab, das schadet den Zellen.'],
+  4:[null,null,'Eigene Werte: Warnung muss über der Abschaltung liegen (9–14,5 V).']};
+function fwMsg(t){$('fwMsg').textContent=t}
+/* ---------- Online-Update von GitHub ---------- */
+let foTimer=0,foReload=0;
+function foShow(r){const g=$('foGo'),m=$('foMsg'),pr=$('foProg');clearTimeout(foTimer);
+  const ago=r.checkedAgo!=null?(r.checkedAgo<60?' (eben geprüft)':' (geprüft vor '+fmtIn(r.checkedAgo)+')'):'',busy=r.state=='check'||r.state=='load';
+  let t={idle:'Noch nicht geprüft.',check:'Prüfe auf GitHub …',none:'Aktuell – '+r.cur+' ist die neueste Version'+ago+'.',
+    avail:'Neue Version '+r.latest+' verfügbar'+ago+'.'+(r.notes?' Neu: '+r.notes:''),
+    load:'Lade '+r.latest+' … '+(r.size?Math.round(r.got/r.size*100)+' %':Math.round(r.got/1024)+' KB'),
+    done:r.heaterOn?'Installiert – der ESP startet neu, sobald die Heizung aus ist.':'Installiert und geprüft. Der ESP startet neu …',
+    err:'Fehler: '+(r.error||'unbekannt')+(r.newer?' · Version '+r.latest+' liegt bereit.':'')}[r.state]||'–';
+  m.textContent=t;pr.hidden=r.state!='load'&&r.state!='done';$('foBar').style.width=(r.state=='done'?100:r.size?r.got/r.size*100:0)+'%';
+  g.hidden=!(r.newer&&(r.state=='avail'||r.state=='err'));g.textContent='Version '+r.latest+' installieren';g.disabled=busy;$('foCheck').disabled=busy||r.state=='done';
+  if(busy)foTimer=setTimeout(foLoad,REMOTE?2500:1000);
+  if(r.state=='done'&&!r.heaterOn&&!foReload){foReload=1;if(REMOTE)foTimer=setTimeout(()=>{foReload=0;foLoad()},30000);else setTimeout(()=>location.reload(),25000)}
+  else if(r.state=='done')foTimer=setTimeout(foLoad,10000)}
+async function foLoad(a){try{const r=await api('/api/fwonline',a?{action:a}:undefined);foShow(r);return r}catch(e){$('foMsg').textContent='Fehler: '+e.message;$('foCheck').disabled=false;$('foGo').disabled=false}}
+$('foCheck').onclick=()=>{$('foMsg').textContent='Prüfe auf GitHub …';$('foCheck').disabled=true;foLoad('check')};
+$('foGo').onclick=()=>{const v=$('foGo').textContent.replace(/^Version | installieren$/g,'');
+  if(S&&S.mode!=='off')return toast('Bitte die Heizung zuerst ausschalten');
+  if(!confirm('Firmware '+v+' von GitHub laden und installieren? Danach startet der ESP neu (dauert ca. 1 min).'))return;
+  $('foGo').disabled=true;foLoad('install')};
+$('fwGo').onclick=()=>{
+  const f=$('fwFile').files[0];
+  if(!f)return toast('Bitte zuerst die .bin-Datei wählen');
+  if(/merged|bootloader|partitions/i.test(f.name))return toast('Falsche Datei: bitte HH9000.ino.bin wählen');
+  if(f.size<200000||f.size>3100000)return toast('Ungewöhnliche Dateigröße – ist das die richtige Firmware?');
+  if(S&&S.mode!=='off')return toast('Bitte die Heizung zuerst ausschalten');
+  fwBusy=true;if(swTimer)swClose();
+  $('fwGo').disabled=true;$('fwProg').hidden=false;$('fwBar').style.width='0';fwMsg('Lade hoch …');
+  if(demo){let p=0;const t=setInterval(()=>{p+=10;$('fwBar').style.width=p+'%';if(p>=100){clearInterval(t);fwBusy=false;fwMsg('Demo: Update erfolgreich (simuliert).');$('fwGo').disabled=false}},150);return}
+  const fd=new FormData();fd.append('firmware',f,f.name);
+  const x=new XMLHttpRequest();x.open('POST','/api/update');x.setRequestHeader('X-HH9000','1');
+  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$('fwBar').style.width=p+'%';fwMsg(p<100?'Lade hoch … '+p+' %':'Prüfe und schreibe …')}};
+  x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}
+    if(x.status===200&&r.ok){fwMsg('Erfolgreich. Der ESP startet neu, die Seite lädt in ca. 20 s neu …');setTimeout(()=>location.reload(),20000)}
+    else{fwBusy=false;fwMsg('Fehler: '+(r.error||('HTTP '+x.status)));$('fwBar').style.width='0';$('fwGo').disabled=false}};
+  x.onerror=()=>{fwBusy=false;fwMsg('Verbindung zum ESP unterbrochen (WLAN schwach oder ESP neu gestartet?). Bitte nochmal versuchen – das Protokoll zeigt, ob der ESP etwas empfangen hat.');$('fwGo').disabled=false};
+  x.send(fd)};
+let wxSel=null;
+/* ---------- Automatisch speichern ---------- */
+const saveT={};
+function autoSave(key,body,msg,delay=700){clearTimeout(saveT[key]);saveT[key]=setTimeout(async()=>{
+  try{await api('/api/settings',typeof body=='function'?body():body);toast(msg);refresh()}catch(e){toast('Fehler: '+e.message)}},delay)}
+
+/* ---------- Vorheizkurve ---------- */
+const DC_DEF=[40,38,35,31,26,20,12,5,0,0],DC_T=[-20,-15,-10,-5,0,5,10,15,20,25];
+let DC=DC_DEF.slice(),dSel=-1,dDrag=false;
+const DG={l:34,r:330,t:18,b:182};  // Zeichenfläche im viewBox 340x210
+function dMaxV(){return Math.max(5,Math.min(180,+$('dMax').value||60))}
+function dX(i){return DG.l+(DG.r-DG.l)*i/(DC.length-1)}
+function dY(v){return DG.b-(DG.b-DG.t)*Math.min(v,dMaxV())/dMaxV()}
+function dDraw(){const svg=$('dCurve'),mx=dMaxV(),st=mx<=30?5:mx<=90?10:30;let h='';
+  for(let v=0;v<=mx;v+=st)h+=`<line class="gl" x1="${DG.l}" x2="${DG.r}" y1="${dY(v)}" y2="${dY(v)}"/><text class="ax" x="${DG.l-6}" y="${dY(v)+3.5}" text-anchor="end">${v}</text>`;
+  DC_T.forEach((t,i)=>h+=`<text class="ax" x="${dX(i)}" y="${DG.b+16}" text-anchor="middle">${t>0?'+':''}${t}</text>`);
+  h+=`<text class="ax" x="${DG.l-6}" y="${DG.t-7}" text-anchor="end">min</text><text class="ax" x="${DG.r}" y="${DG.b+28}" text-anchor="end">°C</text>`;
+  const p=S&&S.preheat;if(p&&p.temp!=null){const x=DG.l+(DG.r-DG.l)*(Math.max(-20,Math.min(25,p.temp))+20)/45;
+    h+=`<line class="now" x1="${x}" x2="${x}" y1="${DG.t}" y2="${DG.b}"/><text class="ax" x="${Math.min(DG.r-2,Math.max(DG.l+30,x))}" y="${DG.t-7}" text-anchor="middle" style="fill:#3093e6">jetzt ${String(Math.round(p.temp*10)/10).replace('.',',')}°</text>`}
+  h+=`<polyline points="${DC.map((v,i)=>dX(i)+','+dY(v)).join(' ')}" fill="none" stroke="#e86a24" stroke-width="2.5" stroke-linejoin="round"/>`;
+  DC.forEach((v,i)=>{h+=`<text class="vl" x="${dX(i)}" y="${dY(v)-10}" text-anchor="middle">${v}</text><circle class="pt${i==dSel?' sel':''}" cx="${dX(i)}" cy="${dY(v)}" r="5.5"/>`});
+  svg.innerHTML=h;
+  $('dSelTxt').textContent=dSel<0?'Punkt antippen oder ziehen':`${DC_T[dSel]>0?'+':''}${DC_T[dSel]} °C: ${DC[dSel]} min Vorlauf`;
+  $('dSelM').disabled=$('dSelP').disabled=dSel<0}
+function dSave(){autoSave('dep',()=>({depCurve:DC,depMax:dMaxV(),depAfter:+$('dAfter').value,depSource:+$('dSrc').value}),'Vorheizen gespeichert')}
+function dPtr(e){const svg=$('dCurve'),r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)*340/r.width,y:(e.clientY-r.top)*210/r.height}}
+function dSet(i,v){v=Math.max(0,Math.min(dMaxV(),Math.round(v)));if(DC[i]!==v){DC[i]=v;dDraw();dSave()}}
+$('dCurve').onpointerdown=e=>{const q=dPtr(e);dSel=Math.max(0,Math.min(DC.length-1,Math.round((q.x-DG.l)/((DG.r-DG.l)/(DC.length-1)))));
+  dDrag=true;$('dCurve').setPointerCapture(e.pointerId);if(Math.abs(q.y-dY(DC[dSel]))>18)dSet(dSel,(DG.b-q.y)/(DG.b-DG.t)*dMaxV());else dDraw()};
+$('dCurve').onpointermove=e=>{if(!dDrag||dSel<0)return;const q=dPtr(e);dSet(dSel,(DG.b-q.y)/(DG.b-DG.t)*dMaxV())};
+$('dCurve').onpointerup=$('dCurve').onpointercancel=()=>{dDrag=false};
+$('dSelM').onclick=()=>{if(dSel>=0)dSet(dSel,DC[dSel]-1)};$('dSelP').onclick=()=>{if(dSel>=0)dSet(dSel,DC[dSel]+1)};
+$('dReset').onclick=()=>{DC=DC_DEF.slice();dSel=-1;dDraw();dSave()};
+$('dMax').onchange=()=>{$('dMax').value=dMaxV();DC=DC.map(v=>Math.min(v,dMaxV()));dDraw();dSave()};
+$('dAfter').onchange=dSave;$('dSrc').onchange=dSave;
+$('wxSearch').onclick=async()=>{const q=$('wxQ').value.trim();if(q.length<2)return toast('Bitte einen Ort eingeben');
+  $('wxRes').innerHTML='<p class="hint">Suche …</p>';
+  try{const r=await api('/api/geocode',{q});$('wxRes').innerHTML=r.results.map((x,i)=>`<button class="wxr" data-i="${i}">${x.name}<br><small>${x.region} · ${x.lat.toFixed(2)}, ${x.lon.toFixed(2)}</small></button>`).join('');
+    $('wxRes').querySelectorAll('.wxr').forEach(b=>b.onclick=async()=>{const x=r.results[+b.dataset.i];
+      try{await api('/api/settings',{wxLat:x.lat,wxLon:x.lon,wxPlace:x.name+(x.region?', '+x.region:'')});toast('Standort gespeichert');$('wxRes').innerHTML='';loadSettings();setTimeout(refresh,800)}catch(e){toast('Fehler: '+e.message)}})}
+  catch(e){$('wxRes').innerHTML='<p class="hint">'+e.message+'</p>'}};
+$('wxQ').onkeydown=e=>{if(e.key==='Enter')$('wxSearch').onclick()};
+function mAutoUI(){$('mAuto').style.display=$('mMode').value=='2'?'block':'none'}
+function mSave(){autoSave('maint',()=>({maintMode:+$('mMode').value,maintDays:+$('mDays').value,maintRunMin:+$('mRun').value,maintAt:$('mAt').value}),'Wartungslauf gespeichert')}
+$('mMode').onchange=()=>{mAutoUI();mSave()};['mDays','mRun','mAt'].forEach(id=>$(id).onchange=mSave);
+async function maintRun(){try{await api('/api/maint/run',{});toast('Wartungslauf gestartet');setTimeout(refresh,300)}catch(e){toast('Fehler: '+e.message)}}
+$('maintRunNow').onclick=maintRun;$('mRunBtn').onclick=maintRun;
+/* ---------- Teilen/Speichern (Handy: Teilen-Menü, PC: Download) ---------- */
+function stamp(){const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`}
+function saveFile(name,text,mime){const blob=new Blob([text],{type:mime});
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+  try{const f=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(e=>{if(e.name!='AbortError')dl()});return}}catch(e){}
+  dl()}
+// ⋯-Menüs: nach einer Auswahl oder einem Klick daneben schließen
+document.addEventListener('click',e=>{document.querySelectorAll('details.more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.menu button'))d.open=false})});
+/* ---------- Statistik ---------- */
+const C_HEAT='#e86a24',C_OUT='#3093e6',C_VOLT='var(--ch-volt)',C_PWR='#f2b233';
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const nf=(v,d)=>v==null?'–':Number(v).toFixed(d).replace('.',',');
+function fmtH(h){if(!h)return'0 h';const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'}
+function niceMax(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+function ticks(lo,hi,n){const step=niceMax((hi-lo)/n);const a=Math.floor(lo/step)*step,r=[];for(let v=a;v<=hi+step*1e-6;v+=step)r.push(+v.toFixed(6));return r}
+// Wertefenster seitlich neben die Position (rechts, sonst links), damit Linie und Punkte sichtbar bleiben
+function tipAt(box,tip,x,html){tip.innerHTML=html;tip.classList.add('on');const w=box.clientWidth,tw=tip.offsetWidth,gap=14;
+  let l=x+gap;if(l+tw>w)l=x-gap-tw;if(l<0)l=Math.max(0,Math.min(w-tw,x+gap));tip.style.left=l+'px'}
+/* Balkendiagramm: eine Reihe, Balken mit 2px Abstand und gerundeter Oberkante */
+function barChart(box,items,o){
+  const W=Math.max(280,box.clientWidth||320),H=150,L=34,R=4,T=10,B=22,iw=W-L-R,ih=H-T-B;
+  const max=niceMax(Math.max(o.minMax||0,...items.map(i=>i.v)));const tk=ticks(0,max,3);const bw=iw/items.length;
+  let g='';tk.forEach(v=>{const y=T+ih-v/max*ih;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt(v)}</text>`});
+  let bars='';items.forEach((it,i)=>{const h=it.v/max*ih;if(h>0.5){const x=L+i*bw+1,w=Math.max(1,bw-2),y=T+ih-h,r=Math.min(4,w/2,h);
+      bars+=`<path d="M${x},${T+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${T+ih}Z" fill="${o.color}"/>`}
+    if(it.lbl)bars+=`<text class="ax" x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${it.lbl}</text>`});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">${g}<line x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}" style="stroke:var(--ch-base)"/>${bars}<line id="hl" y1="${T}" y2="${T+ih}" stroke="#fff" stroke-opacity="0" /></svg><div class="tip"></div>`;
+  const svg=box.querySelector('svg'),tip=box.querySelector('.tip');
+  const move=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*W/r.width;const i=Math.floor((x-L)/bw);if(i<0||i>=items.length){tip.classList.remove('on');return}
+    tipAt(box,tip,(L+i*bw+bw/2)*r.width/W,items[i].tip)};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>tip.classList.remove('on'));
+}
+/* Liniendiagramm über 24 h: eine y-Achse, Lücken bei fehlenden Werten, Heizphasen als Band */
+function lineChart(box,d,o){
+  const P=o.power,W=Math.max(280,box.clientWidth||320),H=170,L=34,R=P?40:6,T=10,B=22,iw=W-L-R,ih=H-T-B;
+  const span=d.span||86400,week=span>86400*2,now=Date.now()/1000,t0=now-span;const X=t=>L+(t-t0)/span*iw;
+  const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  let vals=[];o.series.forEach(se=>se.v.forEach(v=>{if(v!=null)vals.push(v)}));(o.lines||[]).forEach(l=>vals.push(l.v));
+  if(!vals.length){box.innerHTML=`<p class="hint">Noch keine Daten. Der Verlauf füllt sich mit einem Punkt ${week?'alle 10 Minuten':'pro Minute'}.</p>`;return}
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<o.minSpan){const m=(hi+lo)/2;lo=m-o.minSpan/2;hi=m+o.minSpan/2}
+  const tk=ticks(lo,hi,4);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);const Y=v=>T+ih-(v-lo)/(hi-lo)*ih;
+  let g='';tk.forEach(v=>{if(v<lo-1e-9||v>hi+1e-9)return;const y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt(v)}</text>`});
+  if(span>8*86400){ // Monat: Raster und Datum an jedem Montag
+    const m=new Date(t0*1000);m.setHours(24,0,0,0);
+    for(let mt=m.getTime()/1000;mt<now;mt+=86400){const dd=new Date(mt*1000);if(dd.getDay()!=1)continue;const x=X(mt);
+      g+=`<line class="gl" x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}"/>`;if(x<W-R-20)g+=`<text class="ax" x="${x+3}" y="${H-6}" text-anchor="start">${dd.getDate()}.${dd.getMonth()+1}.</text>`}
+  }else if(week){ // Tagesgrenzen um Mitternacht, Wochentag mittig im Tag
+    const m=new Date(t0*1000);m.setHours(24,0,0,0);
+    for(let mt=m.getTime()/1000;mt<now;mt+=86400){const x=X(mt);g+=`<line class="gl" x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}"/>`}
+    const c=new Date(t0*1000);c.setHours(12,0,0,0);
+    for(let ct=c.getTime()/1000;ct<now;ct+=86400){if(ct<t0+3600*3||ct>now-3600*3)continue;g+=`<text class="ax" x="${X(ct)}" y="${H-6}" text-anchor="middle">${WD[new Date(ct*1000).getDay()]}</text>`}
+  }else for(let h=0;h<=24;h+=6){const tt=t0+h*3600;const dt=new Date(tt*1000);g+=`<text class="ax" x="${X(tt)}" y="${H-6}" text-anchor="${h==0?'start':h==24?'end':'middle'}">${h==24?'jetzt':pad(dt.getHours())+':'+pad(dt.getMinutes())}</text>`}
+  let band='';const st=d.interval||(d.step||1)*60;if(!P)for(let i=0;i<d.t.length;i++){if(d.f[i]&4){let j=i;while(j+1<d.t.length&&(d.f[j+1]&4)&&d.t[j+1]-d.t[j]<=st*1.5)j++;
+    band+=`<rect x="${X(d.t[i])}" y="${T}" width="${Math.max(1.5,X(d.t[j]+st)-X(d.t[i]))}" height="${ih}" fill="${C_HEAT}" fill-opacity=".14"/>`;i=j}}
+  let ln='';(o.lines||[]).forEach(l=>{const y=Y(l.v);ln+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:${l.c}" stroke-width="1.5" stroke-dasharray="5 4"/>`});
+  let paths='';o.series.forEach(se=>{let dd='',pen=false;for(let i=0;i<d.t.length;i++){const v=se.v[i];const gap=i>0&&d.t[i]-d.t[i-1]>st*2.5;
+      if(v==null||gap){pen=false;if(v==null)continue}
+      if(pen&&se.stepLine)dd+='H'+X(d.t[i]).toFixed(1);  // Stufe: erst waagerecht, dann senkrecht
+      dd+=(pen?'L':'M')+X(d.t[i]).toFixed(1)+','+Y(v).toFixed(1);pen=true}
+    paths+=`<path d="${dd}" fill="none" style="stroke:${se.c}" stroke-width="${se.dash?1.5:2}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`});
+  // Heizleistung (W) als Stufenlinie mit leichter Fläche, eigene Achse rechts (0 … mind. 2000 W)
+  let pw='',pmax=0;const PY=v=>T+ih-v/pmax*ih;
+  if(P){pmax=niceMax(Math.max(2000,...P.filter(v=>v!=null)));[0,pmax/2,pmax].forEach(v=>{g+=`<text class="ax" x="${W-R+6}" y="${PY(v)+4}" text-anchor="start">${v>=1000?nf(v/1000,v%1000?1:0)+' kW':v+' W'}</text>`});
+    let dd='',fill='',pen=false,x0=0,xl=0;const close=()=>{if(pen){fill+=dd+'V'+(T+ih)+'H'+x0.toFixed(1)+'Z'}};let seg='';
+    const on=i=>P[i]>0;  // nur Heizphasen zeichnen (0 W nur direkt am Anfang/Ende einer Phase)
+    for(let i=0;i<d.t.length;i++){const v=on(i)||on(i-1)||on(i+1)?P[i]:null;const gap=i>0&&d.t[i]-d.t[i-1]>st*2.5;if(v==null||gap){close();pen=false;dd='';if(v==null)continue}
+      const x=X(d.t[i]);if(!pen){x0=x;dd='M'+x.toFixed(1)+','+PY(v).toFixed(1)}else dd+='H'+x.toFixed(1)+'V'+PY(v).toFixed(1);seg+=(pen?'H'+x.toFixed(1)+'V':'M'+x.toFixed(1)+',')+PY(v).toFixed(1);pen=true}
+    close();pw=`<path d="${fill}" fill="${C_PWR}" fill-opacity=".13"/><path d="${seg}" fill="none" stroke="${C_PWR}" stroke-width="1.6" stroke-linejoin="round"/>`}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">${band}${g}${pw}${ln}${paths}<line class="xh" y1="${T}" y2="${T+ih}" style="stroke:var(--ch-cross)" stroke-opacity="0"/><g class="dots"></g></svg><div class="tip"></div>`;
+  const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),xh=svg.querySelector('.xh'),dots=svg.querySelector('.dots');
+  const move=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*W/r.width;if(x<L||x>W-R){tip.classList.remove('on');return}
+    const tt=t0+(x-L)/iw*span;let bi=-1,bd=1e9;d.t.forEach((t,i)=>{const dd=Math.abs(t-tt);if(dd<bd){bd=dd;bi=i}});if(bi<0||bd>st*3){tip.classList.remove('on');xh.setAttribute('stroke-opacity',0);dots.innerHTML='';return}
+    const px=X(d.t[bi]);xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('stroke-opacity',.35);
+    const dt=new Date(d.t[bi]*1000);let html=`<b>${week?WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+'. ':''}${pad(dt.getHours())}:${pad(dt.getMinutes())}</b>${d.f[bi]&4?' · Heizen':d.f[bi]&2?' · Lüften':''}`;let dh='';
+    if(P)html+=`<br><i style="background:${C_PWR}"></i>Heizleistung: ${P[bi]==null?'–':P[bi]+' W'}`;
+    o.series.forEach(se=>{const v=se.v[bi];html+=`<br><i style="${se.dash?'border-top:2px dashed '+se.c+';height:0;background:none':'background:'+se.c}"></i>${se.n}: ${v==null?'–':o.fmt(v,true)}`;if(v!=null)dh+=`<circle cx="${px}" cy="${Y(v)}" r="4" style="fill:${se.c};stroke:var(--ch-ring)" stroke-width="2"/>`});
+    dots.innerHTML=dh;tipAt(box,tip,px*r.width/W,html)};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>{tip.classList.remove('on');xh.setAttribute('stroke-opacity',0);dots.innerHTML=''});
+}
+let statT=null,CH={};
+const cnum=(v,d)=>v==null?'':Number(v).toFixed(d).replace('.',',');
+const cdt=t=>{const d=new Date(t*1000);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const cop=f=>f&1?'Heizen':f&2?'Lüften':'aus';
+function chartCsv(k){let rows=[];const rn={'24h':'24h','7d':'7-tage','30d':'1-monat','1y':'1-jahr'}[RANGE];let n='';
+  if(k=='heat'||k=='fuel'){const d=barData();n=(k=='heat'?'heizstunden-':'diesel-')+rn;
+    rows=[[RANGE=='24h'?'Stunde ab':RANGE=='1y'?'Monat':'Datum','Heizstunden','Starts','Diesel l','Kosten €']].concat(d.map(x=>[x.csv,cnum(x.h,2),x.s??'',cnum(x.l,3),cnum(x.l*PRICE,2)]))}
+  else if(CH.hist){const h=CH.hist,r=RANGE=='1y'?'1-monat':rn;
+    if(k=='temp'){n='temperatur-'+r;rows=[['Zeit','Heizgerät °C','Außen °C','Ziel °C','Heizleistung W','Betrieb']].concat(h.t.map((t,i)=>[cdt(t),cnum(h.tin[i],1),cnum(h.tout[i],1),h.z?h.z[i]:'',h.p&&h.p[i]!=null?h.p[i]:'',cop(h.f[i])]))}
+    else{n='bordspannung-'+r;rows=[['Zeit','Spannung V','Betrieb']].concat(h.t.map((t,i)=>[cdt(t),cnum(h.v[i],2),cop(h.f[i])]))}}
+  if(rows.length<2){toast('Noch keine Daten');return}
+  // Semikolon + Komma: öffnet sich im deutschen Excel direkt richtig; BOM für Umlaute
+  saveFile(`hh9000-${n}-${stamp()}.csv`,'\uFEFF'+rows.map(r=>r.join(';')).join('\r\n')+'\r\n','text/csv')}
+document.querySelectorAll('button.csv').forEach(b=>b.onclick=()=>chartCsv(b.dataset.csv));
+async function loadStats(){
+  try{
+    const s=await api('/api/stats');
+    if(s.error){$('stTable').innerHTML='<tr><td>Uhrzeit unbekannt – die Statistik erscheint, sobald der ESP die Uhrzeit kennt (Internet, Handy-Zeit beim Öffnen der Weboberfläche im WLAN oder am Display einstellen).</td></tr>';ST=null;return}
+    const rows=[['Heute',s.today],['Diese Woche',s.week],['Dieser Monat',s.month],['Dieses Jahr',s.year],['Gesamt',s.total]];
+    const pr=s.price??1.65;PRICE=pr;
+    const eur=l=>nf(l*pr,l*pr<100?2:0)+' €';
+    $('stTable').innerHTML='<tr><th></th><th>Heizen</th><th>Lüften</th><th>Starts</th><th>Diesel</th></tr>'+rows.map(([n,v],i)=>v?`<tr class="${i==4?'tot':''}"><td>${n}</td><td>${fmtH(v.heatH)}</td><td>${fmtH(v.ventH)}</td><td>${v.starts}${v.fails?`<small class="fail" title="davon Fehlstarts (keine Flamme)">${v.fails} ✗</small>`:''}</td><td>${nf(v.fuelL,v.fuelL<10?2:1)} l<small>${eur(v.fuelL)}</small></td></tr>`:'').join('');
+    $('stRate').textContent=s.rateLph?nf(s.rateLph,2)+' l/h':'0 l/h';$('stRateTxt').textContent=s.rateLph?'aktueller Verbrauch (geschätzt)':'Brenner aus';
+    $('stSince').textContent=(s.since?'Erfasst seit '+s.since+'. ':'')+(s.stored===false?'Achtung: kein Dateisystem, die Statistik geht beim Neustart verloren.':'Starts = Brennerstarts, rot = davon Fehlstarts (keine Flamme). Diesel ist eine Schätzung (Korrekturfaktor '+s.factor+' %), Kosten bei '+nf(pr,2)+' €/l – beides unter Einstellungen › Heizbetrieb.');
+    $('fFac').value=s.factor;if(document.activeElement!=$('dPrice'))$('dPrice').value=pr.toFixed(2);
+    ST=s;drawBars();
+  }catch(e){$('stTable').innerHTML='<tr><td>Statistik nicht verfügbar: '+e.message+'</td></tr>'}
+  // Verlauf getrennt: ein Fehler hier löscht Tabelle und Balken nicht mehr
+  try{await loadLines()}catch(e){lineErr(e)}
+  clearTimeout(statT);statT=setTimeout(()=>{if($('tab-stat').classList.contains('act')&&!document.hidden)loadStats()},60000);
+}
+let PRICE=1.65,ST=null;
+let RANGE='24h';try{RANGE=localStorage.getItem('sh_strange')||'24h'}catch(e){}
+const RT={'24h':'letzte 24 h','7d':'letzte 7 Tage','30d':'letzter Monat','1y':'letztes Jahr'};
+const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+// Balken für Heizstunden/Diesel im gewählten Zeitraum: [{k:Schlüssel für CSV, lbl, tipKopf, h, l, s}]
+function barData(){if(!ST)return[];
+  if(RANGE=='24h')return(ST.hours||[]).map((x,i)=>{const d=new Date(x.t*1000),e=new Date(x.t*1000+3600000);
+    return{lbl:i%6==0?pad(d.getHours())+'h':'',head:`${pad(d.getHours())}:00–${pad(e.getHours())}:00`,csv:cdt(x.t),h:x.h,l:x.l,s:x.s}});
+  if(RANGE=='1y')return(ST.months||[]).map(x=>{const m=+x.m.slice(5,7);return{lbl:MON[m-1].slice(0,1),head:MON[m-1]+' '+x.m.slice(0,4),csv:x.m.slice(5,7)+'.'+x.m.slice(0,4),h:x.h,l:x.l}});
+  const d=(ST.days||[]).slice(RANGE=='7d'?-7:-30);
+  return d.map((x,i)=>{const dt=new Date(x.d+'T12:00');const[y,m,dd]=x.d.split('-');
+    return{lbl:RANGE=='7d'?WDS[dt.getDay()]:(i%5==4||i==d.length-1?dt.getDate()+'.':''),head:`${WDS[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.`,csv:dd+'.'+m+'.'+y,h:x.h,l:x.l,s:x.s}})}
+function drawBars(){const d=barData();if(!d.length)return;
+  const tip=x=>`<b>${x.head}</b><br>Heizen ${fmtH(x.h)}${x.s!=null?' · '+x.s+(x.s==1?' Start':' Starts'):''}<br>Diesel ${nf(x.l,x.l<1?2:1)} l · ${nf(x.l*PRICE,2)} €`;
+  barChart($('chHeat'),d.map(x=>({v:x.h,lbl:x.lbl,tip:tip(x)})),{color:C_HEAT,fmt:v=>nf(v,v%1?1:0)+' h',minMax:RANGE=='24h'?1:RANGE=='1y'?10:1,aria:'Heizstunden '+RT[RANGE]});
+  barChart($('chFuel'),d.map(x=>({v:x.l,lbl:x.lbl,tip:tip(x)})),{color:C_PWR,fmt:v=>nf(v,v>0&&v<1?(v<0.1?2:1):0)+' l',minMax:RANGE=='24h'?0.1:RANGE=='1y'?2:0.2,aria:'Dieselverbrauch '+RT[RANGE]})}
+function lineErr(e){const t='<p class="hint">Verlauf nicht verfügbar: '+e.message+(REMOTE?' – über den Fernzugriff ist die Datenmenge begrenzt, im WLAN geht es vollständig.':'')+'</p>';$('chTemp').innerHTML=t;$('chVolt').innerHTML=t}
+async function loadLines(){const r=RANGE=='1y'?'30d':RANGE;
+  // Fernzugriff: eine MQTT-Nachricht ist auf 8 KB begrenzt -> max. ca. 120–145 Punkte (24 h: 10 min, 7 Tage: 90 min, 30 Tage: 6 h)
+  // lokal: 24 h und 7 Tage alle 10 min, 30 Tage stündlich
+  const step=REMOTE?{'24h':10,'7d':9,'30d':6}[r]:{'24h':10,'7d':1,'30d':1}[r];
+  const h=await api('/api/history',{range:r,step});CH.hist=h;const bt=S&&S.batt,txt=RT[r];
+  lineChart($('chTemp'),h,{series:[{n:'Heizgerät',c:C_HEAT,v:h.tin},{n:'Außen',c:C_OUT,v:h.tout},{n:'Ziel',c:C_VOLT,v:h.z||[],dash:true,stepLine:true}],power:h.p,minSpan:6,fmt:(v,full)=>full?nf(v,1)+' °C':nf(v,0)+'°',aria:'Temperaturverlauf '+txt});
+  lineChart($('chVolt'),h,{series:[{n:'Spannung',c:C_VOLT,v:h.v}],lines:bt?[{v:bt.warn,c:'var(--warn)'},{v:bt.off,c:'var(--bad)'}]:[],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Spannungsverlauf '+txt})}
+function rangeUi(){document.querySelectorAll('#stRange button').forEach(b=>b.classList.toggle('act',b.dataset.r==RANGE));
+  document.querySelectorAll('#tab-stat .rtxt').forEach(e=>e.textContent=e.classList.contains('lt')&&RANGE=='1y'?RT['30d']:RT[RANGE]);$('stLineHint').hidden=RANGE!='1y'}
+document.querySelectorAll('#stRange button').forEach(b=>b.onclick=async()=>{if(RANGE==b.dataset.r)return;RANGE=b.dataset.r;try{localStorage.setItem('sh_strange',RANGE)}catch(e){}
+  rangeUi();drawBars();try{await loadLines()}catch(e){lineErr(e)}});
+rangeUi();
+$('dPrice').onchange=()=>{const v=+String($('dPrice').value).replace(',','.');if(!(v>=0&&v<=10))return toast('Preis: 0–10 €/l');
+  autoSave('dprice',{dieselPrice:v},'Dieselpreis gespeichert',200);setTimeout(loadStats,1000)};
+$('fFac').onchange=()=>{const f=+$('fFac').value;if(!(f>=50&&f<=200))return toast('Faktor muss zwischen 50 und 200 % liegen');
+  autoSave('ffac',{fuelFactor:f},'Korrekturfaktor gespeichert');setTimeout(loadStats,1200)};
+$('stReset').onclick=async()=>{if(!confirm('Statistik und Verlauf wirklich zurücksetzen? Das lässt sich nicht rückgängig machen.'))return;
+  try{await api('/api/stats/reset',{});toast('Statistik zurückgesetzt');loadStats()}catch(e){toast('Fehler: '+e.message)}};
+/* ---------- Versions-Plakette: führt zum Firmware-Update ---------- */
+$('ver').onclick=()=>{if(S&&S.fwNew){document.querySelector('nav [data-tab=set],[data-tab=set]').click();try{history.pushState({sp:'system'},'','#system')}catch(e){}spShow('system');setTimeout(()=>$('fwCard').scrollIntoView({behavior:'smooth'}),50)}else halEgg()};
+/* ---------- Darstellung ---------- */
+function themeUI(c){$('themeSeg').querySelectorAll('button').forEach(b=>b.className=b.dataset.k==c?'act':'')}
+$('themeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('sh_theme',b.dataset.k)}catch(e){}
+  themeUI(themeApply());toast(b.dataset.k=='dark'?'Dunkles Design':b.dataset.k=='light'?'Helles Design':'Design folgt dem Gerät')});
+themeUI(themeApply());
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>themeApply())}catch(e){}
+function bInfo(){const t=+$('bType').value;$('bInfo').textContent=BPRE[t][2]+' Unter Last (Heizung läuft) liegt die Spannung etwas niedriger, die Werte berücksichtigen das bereits.'}
+function bSave(){const w=parseFloat($('bWarn').value),o=parseFloat($('bOff').value);
+  if(!(w>o)||o<9||w>14.5){clearTimeout(saveT.batt);return toast('Warnung muss über der Abschaltung liegen (9–14,5 V)')}
+  autoSave('batt',{battProt:$('bProt').checked,battType:+$('bType').value,battWarn:w,battOff:o},'Batterieschutz gespeichert')}
+$('bType').onchange=()=>{const t=+$('bType').value;if(BPRE[t][0]!=null){$('bWarn').value=BPRE[t][0].toFixed(1);$('bOff').value=BPRE[t][1].toFixed(1)}bInfo();bSave()};
+['bWarn','bOff'].forEach(id=>{$(id).oninput=()=>{$('bType').value=4;bInfo()};$(id).onchange=bSave});
+$('bProt').onchange=bSave;
+/* ---------- Drehregler-Display (nur CrowPanel) ---------- */
+function dpSave(){autoSave('disp',()=>({display:{bright:+$('dpBright').value,sleep:+$('dpSleep').value,ledTime:+$('dpLed').value,ledBright:+$('dpLedB').value}}),'Display-Einstellungen gespeichert')}
+$('dpBright').oninput=()=>{$('dpBrightV').textContent=$('dpBright').value+' %';dpSave()};
+$('dpSleep').onchange=dpSave;$('dpLed').onchange=dpSave;
+$('dpLedB').oninput=()=>{$('dpLedBV').textContent=$('dpLedB').value+' %';dpSave()};
+// Karten mit Texteingaben speichern über ihren eigenen Knopf (aktiv, sobald etwas geändert wurde);
+// alles andere (Schalter, Auswahl, Schieber, Listen) wird sofort gespeichert.
+const DIRTY={};
+function dirtyWatch(key,ids,btn){ids.forEach(id=>{const e=$(id);const f=()=>{DIRTY[key]=true;$(btn).disabled=false};e.addEventListener('input',f);e.addEventListener('change',f)})}
+dirtyWatch('mqtt',['mEn','mTls','mHost','mPort','mBase','mUser','mPass'],'mqttSave');
+dirtyWatch('acc',['wUser','wPass'],'accSave');
+dirtyWatch('host',['sHost'],'hostSave');
+async function cardSave(key,btn,body,msg){$(btn).disabled=true;
+  try{const r=await api('/api/settings',body);DIRTY[key]=false;
+    toast(r.restart?msg+' – ESP startet neu …':msg);if(r.restart&&REMOTE)setTimeout(()=>toast('Verbindung kommt in ca. 30 s zurück'),2400);loadSettings()}
+  catch(e){$(btn).disabled=false;toast('Fehler: '+e.message)}}
+$('mqttSave').onclick=()=>cardSave('mqtt','mqttSave',{mqttEnabled:$('mEn').checked,mqttTls:$('mTls').checked,mqttHost:$('mHost').value.trim(),mqttPort:+$('mPort').value,
+  mqttBase:$('mBase').value.trim(),mqttUser:$('mUser').value,mqttPass:$('mPass').value},'MQTT gespeichert').then(()=>{$('mPass').value=''});
+$('accSave').onclick=()=>cardSave('acc','accSave',{webUser:$('wUser').value.trim(),webPass:$('wPass').value},'Zugangsschutz gespeichert').then(()=>{$('wPass').value=''});
+$('hostSave').onclick=()=>{const h=$('sHost').value.trim();if(!/^[A-Za-z0-9-]{1,32}$/.test(h))return toast('Hostname: nur Buchstaben, Ziffern und „-“ (max. 32)');
+  cardSave('host','hostSave',{host:h},'Hostname gespeichert')};
+$('wClear').onclick=async()=>{if(!confirm('Passwortschutz der Weboberfläche entfernen?'))return;await api('/api/settings',{clearWebPass:true});toast('Passwortschutz entfernt');DIRTY.acc=false;$('accSave').disabled=true;loadSettings()};
+// Protokoll: "Leeren" blendet nur bisherige Zeilen aus (wie cls), der ESP behält sie (max. 150 Zeilen)
+let LOG={log:[],seq:0},logClr=0,logClrLine='';try{logClr=+localStorage.getItem('sh_logclr')||0;logClrLine=localStorage.getItem('sh_logclrline')||''}catch(e){}
+function logVisible(){
+  // Zeilennummer beginnt nach jedem Neustart (oder auf einem neuen Board) wieder bei 0: alte "Leeren"-Marke verwerfen
+  if(LOG.seq&&logClr>LOG.seq){logClr=0;try{localStorage.removeItem('sh_logclr')}catch(e){}}
+  const n=LOG.seq?Math.max(0,LOG.seq-logClr):LOG.log.length;return LOG.log.slice(0,n)}
+// Zeilen vor dem letzten Neustart (dauerhaft gespeichert) unter einer Trennlinie anhängen
+// "Leeren" merkt sich die neueste Zeile: alles bis dahin bleibt ausgeblendet – auch die Zeilen vor einem Neustart
+function logPrev(){let p=LOG.prev||[];
+  if(logClrLine){if((LOG.log||[]).includes(logClrLine))p=[];else{const k=p.indexOf(logClrLine);if(k>=0)p=p.slice(0,k)}}
+  return p.length?['','──── vor dem letzten Neustart ────'].concat(p):[]}
+function logShow(){const v=logVisible().concat(logPrev());if(LOG.more)v.push('','… ältere Einträge: im WLAN direkt über die IP des ESP abrufen (über den Fernzugriff nur die neuesten).');
+  $('log').textContent=v.join('\n')||(logClr||logClrLine?'(geleert – neue Einträge erscheinen hier)':'–')}
+// Systeminfo: letzter Neustart, vorherige Firmware, Rückfall
+let SYS=null;
+async function loadSys(){try{const r=await api('/api/system');SYS=r;if(S)render();
+  $('sysReset').textContent=(r.resetAt?r.resetAt+' · ':'')+(r.reset||'–');$('sysUp').textContent=r.uptime!=null?fmtIn(r.uptime):'–';$('sysPrev').textContent=r.prev||(r.rollback?'vorhanden':'keine');
+  $('sysBack').hidden=!r.rollback;
+  $('sysHint').textContent=(r.confirmed===false?'Diese Firmware ist neu und wird nach 90 s fehlerfreiem Lauf bestätigt. ':'')+'Stürzt eine neue Firmware vor der Bestätigung dreimal ab, startet automatisch wieder die vorherige. Hängt der ESP länger als 60 s, startet er neu (Watchdog).'}catch(e){}}
+$('sysBack').onclick=async()=>{if(!confirm('Zur vorherigen Firmware ('+$('sysPrev').textContent+') zurückkehren? Der ESP startet dabei neu.'))return;
+  try{await api('/api/system',{rollback:true});toast('Starte vorherige Firmware …')}catch(e){toast('Fehler: '+e.message)}};
+let logBusy=false;
+async function logLoad(){if(logBusy)return;logBusy=true;
+  try{LOG=await api('/api/log',REMOTE?{budget:6000}:undefined);if(LOG.seq&&LOG.seq<logClr){logClr=0;try{localStorage.removeItem('sh_logclr')}catch(e){}}logShow();
+    const d=new Date();$('logInfo').textContent=`${(LOG.log||[]).length} Einträge seit dem Start · aktualisiert ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
+  catch(e){$('logInfo').textContent='Protokoll nicht abrufbar: '+e.message}finally{logBusy=false}}
+// läuft automatisch, solange die Seite offen ist
+setInterval(()=>{if(!document.hidden&&$('log').offsetParent)logLoad()},REMOTE?20000:5000);
+$('logCls').onclick=()=>{logClr=LOG.seq||0;logClrLine=(LOG.log&&LOG.log[0])||(LOG.prev&&LOG.prev[0])||'';try{localStorage.setItem('sh_logclr',logClr);localStorage.setItem('sh_logclrline',logClrLine)}catch(e){}logShow();toast('Anzeige geleert')};
+$('logAll').onclick=()=>{logClr=0;logClrLine='';try{localStorage.removeItem('sh_logclr');localStorage.removeItem('sh_logclrline')}catch(e){}logShow();toast('Alles wird angezeigt')};
+$('logShare').onclick=async()=>{await logLoad();const t=(LOG.log||[]).concat(logPrev()).join('\n');if(!t){toast('Protokoll ist leer');return}
+  saveFile(`hh9000-protokoll-${stamp()}.txt`,t+'\n','text/plain')};
+let errAt=0;
+async function errLoad(){$('errInfo').textContent='Lese Fehlerspeicher …';let r;
+  try{r=await api('/api/errors')}catch(e){r={ok:false,error:e.message}}
+  if(!r.ok){$('errInfo').textContent='Auslesen fehlgeschlagen: '+(r.error||'keine Antwort');return}
+  errAt=Date.now();const d=new Date();$('errInfo').textContent=`${r.errors.length?r.errors.length+(r.errors.length==1?' Eintrag':' Einträge'):'Keine Einträge'} · gelesen ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const det=e=>{const d=e.detail;if(d)return `<div class="errd">Zuletzt bei Betriebsstunde ${d.hours} h ${d.minutes} min · ${d.stateText||'Zustand 0x'+d.state.toString(16)} · ${d.temp} °C · ${String(d.voltage.toFixed(1)).replace('.',',')} V</div>`;
+    return e.raw?`<div class="errd">Details (roh): <code>${e.raw}</code></div>`:''};
+  ERRS=r.errors;
+  $('errList').innerHTML=r.errors.length?r.errors.map(e=>`<div class="err"><span><code>${e.code}</code> ${e.text}</span><span>${e.count}×</span></div>${det(e)}`).join(''):'<p class="hint">Keine Fehler gespeichert ✓</p>'}
+$('errRead').onclick=errLoad;
+let ERRS=null;
+$('errShare').onclick=async()=>{if(!ERRS)await errLoad();if(!ERRS){toast('Fehlerspeicher nicht lesbar');return}
+  const t=ERRS.length?ERRS.map(e=>`${e.code} ${e.text} – ${e.count}×`+(e.detail?`\n  zuletzt bei Betriebsstunde ${e.detail.hours} h ${e.detail.minutes} min · ${e.detail.stateText||'Zustand 0x'+e.detail.state.toString(16)} · ${e.detail.temp} °C · ${String(e.detail.voltage.toFixed(1)).replace('.',',')} V`:e.raw?`\n  Details (roh): ${e.raw}`:'')).join('\n'):'Keine Fehler gespeichert';
+  saveFile(`hh9000-fehlerspeicher-${stamp()}.txt`,'Fehlerspeicher der Heizung ('+$('errInfo').textContent+')\n\n'+t+'\n','text/plain')};
+async function unlockHeater(){if(!confirm('Sperre aufheben?\n\nDabei wird der Fehlerspeicher gelöscht. Bitte vorher die Ursache beheben (z.B. tanken) – sonst sperrt sich die Heizung beim nächsten Fehlstart wieder.'))return;
+  try{const r=await api('/api/unlock',{});toast(r.msg||'Sperre aufgehoben');ERRS=null;setTimeout(errLoad,800);setTimeout(refresh,300)}catch(e){toast('Fehler: '+e.message)}}
+$('errUnlock').onclick=unlockHeater;$('faultUnlock').onclick=unlockHeater;
+$('faultAck').onclick=async()=>{try{await api('/api/fault/ack',{});$('faultBox').hidden=true}catch(e){toast('Fehler: '+e.message)}};
+$('errClear').onclick=async()=>{if(!confirm('Fehlerspeicher wirklich löschen?'))return;const r=await api('/api/errors/clear',{});toast(r.ok?'Fehlerspeicher gelöscht':'Fehler: '+(r.error||''));if(r.ok)errLoad()};
+
+/* ---------- Messwert-Scan ---------- */
+let SC=[],scBusy=false;
+function scVal(hex){const b=hex?hex.split(' ').map(x=>parseInt(x,16)):[];let t=b.map(x=>x).join(', ');
+  if(b.length==2)t+='  (16 Bit: '+(b[0]*256+b[1])+')';if(b.length==1)t+='  (−50: '+(b[0]-50)+')';return t}
+function scRender(){const o=$('scOut');if(!SC.length){o.hidden=true;$('scInfo').textContent='';return}
+  const cur=SC[SC.length-1],prev=SC.length>1?SC[SC.length-2]:null,lines=[];
+  lines.push(`Scan ${SC.length} um ${cur.at}${prev?' – verglichen mit Scan '+(SC.length-1)+' um '+prev.at:''}`);
+  for(const [k,v] of Object.entries(cur.r)){if(v==null)continue;const [sub,id]=k.split(':').map(Number);
+    let data=v.split(' ');if(sub&&data[0]==h2(sub)&&data[1]==h2(id))data=data.slice(2);else if(!sub&&data[0]==h2(id))data=data.slice(1);
+    const dh=data.join(' ');let mark='  ';
+    if(prev&&prev.r[k]!=null&&prev.r[k]!==v){const pd=prev.r[k].split(' ').slice(sub?2:1).map(x=>parseInt(x,16)),cd=data.map(x=>parseInt(x,16));
+      const pv=pd.reduce((a,x)=>a*256+x,0),cv=cd.reduce((a,x)=>a*256+x,0);mark=cv>pv?'▲ ':cv<pv?'▼ ':'≠ '}
+    lines.push(`${mark}${sub?'50 30 '+h2(id):'50 '+h2(id)+'   '}  ${dh.padEnd(24)} ${scVal(dh)}`)}
+  o.textContent=lines.join('\n');o.hidden=false}
+$('scBtn').onclick=async()=>{if(scBusy)return;scBusy=true;$('scBtn').disabled=true;
+  const d=new Date(),r={};const jobs=[[0,1,0x3F],[0x30,1,0xFF]];let done=0;const total=0x3F+0xFF;
+  try{for(const [sub,a,z] of jobs)for(let f=a;f<=z;f+=16){const res=await api('/api/scan',{sub,from:f,to:Math.min(z,f+15)});
+      for(const [id,v] of res.res)r[sub+':'+id]=v===''?null:v;done+=Math.min(z,f+15)-f+1;$('scInfo').textContent=`Scan läuft … ${Math.round(done/total*100)} %`}
+    SC.push({at:pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()),r});
+    const n=Object.values(r).filter(v=>v!=null).length;$('scInfo').textContent=`${n} Messwerte gefunden.`+(SC.length==1?' Für den Vergleich nach ein paar Minuten nochmal scannen.':'');scRender()}
+  catch(e){$('scInfo').textContent='Fehler: '+e.message}finally{scBusy=false;$('scBtn').disabled=false}};
+$('scCopy').onclick=async()=>{const t=$('scOut').textContent;if(!t){toast('Noch kein Scan');return}
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Kopiert')};
+$('scClear').onclick=()=>{SC=[];scRender()};
+
+/* ---------- W-Bus mithören ---------- */
+let SN=[],snNext=0,snOn=false,snBusy=false,snT0=0;
+const SN_CMD={0x10:'Aus',0x20:'Einschalten',0x21:'Heizen',0x22:'Lüften',0x23:'Zuheizen',0x24:'Umwälzpumpe',0x25:'Boost',0x38:'Diagnose',0x44:'Keep-Alive',0x45:'Komponententest',0x48:'Sonderbefehl',0x50:'Status',0x51:'Identifikation',0x53:'Betriebsdaten',0x56:'Fehlerspeicher',0x57:'CO2-Kalibrierung'};
+const SN_Q={2:'Flags',3:'Aktoren',4:'Aktoren erw.',5:'Messwerte',6:'Zähler',7:'Zustand',0x0A:'Brennzeiten',0x0B:'Betriebszeiten',0x0C:'Startzähler',0x0F:'Glühstift/Pumpe/Gebläse',0x11:'Schwellen',0x13:'Grenzen'};
+const h2=n=>n.toString(16).toUpperCase().padStart(2,'0');
+function snDecode(hex){const b=hex.split(' ').map(x=>parseInt(x,16));if(b.length<3)return'';
+  const src=b[0]>>4,dst=b[0]&15,c=b[2],d=b.slice(3,-1);
+  const who=dst==4?`${h2(src).slice(1)}→Heizung`:src==4?`Heizung→${h2(dst).slice(1)}`:`${h2(src).slice(1)}→${h2(dst).slice(1)}`;
+  if(c==0x7F)return who+': NAK (abgelehnt)'+(d.length?' auf '+h2(d[0]):'');
+  const resp=c&0x80,cc=c&0x7F,name=SN_CMD[cc]||'Befehl '+h2(cc);let t=name;
+  if(cc>=0x20&&cc<=0x25&&d.length){t+=' '+d[0]+' min';if(d.length>1)t+=' + Zusatz '+d.slice(1).map(h2).join(' ')}
+  else if((cc==0x50||cc==0x51)&&d.length){t+=' '+h2(d[0])+(cc==0x50&&SN_Q[d[0]]?' ('+SN_Q[d[0]]+')':'')}
+  else if(cc==0x44&&d.length)t+=' für '+(SN_CMD[d[0]]||h2(d[0]));
+  return who+': '+t+(resp?' – Antwort':'')}
+function snClock(ms){if(!snT0)return'';const d=new Date(snT0*1000+ms);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+'  '}
+function snLine(r,full){const ts=snClock(r[0])+(r[0]/1000).toFixed(3).padStart(9)+' s  ';
+  if(r[1]&2)return`${ts}★★★ ${r[2]} ★★★`;
+  return ts+r[2].padEnd(full?0:26)+'  '+((r[1]&1)?snDecode(r[2]):'(gestört/unvollständig)')}
+function snText(){if(!SN.length)return'';let h='';if(snT0){const d=new Date(snT0*1000);h='Mitschnitt gestartet '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+'\n\n'}
+  return h+SN.map(r=>snLine(r,false)).join('\n')}
+function snRender(){const o=$('snOut');o.hidden=!SN.length;if(!SN.length)return;
+  const atEnd=o.scrollTop+o.clientHeight>=o.scrollHeight-20;let list=SN;
+  if($('snNew').checked){const seen=new Set();list=SN.filter(r=>{if(r[1]&2)return true;if(seen.has(r[2]))return false;seen.add(r[2]);return true})}
+  o.textContent=list.slice(-400).map(r=>snLine(r,false)).join('\n');if(atEnd)o.scrollTop=o.scrollHeight}
+function snUi(){$('snBtn').textContent=snOn?'Mithören beenden':'Mithören starten';$('snBtn').className=snOn?'btn danger':'btn';
+  const st=S&&S.sniff;$('snInfo').textContent=snOn?`Läuft${st?' seit '+Math.floor(st.secs/60)+' min':''} · ${SN.filter(r=>r[1]&1).length} Telegramme${st&&st.bad?' · '+st.bad+' gestört':''}`:(SN.length?SN.length+' Einträge vom letzten Mitschnitt':'')}
+async function snPoll(){if(snBusy)return;snBusy=true;
+  try{for(let i=0;i<40;i++){const r=await api('/api/sniff',{from:snNext});
+    if(r.oldest>snNext&&SN.length)SN.push([0,2,'(ältere Einträge überschrieben)']);
+    if(r.t0)snT0=r.t0;SN.push(...r.recs);snNext=r.next;snOn=r.on;if(r.recs.length<120)break}
+    snRender();snUi()}catch(e){}finally{snBusy=false}}
+setInterval(()=>{if(snOn||(S&&S.sniff&&!snOn))snPoll()},1000);
+async function snLoadAll(){if(snOn)return snPoll();while(snBusy)await new Promise(r=>setTimeout(r,100));
+  SN=[];snNext=0;snT0=0;await snPoll()}
+$('snBtn').onclick=async()=>{try{if(!snOn){SN=[];snNext=0;snT0=0}
+  await api('/api/sniff',{on:!snOn});snOn=!snOn;toast(snOn?'Mithören gestartet – ESP sendet nichts':'Mithören beendet');
+  snPoll();refresh()}catch(e){toast('Fehler: '+e.message)}};
+async function snMark(){const t=$('snMarkTxt').value.trim()||'Markierung';if(!snOn){toast('Erst Mithören starten');return}
+  try{await api('/api/sniff',{mark:t,from:snNext});$('snMarkTxt').value='';toast('Markiert: '+t);snPoll()}catch(e){toast('Fehler: '+e.message)}}
+$('snMark').onclick=snMark;$('snMarkTxt').onkeydown=e=>{if(e.key=='Enter')snMark()};
+$('snNew').onchange=snRender;
+$('snShare').onclick=async()=>{await snLoadAll();const t=snText();if(!t){toast('Im ESP ist kein Mitschnitt gespeichert');return}
+  saveFile(`wbus-mitschnitt-${stamp()}.txt`,t+'\n','text/plain')};
+$('rawSend').onclick=async()=>{const r=await api('/api/raw',{hex:$('raw').value});const o=$('rawOut');o.style.display='block';o.textContent=`TX:   ${r.tx||''}\nRX:   ${r.rx||'–'}\nRoh:  ${r.raw||'(nichts empfangen)'}\nRX-Pegel: ${r.rxLevel||'–'}${r.error?'\n'+r.error:''}`};
+$('restart').onclick=async()=>{if(!confirm('HH9000 neu starten?'))return;await api('/api/restart',{});toast('Neustart …')};
+
+/* ---------- Einstellungen: Übersicht und Unterseiten ---------- */
+let SET=null;
+function spShow(k){document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.sp!=k);$('setHome').hidden=!!k;window.scrollTo(0,0);
+  if(k=='zustand'){logLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad()}if(!k)setSummaries()}
+document.querySelectorAll('.srow').forEach(b=>b.onclick=()=>{try{history.pushState({sp:b.dataset.sp},'','#'+b.dataset.sp)}catch(e){}spShow(b.dataset.sp)});
+document.querySelectorAll('.spback').forEach(b=>b.onclick=()=>{if(history.state&&history.state.sp)history.back();else spShow('')});
+window.addEventListener('popstate',e=>{if($('tab-set').classList.contains('act'))spShow(e.state&&e.state.sp||'')});
+// Kurzstatus je Bereich in der Übersicht
+function hostRemember(){if(SET&&SET.host)try{localStorage.setItem('sh_host',SET.host.toLowerCase())}catch(e){}}
+function setSummaries(){
+  const put=(k,t,cls)=>{const e=$('sum-'+k);if(e){e.textContent=t;e.className=cls||''}};
+  if(S){
+    if(!S.online)put('zustand','Heizung antwortet nicht','bad');
+    else if(S.fault)put('zustand','Störung: '+S.fault.text,'bad');
+    else put('zustand','Heizung antwortet'+(S.fwVersion?' · Firmware '+S.fwVersion:''));
+    const w=S.wifi||{};
+    put('verbindung',REMOTE?'Fernzugriff über den Broker':((w.connected?'WLAN „'+(w.ssid||'')+'“':'kein WLAN')+' · MQTT '+(S.mqttEn===false?'aus':S.mqtt?'verbunden':'getrennt')),
+      !REMOTE&&!w.connected?'bad':'');
+    const e=S.eco||{};
+    put('system','Sparmodus '+['aus','automatisch','an'][e.mode??1]+(e.active?' (spart gerade)':e.low?' (Batterie niedrig)':'')+(S.timeValid?'':' · Uhrzeit unbekannt'),S.timeValid?'':'warn');
+    put('erweitert',S.sniff?'Mithören läuft':'W-Bus-Diagnose, Messwerte, Mithören',S.sniff?'warn':'');
+  }
+  if(SET){
+    const mm=['Wartung aus','Wartung: erinnern','Wartung: automatisch'][SET.maintMode??1];
+    put('heizbetrieb',(SET.battProt!==false?'Batterieschutz '+(S&&S.batt?S.batt.type:''):'Batterieschutz aus')+' · '+mm,SET.battProt===false?'warn':'');
+    let tk='dark';try{tk=localStorage.getItem('sh_theme')||'dark'}catch(e){}
+    const th={dark:'dunkel',light:'hell',auto:'automatisch'}[tk]||'';
+    const d=SET.display;put('display',d?'Helligkeit '+d.bright+' % · aus nach '+(d.sleep?(d.sleep>=60?d.sleep/60+' min':d.sleep+' s'):'nie')+' · '+th:'Darstellung '+th);
+  }
+}
+// Sparmodus
+function ecoUI(){const m=+$('ecoMode').value;$('ecoVoltRow').hidden=m!=1;const e=S&&S.eco;
+  $('ecoState').textContent=!e?'–':e.active?'spart Strom (Display aus, Heizung aus)':m==0?'aus':e.low?'Batterie niedrig – spart, sobald das Display aus ist':m==2?'an – spart, sobald Display und Heizung aus sind':'bereit (spart erst bei niedriger Spannung)'}
+$('ecoMode').onchange=()=>{ecoUI();autoSave('eco',{ecoMode:+$('ecoMode').value},'Sparmodus gespeichert',100)};
+$('ecoVolt').onchange=()=>{const v=+$('ecoVolt').value;if(!(v>=10.5&&v<=13.5))return toast('Spannung: 10,5–13,5 V');autoSave('ecov',{ecoVolt:v},'Sparmodus gespeichert')};
+// Sichern & Wiederherstellen
+$('bkSave').onclick=async()=>{try{const r=await api('/api/backup',{passwords:$('bkPw').checked});
+  const d=new Date(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));
+  a.download=`hh9000-einstellungen-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Sicherung gespeichert')}catch(e){toast('Fehler: '+e.message)}};
+let BK=null;
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0],box=$('bkInfo');BK=null;$('bkRestore').hidden=true;if(!f){box.hidden=true;return}
+  try{const j=JSON.parse(await f.text());if(j.app!='HH9000'||!j.settings)throw new Error('Das ist keine HH9000-Sicherung.');BK=j;
+    const nw=(j.wifi||[]).length,ns=(j.schedule||[]).length;box.hidden=false;box.className='wfRes';
+    box.innerHTML='Sicherung vom '+esc(j.date||'?')+' (Firmware '+esc(j.fw||'?')+')<small>'+nw+' WLAN'+(nw==1?'':'s')+' · '+ns+' Wochenplan-Einträge · '+(j.passwords?'mit Passwörtern':'ohne Passwörter – vorhandene bleiben erhalten')+'</small>';
+    $('bkRestore').hidden=false}
+  catch(e){box.hidden=false;box.className='wfRes bad';box.textContent='Datei nicht lesbar: '+e.message}};
+$('bkRestore').onclick=async()=>{if(!BK||!confirm('Einstellungen aus der Datei übernehmen?\n\nDie aktuellen Einstellungen werden ersetzt, der ESP startet danach neu.'))return;
+  try{await api('/api/restore',BK);toast('Wiederhergestellt – ESP startet neu …');$('bkRestore').hidden=true}catch(e){toast('Fehler: '+e.message)}};
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x==b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id=='tab-'+b.dataset.tab));
+  if(b.dataset.tab=='plan')loadSched();if(b.dataset.tab=='stat')loadStats();if(b.dataset.tab=='set'){loadSettings();loadSys();spShow('');try{if(history.state&&history.state.sp)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  window.scrollTo(0,0)});
+
+if(REMOTE){$('fwLocal').hidden=true;$('fwRemote').hidden=false;remoteInit();}
+swInit();
+refresh();if(!REMOTE){loadSched();loadSettings()}tPreview();
+setInterval(()=>{if(!document.hidden)refresh()},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+</script>
+
+<script>
+/* ---------- Easter Eggs (nur Weboberfläche, keine Auswirkung auf die Steuerung) ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 1) HAL 9000: Tipp auf die Versionsnummer, nochmal tippen beendet
+let halTimer=0,halType=0;
+function halEnd(){clearTimeout(halTimer);clearInterval(halType);$('ringBox').classList.remove('halOn');
+  const t=$('halTxt');if(t)t.remove();eggHal=0;if(S)render()}
+function halEgg(){if(Date.now()<eggHal)return halEnd();const D=9000;eggHal=Date.now()+D;
+  const ring=$('ringBox');if(!ring.querySelector('.hal')){const h=document.createElement('div');h.className='hal';ring.appendChild(h)}
+  ring.classList.add('halOn');const tx=document.createElement('div');tx.className='halTxt';tx.id='halTxt';
+  document.querySelector('.heroTop').after(tx);
+  const msg='Es tut mir leid, Dave. Das kann ich leider nicht tun.';let i=0;
+  halType=setInterval(()=>{tx.textContent=msg.slice(0,++i);if(i>=msg.length)clearInterval(halType)},70);
+  halTimer=setTimeout(halEnd,D)}
+
+// 2) "Über 9000!": dreimal schnell auf die Drehzahl-Kachel tippen
+{let taps=[];const tile=$('fan').parentElement;tile.style.cursor='pointer';
+ tile.addEventListener('click',()=>{const n=Date.now();taps=taps.filter(x=>n-x<1500);taps.push(n);
+  if(taps.length<3||n<egg9k)return;taps=[];egg9k=n+4500;const f=$('fan'),l=$('fanLbl');
+  tile.classList.add('o9k');l.textContent="IT'S OVER";let v=+f.textContent||0;
+  const t=setInterval(()=>{v+=Math.ceil((9001-v)/6)+37;if(v>=9001){v=9001;clearInterval(t);f.textContent='>9000';l.textContent="OVER 9000!"}else f.textContent=v},45);
+  setTimeout(()=>{clearInterval(t);tile.classList.remove('o9k');egg9k=0;if(S)render()},4500)})}
+
+
+
+// 3) Datums-Überraschungen
+{const d=new Date(),m=d.getMonth()+1,day=d.getDate();
+ if((m==12&&day>=24&&day<=26)||EGG=='xmas'){$('xhat').removeAttribute('hidden');  // SVG: Attribut direkt entfernen
+
+   if(!RM){const c=document.createElement('div');c.className='flakes';let h='';
+     for(let i=0;i<28;i++){const sz=2+Math.random()*4;h+=`<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(7+Math.random()*8).toFixed(1)}s;animation-delay:-${(Math.random()*12).toFixed(1)}s;opacity:${(.4+Math.random()*.5).toFixed(2)}"></i>`}
+     c.innerHTML=h;document.body.appendChild(c)}}
+ if(((m==12&&day==31)||(m==1&&day==1)||EGG=='newyear')&&!RM){
+   const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998';
+   document.body.appendChild(cv);const g=cv.getContext('2d'),dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;g.scale(dpr,dpr);
+   const P=[],cols=['#ff7a00','#ffd23a','#3093e6','#ff3b30','#33d17a','#ffffff'];
+   const boom=(x,y)=>{const c=cols[Math.floor(Math.random()*cols.length)];for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,v=1.5+Math.random()*3.2;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,c})}};
+   for(let i=0;i<6;i++)setTimeout(()=>boom(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.35)),i*550);
+   const t0=Date.now();(function step(){g.clearRect(0,0,innerWidth,innerHeight);
+     for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l--;if(p.l<=0){P.splice(i,1);continue}
+       g.globalAlpha=Math.min(1,p.l/40);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,1.8,0,7);g.fill()}
+     if(Date.now()-t0<5200||P.length)requestAnimationFrame(step);else cv.remove()})()}}
+</script>
+</body>
+</html>

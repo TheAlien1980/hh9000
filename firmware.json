@@ -1,0 +1,7 @@
+{
+ "version": "3.18.0",
+ "file": "firmware.bin",
+ "size": 1880240,
+ "sha256": "ff4c423225c9de16bfdb9bc4a23bb4c90f57e47292d5e88f80fedb5386e7f761",
+ "notes": "Zugangsdaten nicht mehr in der Firmware (WLAN, Web-Passwort im Gerät gespeichert), zufälliges Setup-WLAN-Passwort je Gerät (steht am Display)"
+}
