@@ -47,7 +47,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .brand{display:flex;align-items:center;min-width:0;position:relative}
 .hright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .hline{display:flex;align-items:baseline;gap:7px}
-#via{display:inline-flex;align-items:center;gap:4px}#via svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}#via circle,#via path[d^="M7 18"]{fill:none}#via circle{fill:currentColor;stroke:none}
+#via{display:inline-flex;align-items:center;gap:4px}#via .sig{display:inline-flex;align-items:flex-end;gap:1.5px;height:11px;margin-right:2px}#via .sig{color:var(--txt)}#via .sig i{width:2.5px;border-radius:1px;background:var(--dim);opacity:.6}#via .sig i.on{background:currentColor;opacity:1}#via .sig.weak{color:var(--warn)}#via .sig.bad{color:var(--bad)}#via svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}#via circle,#via path[d^="M7 18"]{fill:none}#via circle{fill:currentColor;stroke:none}
 .ver{font:500 11px/1.3 system-ui,sans-serif;color:var(--dim);opacity:.8;background:none;border:0;padding:0;cursor:pointer;letter-spacing:.3px;font-variant-numeric:tabular-nums}
 :root:not([data-theme="light"]) .ver{opacity:.6}
 .ver.new{opacity:1;color:var(--ok)}.ver.new::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:4px;vertical-align:1px}  /* im Dark Mode etwas dunkler */
@@ -945,6 +945,10 @@ $('tsPhone').onclick=()=>tsSend(Math.floor(Date.now()/1000),'phone');
 $('tsSet').onclick=()=>{const v=$('tsInput').value;if(!v)return toast('Bitte Datum und Uhrzeit wählen');tsSend(Math.floor(new Date(v).getTime()/1000),'manual')};
 function hm(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
 // Kopfzeile: über welchen Weg die Seite gerade mit HH9000 spricht
+// WLAN-Empfang des ESP: 4 Stufen wie am Handy (gleiche Grenzen wie in der Netzliste)
+function sigLevel(r){return r==null?0:r>=-55?4:r>=-67?3:r>=-75?2:1}
+function sigWord(q){return['kein WLAN','schwach','mäßig','gut','sehr gut'][q]}
+function sigBars(r){const q=sigLevel(r);return`<span class="sig${q==1?' bad':q==2?' weak':''}" aria-hidden="true">${[1,2,3,4].map(k=>`<i class="${k<=q?'on':''}" style="height:${2+k*2.25}px"></i>`).join('')}</span>`}
 function viaUi(){const v=$('via');if(!v)return;let t,bad=false;
   // Symbol statt Wort (spart Platz in der Kopfzeile): WLAN-Bogen bzw. Wolke
   const IW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2"/></svg>';
@@ -953,8 +957,11 @@ function viaUi(){const v=$('via');if(!v)return;let t,bad=false;
   if(demo)t='Demo';
   else if(REMOTE){ic=IC;t=brokerState=='ok'?(espOnline===false?'ESP offline':'Internet'):brokerState=='connecting'?'verbinde …':'keine Verbindung';bad=brokerState!='ok'||espOnline===false}
   else{t=location.hostname||'lokal';bad=lanFails>0}
-  const h=(demo?'':ic)+'<span>'+t+'</span>';if(v.innerHTML!=h)v.innerHTML=h;
-  v.title=(demo?'Demo':REMOTE?'Fernzugriff über das Internet':'Direkt im WLAN')+' – antippen zum Wechseln';v.style.color=bad?'var(--warn)':''}
+  // WLAN-Balken: Empfang des ESP (kommt mit dem Status, auch über den Fernzugriff)
+  const w=S&&S.wifi,r=w&&w.connected!==false&&w.rssi!=null&&w.rssi<0?w.rssi:null,sb=S?sigBars(r):'';
+  if(!REMOTE&&!demo&&S)ic='';  // lokal ersetzen die Balken das WLAN-Symbol
+  const h=sb+(demo?'':ic)+'<span>'+t+'</span>';if(v.innerHTML!=h)v.innerHTML=h;
+  v.title=(demo?'Demo':REMOTE?'Fernzugriff über das Internet':'Direkt im WLAN')+(S?' · WLAN des HH9000: '+(r!=null?r+' dBm ('+sigWord(sigLevel(r))+')':'nicht verbunden'):'')+' – antippen zum Wechseln';v.style.color=bad?'var(--warn)':''}
 $('via').onclick=()=>{document.querySelector('nav button[data-tab=set]').click();spShow('verbindung')};
 function render(){viaUi();
   const b=$('banner');
@@ -1049,7 +1056,7 @@ function render(){viaUi();
   // Geräteinfo
   $('devInfo').innerHTML=[['W-Bus',S.online?'verbunden':'keine Antwort'],['Zustand',S.stateText+' (0x'+(S.state>=0?S.state.toString(16):'??')+')'],
     ['Glühstift',(S.glow??0)+' %'],['Dosierpumpe',(S.pump??0)+' Hz'],['Betriebsstunden',S.opHours!=null?S.opHours+' h':'–'],['Starts',S.starts??'–'],
-    ['Telegramme ok/Fehler',S.bus?S.bus.ok+' / '+S.bus.err:'–'],['WLAN',S.wifi?((S.wifi.ssid?S.wifi.ssid+', ':'')+S.wifi.ip+' ('+S.wifi.rssi+' dBm)'):'–'],['MQTT',S.mqtt?'verbunden':'getrennt'],['Uhrzeit',S.timeValid?(S.time||'')+(S.timeSrc?' · '+S.timeSrc:''):'unbekannt'],['Vorherige Firmware',SYS?(SYS.prev||(SYS.rollback?'vorhanden':'keine')):'–'],['Firmware',S.fw||'–'],['Batterie',S.batt?(S.batt.type+(S.batt.avg!=null?' · Ø '+fmtV(S.batt.avg):'')+(S.batt.enabled?'':' · Schutz aus')):'–'],['Zugriff',REMOTE?'Fernzugriff über Broker':'lokal im WLAN']]
+    ['Telegramme ok/Fehler',S.bus?S.bus.ok+' / '+S.bus.err:'–'],['WLAN',S.wifi?((S.wifi.ssid?S.wifi.ssid+', ':'')+S.wifi.ip+' ('+S.wifi.rssi+' dBm, '+sigWord(sigLevel(S.wifi.rssi))+')'):'–'],['MQTT',S.mqtt?'verbunden':'getrennt'],['Uhrzeit',S.timeValid?(S.time||'')+(S.timeSrc?' · '+S.timeSrc:''):'unbekannt'],['Vorherige Firmware',SYS?(SYS.prev||(SYS.rollback?'vorhanden':'keine')):'–'],['Firmware',S.fw||'–'],['Batterie',S.batt?(S.batt.type+(S.batt.avg!=null?' · Ø '+fmtV(S.batt.avg):'')+(S.batt.enabled?'':' · Schutz aus')):'–'],['Zugriff',REMOTE?'Fernzugriff über Broker':'lokal im WLAN']]
     .map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
 }
 function showVlv(){$('vLvl').textContent=vlv;$('vSmall').textContent=vlv;$('vRange').value=vlv}

@@ -1,7 +1,7 @@
 {
- "version": "3.19.4",
+ "version": "3.19.5",
  "file": "firmware.bin",
- "size": 1884560,
- "sha256": "2957600f801e81888637263f996fd4c6be7affddee6c0aec57be0f7e39cf9b0c",
- "notes": "Fernzugriff einrichten: Broker-Adresse und Topic werden beim Wechsel von der lokalen Seite vorausgefüllt"
+ "size": 1885104,
+ "sha256": "a3f0c12ddcba830990106dde15fcd07f8661e1cb10b39b8bf60446bedf1273a3",
+ "notes": "WLAN-Empfang als Balken in der Kopfzeile der Weboberfläche und auf dem Startbildschirm des Displays"
 }
