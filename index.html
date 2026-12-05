@@ -340,6 +340,7 @@ themeApply();
     <p class="hint" style="margin-top:0">Zugangsdaten deines MQTT-Brokers (z.B. HiveMQ Cloud). Sie werden nur auf diesem Gerät gespeichert.</p>
     <label class="f">Broker-Adresse</label><input type="text" id="rHost" placeholder="xxxxxxxx.s1.eu.hivemq.cloud" autocomplete="off" autocapitalize="off">
     <div class="row"><div><label class="f">WebSocket-Port</label><input type="number" id="rPort" value="8884"></div><div><label class="f">Basis-Topic</label><input type="text" id="rBase" value="HH9000" autocapitalize="off"></div></div>
+    <p class="hint" id="rHint" hidden>Broker und Topic sind aus den Einstellungen deines HH9000 übernommen. Port, Benutzer und Passwort für den Browser-Zugang bitte selbst eintragen (meist eigener Benutzer, WebSocket-Port oft 8884 oder 443).</p>
     <label class="f">Benutzer</label><input type="text" id="rUser" autocomplete="username" autocapitalize="off">
     <label class="f">Passwort</label><input type="password" id="rPass" autocomplete="current-password">
     <button class="btn" id="rSave" style="margin-top:16px">Verbinden</button>
@@ -765,7 +766,10 @@ let RC=null,mq=null,cid='web_'+Math.random().toString(16).slice(2,10),rpcWait={}
 try{RC=JSON.parse(localStorage.getItem('sh_remote')||'null')}catch(e){}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('MQTT-Bibliothek konnte nicht geladen werden'));document.head.appendChild(s)})}
 async function remoteInit(){
-  if(!RC){$('remoteSetup').style.display='block';document.querySelectorAll('.tab').forEach(t=>t.style.display='none');document.querySelector('nav').style.display='none';return}
+  if(!RC){const m=location.hash.match(/^#rc=([^|]*)\|(.*)$/);  // von der lokalen Seite vorausgefüllt
+    if(m){try{$('rHost').value=decodeURIComponent(m[1]);$('rBase').value=decodeURIComponent(m[2])||'HH9000';
+      $('rHint').hidden=false}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+    $('remoteSetup').style.display='block';document.querySelectorAll('.tab').forEach(t=>t.style.display='none');document.querySelector('nav').style.display='none';return}
   $('remoteCard').style.display='block';
   $('remoteInfo').innerHTML=`<span>Broker</span><b>${RC.host}:${RC.port}</b><span>Benutzer</span><b>${RC.user}</b><span>Topic</span><b>${RC.base}</b>`;
   try{await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js')}catch(e){brokerState='error';render();return toast(e.message)}
@@ -798,6 +802,11 @@ $('rLogout').onclick=()=>{if(!confirm('Zugangsdaten auf diesem Gerät löschen?'
    Fernzugriff klappt nicht -> zur lokalen Seite (zuletzt gemeldete IP des ESP oder <host>.local);
    lokale Seite verliert den ESP -> zum Fernzugriff. ?from=… verhindert Hin-und-her-Springen. */
 const REMOTE_URL='https://thealien1980.github.io/hh9000/';
+// Beim Wechsel zum Fernzugriff Broker-Adresse und Topic aus den ESP-Einstellungen mitgeben (im #-Teil: geht nicht an
+// den Server). Kein Passwort/Benutzer – der Browser braucht eigene Zugangsdaten, und das Passwort gehört nicht in den Verlauf.
+let RCHINT=null;
+function remoteUrl(){let u=REMOTE_URL+'?from=lan';
+  if(RCHINT&&RCHINT.h)u+='#rc='+encodeURIComponent(RCHINT.h)+'|'+encodeURIComponent(RCHINT.b||'HH9000');return u}
 const FROM=(location.search.match(/[?&]from=(\w+)/)||[])[1]||'';
 let swShown=false,swTimer=null,lanFails=0;
 function lanList(){try{return JSON.parse(localStorage.getItem('sh_lan')||'[]')}catch(e){return[]}}
@@ -818,7 +827,7 @@ function offerLan(why,manual){swOffer(manual?'Lokal im WLAN öffnen':'Fernzugrif
   (why?why+' ':'')+'Ist dein Handy im selben WLAN wie HH9000, geht es direkt:',lanTargets(),!manual&&FROM!='lan')}
 function offerRemote(manual){swOffer(manual?'Fernzugriff öffnen':'HH9000 im WLAN nicht erreichbar',
   manual?'Über das Internet (MQTT-Broker) – funktioniert auch, wenn dein Handy in einem anderen WLAN ist.':'Das Handy ist wohl nicht mehr im WLAN von HH9000. Über das Internet geht es weiter:',
-  [{lbl:'Fernzugriff (über Internet)',url:REMOTE_URL+'?from=lan'}],!manual&&FROM!='remote')}
+  [{lbl:'Fernzugriff (über Internet)',url:remoteUrl()}],!manual&&FROM!='remote')}
 // Fernzugriff: nach dem Start prüfen und bei Problemen die lokale Seite anbieten (einmal automatisch)
 function remoteCheck(){if(!REMOTE||demo||swShown||!RC)return;
   if(!navigator.onLine)return offerLan('Das Handy hat kein Internet.');
@@ -1271,6 +1280,7 @@ $('wfSave').onclick=()=>{const ss=$('wfSsid').value.trim(),pw=$('wfPass').value;
 async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   SET=s;hostRemember();
   if(!DIRTY.host){$('sHost').value=s.host||'';$('hostUrl').textContent='http://'+(s.host||'hh9000').toLowerCase()+'.local'}
+  if(!REMOTE)RCHINT={h:s.mqttHost||'',b:s.mqttBase||'HH9000'};
   if(!DIRTY.mqtt){$('mEn').checked=!!s.mqttEnabled;$('mHost').value=s.mqttHost||'';$('mPort').value=s.mqttPort||8883;$('mTls').checked=s.mqttTls!==false;
     $('mBase').value=s.mqttBase||'HH9000';$('mUser').value=s.mqttUser||'';$('mPass').placeholder=s.mqttPassSet?'gesetzt – leer = unverändert':'Passwort'}
   if(!DIRTY.acc)$('wUser').value=s.webUser||'admin';
