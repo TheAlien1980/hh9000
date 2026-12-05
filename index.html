@@ -511,7 +511,7 @@ themeApply();
     <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logVer">Nur seit der letzten Firmware-Version</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
     <p class="hint st" id="logInfo"></p>
     <pre id="log">–</pre>
-    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small sec" id="logShare" title="Ganzes Protokoll als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit letztem Update kopieren</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small sec" id="logShare" title="Ganzes gespeichertes Protokoll (im WLAN bis 2000 Zeilen) als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit letztem Update kopieren</button></div>
   </div>
   </div>
   <div class="spage" data-sp="verbindung" hidden>
@@ -1616,7 +1616,13 @@ setInterval(()=>{if(!document.hidden&&$('log').offsetParent)logLoad()},REMOTE?20
 $('logCls').onclick=()=>{logClr=LOG.seq||0;logClrLine=(LOG.log&&LOG.log[0])||(LOG.prev&&LOG.prev[0])||'';try{localStorage.setItem('sh_logclr',logClr);localStorage.setItem('sh_logclrline',logClrLine)}catch(e){}logShow();toast('Anzeige geleert')};
 $('logVer').onclick=e=>{logVer=!logVer;try{localStorage.setItem('sh_logver',logVer?'1':'0')}catch(x){}logShow();toast(logVer?'Nur Einträge seit der letzten Firmware-Version':'Alles wird angezeigt')};
 $('logAll').onclick=()=>{logClr=0;logClrLine='';logVer=false;try{localStorage.removeItem('sh_logclr');localStorage.removeItem('sh_logclrline');localStorage.removeItem('sh_logver')}catch(e){}logShow();toast('Alles wird angezeigt')};
-$('logShare').onclick=async()=>{await logLoad();const t=(LOG.log||[]).concat(logPrev()).join('\n');if(!t){toast('Protokoll ist leer');return}
+// Im WLAN: die ganze Datei log.txt vom ESP (bis 2000 Zeilen, neueste zuerst); über den Fernzugriff nur die geladenen Zeilen
+$('logShare').onclick=async()=>{let t='';
+  if(!REMOTE&&!demo){try{const r=await fetch('/api/logfile',{headers:{'X-HH9000':'1'}});
+    if(r.ok){const l=(await r.text()).split('\n').filter(Boolean).reverse();t=l.join('\n');toast(l.length+' Zeilen aus dem gespeicherten Protokoll')}}catch(e){}}
+  if(!t){await logLoad();t=(LOG.log||[]).concat(logPrev()).join('\n');
+    if(REMOTE&&t)toast('Über den Fernzugriff nur die neuesten Einträge – das ganze Protokoll gibt es im WLAN')}
+  if(!t){toast('Protokoll ist leer');return}
   saveFile(`hh9000-protokoll-${stamp()}.txt`,t+'\n','text/plain')};
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}}
 // Einträge seit dem letzten Firmware-Update (unabhängig von "Leeren"/Filter der Anzeige) – z.B. zum Einfügen in einen Chat
