@@ -1,7 +1,7 @@
 {
- "version": "3.19.5",
+ "version": "3.19.6",
  "file": "firmware.bin",
- "size": 1885104,
- "sha256": "a3f0c12ddcba830990106dde15fcd07f8661e1cb10b39b8bf60446bedf1273a3",
- "notes": "WLAN-Empfang als Balken in der Kopfzeile der Weboberfläche und auf dem Startbildschirm des Displays"
+ "size": 1885120,
+ "sha256": "3d8cda5fdaae55229625b0ad7a8ad0672972a18300791899b114763975dfea1c",
+ "notes": "Weboberfläche: WLAN-Balken rechts neben der Uhrzeit"
 }
