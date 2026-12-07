@@ -669,6 +669,11 @@ themeApply();
     <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
     <p class="hint">Solange die Heizung aus ist und niemand das Display bedient, spart der ESP Strom: WLAN im Stromsparbetrieb, langsamerer Prozessor, Display-Controller und LED-Ring aus. Die Heizung wird nur noch alle 3 Minuten kurz abgefragt, dazwischen kann ihre Elektronik schlafen (solange die Weboberfläche offen ist, laufend). <b>Er bleibt im WLAN und über den Fernzugriff erreichbar</b> – Wochenplan, Timer und Home Assistant funktionieren weiter, die Seite reagiert nur etwas träger. Drehen, Drücken oder Tippen am Display weckt ihn sofort. Am Display unter Menü › Sparmodus ein- und ausschaltbar.</p>
   </div>
+  <div class="card" id="dmCard" hidden>
+    <h2>Demo-Modus (Display)</h2>
+    <div class="row" style="margin:0"><div><b>Demo-Modus</b><p class="hint" style="margin-top:2px">Für Messe und Vorführung ohne angeschlossene Heizung.</p></div><label class="toggle"><input type="checkbox" id="dmOn"><span></span></label></div>
+    <p class="hint">Das Display zeigt simulierte Werte (Temperatur, Startphasen, Flamme, Lüften) und oben die Markierung „DEMO“. Ohne Bedienung startet nach 20 s eine Vorführung in Schleife; Drehen oder Tippen unterbricht sie. <b>Die Heizung wird nicht gesteuert:</b> Starts von Display, Weboberfläche, Home Assistant, Timer, Wochenplan und Wartungslauf sind gesperrt, Timer und Wochenplan pausieren. Läuft die Heizung beim Einschalten, wird sie ausgeschaltet. Bleibt nach einem Neustart an. Auch am Display unter Einstellungen › Demo-Modus.</p>
+  </div>
   <div class="card" id="bkCard">
     <h2>Sichern &amp; Wiederherstellen</h2>
     <p class="hint" style="margin-top:0">Speichert alle Einstellungen in einer Datei: WLAN-Liste, Wochenplan, „Warm um“-Kurve und Standort, Batterieschutz, Wartungslauf, MQTT, Zugangsschutz, Display, Sparmodus, Dieselpreis. Praktisch vor einem Board-Tausch oder Zurücksetzen. Statistik und Protokoll sind nicht enthalten.</p>
@@ -921,7 +926,7 @@ function mock(p,b){
   if(p=='/api/wifi')return b?{ok:true}:{nets:[{ssid:'Zuhause',en:true,passSet:true},{ssid:'Zuhause Mobil',en:true,passSet:true},{ssid:'Arbeit Gast',en:false,passSet:true},{ssid:'Freunde',en:true,passSet:true,noNet:true}],max:8,cur:'Zuhause',rssi:-61};
   if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
   if(p=='/api/restore')return{ok:true,restart:true};
-  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:25,ledTime:0,ledBright:30}};
+  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:25,ledTime:0,ledBright:30,demo:false}};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -1052,6 +1057,7 @@ function render(){viaUi();
   if(REMOTE&&(brokerState!='ok'||espOnline===false)){}
   else if(stale){banner('Keine aktuellen Daten seit '+hm(lastStateAt)+' Uhr.')}
   else if(demo){b.className='banner demo';b.style.display='block';b.textContent='Demo-Modus – keine Verbindung zum ESP32.'}
+  else if(S.demo){banner('Display im Demo-Modus – die Heizung wird nicht gesteuert. Beenden unter Einstellungen › System › Demo-Modus oder am Display.','warn')}
   else if(S.sniff){banner('Mithörmodus aktiv: Der ESP hört nur zu und steuert die Heizung nicht ('+S.sniff.frames+' Telegramme). Beenden unter Einstellungen › Erweiterte Optionen › W-Bus mithören.','warn')}
   else if(!S.online){b.className='banner';b.style.display='block';b.textContent='Heizung antwortet nicht über den W-Bus. Verkabelung/Zündung prüfen.'}
   else if(S.batt&&S.batt.enabled&&S.batt.state==='cutoff'){banner('Batterieschutz: Heizung abgeschaltet und gesperrt ('+fmtV(S.batt.avg)+'). Start wieder ab '+fmtV(S.batt.off+0.5)+', z.B. nach dem Laden.')}
@@ -1368,7 +1374,7 @@ async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
   $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
   if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
-  $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %'}setSummaries()}catch(e){}}
+  $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %'}$('dmCard').hidden=!s.display;if(s.display)$('dmOn').checked=!!s.display.demo;setSummaries()}catch(e){}}
 const BPRE={0:[12.2,11.9,'Blei (Nass), Ruhespannung: 12,7 V voll · 12,2 V ≈ 50 % (tiefer schadet bei häufiger Entladung) · 11,9 V ≈ 20 %.'],
   1:[12.2,11.8,'AGM, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %. Verträgt etwas tiefere Entladung als Nass-Blei.'],
   2:[12.2,11.8,'Gel, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %.'],
@@ -1627,6 +1633,9 @@ $('bType').onchange=()=>{const t=+$('bType').value;if(BPRE[t][0]!=null){$('bWarn
 ['bWarn','bOff'].forEach(id=>{$(id).oninput=()=>{$('bType').value=4;bInfo()};$(id).onchange=bSave});
 $('bProt').onchange=bSave;
 /* ---------- Drehregler-Display (nur CrowPanel) ---------- */
+$('dmOn').onchange=async e=>{const on=e.target.checked;
+  if(on&&S&&S.mode!='off'&&!confirm('Die Heizung läuft und wird dafür ausgeschaltet. Demo-Modus einschalten?')){e.target.checked=false;return}
+  try{await api('/api/settings',{display:{demo:on}});toast(on?'Demo-Modus an – Heizung wird nicht gesteuert':'Demo-Modus aus');refresh()}catch(x){e.target.checked=!on;toast('Fehler: '+x.message)}};
 function dpSave(){autoSave('disp',()=>({display:{bright:+$('dpBright').value,sleep:+$('dpSleep').value,ledTime:+$('dpLed').value,ledBright:+$('dpLedB').value}}),'Display-Einstellungen gespeichert')}
 $('dpBright').oninput=()=>{$('dpBrightV').textContent=$('dpBright').value+' %';dpSave()};
 $('dpSleep').onchange=dpSave;$('dpLed').onchange=dpSave;

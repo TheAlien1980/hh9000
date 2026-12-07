@@ -1,1 +1,7 @@
-{"version": "3.20.0", "file": "firmware.bin", "size": 1895856, "sha256": "ae4e7d81060bed0a8dbd740c956a20b485ecc782ef9cd45ffe4695ac583d2518", "notes": "Animationen: Display mit Flamme/Glühen/Lüfter, leuchtendem Ring, rollender Temperatur, Startbild; Weboberfläche mit Heizphasen-Zeitstrahl, hochzählenden Werten, sich aufbauenden Diagrammen, Seitenübergängen, Vibration und Lade-Platzhaltern"}
+{
+ "version": "3.21.0",
+ "file": "firmware.bin",
+ "size": 1900400,
+ "sha256": "a47021cea8626b44395cba19e3eec70c5ad1760a15d3c8058a3bc7d2f79778f6",
+ "notes": "Demo-Modus für das Display (Messe/Vorführung): simulierte Werte, Vorführung in Schleife, Heizung wird nicht gesteuert. Ein/aus am Display (Einstellungen) oder in der Weboberfläche (System)."
+}
