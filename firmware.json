@@ -1,7 +1,7 @@
 {
- "version": "3.21.0",
+ "version": "3.21.1",
  "file": "firmware.bin",
- "size": 1900400,
- "sha256": "a47021cea8626b44395cba19e3eec70c5ad1760a15d3c8058a3bc7d2f79778f6",
- "notes": "Demo-Modus für das Display (Messe/Vorführung): simulierte Werte, Vorführung in Schleife, Heizung wird nicht gesteuert. Ein/aus am Display (Einstellungen) oder in der Weboberfläche (System)."
+ "size": 1902704,
+ "sha256": "57a390d1eb20925336c8be76aed3b94eb80caeadee8a8410841acca45de258b0",
+ "notes": "MQTT: Verbindungsfehler genauer im Protokoll (DNS, TCP, TLS getrennt, mit IP); bei gescheiterter Namensauflösung wird die zuletzt bekannte Broker-IP genutzt."
 }
