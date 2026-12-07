@@ -96,7 +96,9 @@ p.hint.st{margin:-6px 0 8px}
 .card h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 .tab{display:none}.tab.act{display:block}
 /* Status */
-.hero{display:flex;flex-direction:column;align-items:center;padding:22px 16px 18px}
+.hero{display:flex;flex-direction:column;align-items:center;padding:22px 16px 18px;position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.hero>#wxCv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .heroTop{display:grid;grid-template-columns:minmax(0,112px) auto minmax(0,112px);justify-content:center;align-items:center;gap:12px;width:100%}
 .ring{position:relative;width:clamp(168px,50vw,210px);aspect-ratio:1}
 .ring>svg{position:absolute;inset:0;transform:rotate(135deg)}  /* nur der Bogen, nicht die Symbole */
@@ -394,6 +396,7 @@ themeApply();
     <button class="btn small" id="maintRunNow">Jetzt starten</button>
   </div>
   <div class="card hero" id="hero">
+    <canvas id="wxCv" aria-hidden="true"></canvas>
     <div class="heroTop">
     <div class="stats side">
       <div class="stat"><b id="volt">–</b><span>Spannung</span></div>
@@ -602,7 +605,8 @@ themeApply();
     <label class="f" for="wxQ">Standort für die Außentemperatur (Open-Meteo)</label>
     <div class="row" style="margin:0"><input type="text" id="wxQ" placeholder="Ort, z.B. Babenhausen" autocomplete="off"><button class="btn small sec" id="wxSearch" style="flex:none">Suchen</button></div>
     <div id="wxRes"></div>
-    <div class="kv" style="margin-top:10px"><span>Standort</span><b id="wxPlace">nicht gesetzt</b><span>Außen jetzt</span><b id="wxTemp">–</b></div>
+    <div class="kv" style="margin-top:10px"><span>Standort</span><b id="wxPlace">nicht gesetzt</b><span>Außen jetzt</span><b id="wxTemp">–</b><span>Wetter gerade für</span><b id="wxSrc">–</b></div>
+    <p class="hint" id="wxGeoHint">Öffnest du die Seite über den Fernzugriff (https), nimmt HH9000 den Standort deines Handys (nach deiner Erlaubnis im Browser, auf ca. 1 km gerundet) – praktisch unterwegs. Er gilt 12 Stunden, danach wieder der Ort oben. Über das lokale WLAN (http) erlauben Browser keinen Standort.</p>
     <label class="f" for="dSrc">Temperatur für die Berechnung</label>
     <select id="dSrc"><option value="0">Außentemperatur (Wetter), sonst Innenraum</option><option value="1">Innenraum (Sensor der Heizung), sonst Wetter</option></select>
     <label class="f" style="margin-top:14px">Vorlaufzeit je Temperatur</label>
@@ -651,6 +655,7 @@ themeApply();
     <input type="range" id="dpLedB" min="10" max="100" step="10">
     <label class="f" for="dpLed">LED-Ring unter dem Display: aus nach</label>
     <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
+    <div class="row" style="margin:12px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Nebel, Wolken, Gewitter dezent im Hintergrund – am Display (Startbildschirm) und hier oben auf der Startseite.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
     <p class="hint">Gilt für das Display am Gerät und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Nachts (20–7 Uhr) ist das Display automatisch dunkler.</p>
   </div>
 <div class="card">
@@ -893,7 +898,7 @@ async function api(path,body){
   const j=await r.json();
   if(!r.ok&&j&&j.error)throw new Error(j.error);return j;
 }
-const M={eco:{mode:1,low:false,active:false},timeSrc:'Internet (NTP)',mqttEn:true,mode:'off',phase:'off',remaining:0,duration:60,target:22,online:true,state:4,stateText:'Aus',temp:7,voltage:12.6,flame:false,power:0,fan:0,timer:{active:false},timeValid:true,bus:{ok:0,err:0},opHours:412.5,workHours:430.1,starts:918,wifi:{rssi:-61,ip:'192.168.4.1'},mqtt:false,end:0,fuelRate:0,fw:'1.8.2 (Demo)',fwNew:'3.17.1',fanMin:3560,fanMax:4750,pressure:1013,fault:(/[?&]fault/.test(location.search)?{code:'0x02',text:'Kein Start',fuel:true,at:'17:54'}:undefined),locked:/[?&]fault=lock/.test(location.search),ventLevel:50,cmd:0,outside:-3.4,outsideAge:12,place:'Babenhausen, Hessen, Deutschland',preheat:{minutes:25,temp:-3.4,source:'Außen (Wetter)'},maint:{mode:1,due:true,interval:30,runMin:15,at:'12:00',daysSince:34,last:'18.10.2026'},batt:{enabled:true,state:'ok',avg:12.62,warn:12.2,off:11.8,type:'AGM',startBlocked:false}};
+const M={wx:{code:63,day:true,wind:15,src:'fixed'},wxAnim:true,eco:{mode:1,low:false,active:false},timeSrc:'Internet (NTP)',mqttEn:true,mode:'off',phase:'off',remaining:0,duration:60,target:22,online:true,state:4,stateText:'Aus',temp:7,voltage:12.6,flame:false,power:0,fan:0,timer:{active:false},timeValid:true,bus:{ok:0,err:0},opHours:412.5,workHours:430.1,starts:918,wifi:{rssi:-61,ip:'192.168.4.1'},mqtt:false,end:0,fuelRate:0,fw:'1.8.2 (Demo)',fwNew:'3.17.1',fanMin:3560,fanMax:4750,pressure:1013,fault:(/[?&]fault/.test(location.search)?{code:'0x02',text:'Kein Start',fuel:true,at:'17:54'}:undefined),locked:/[?&]fault=lock/.test(location.search),ventLevel:50,cmd:0,outside:-3.4,outsideAge:12,place:'Babenhausen, Hessen, Deutschland',preheat:{minutes:25,temp:-3.4,source:'Außen (Wetter)'},maint:{mode:1,due:true,interval:30,runMin:15,at:'12:00',daysSince:34,last:'18.10.2026'},batt:{enabled:true,state:'ok',avg:12.62,warn:12.2,off:11.8,type:'AGM',startBlocked:false}};
 let MS=[{enabled:true,days:31,hour:7,minute:30,mode:'heat',kind:'depart',duration:60,target:21},{enabled:false,days:96,hour:9,minute:0,mode:'vent',duration:30,target:20}];
 function mock(p,b){
   const now=Date.now();
@@ -926,7 +931,7 @@ function mock(p,b){
   if(p=='/api/wifi')return b?{ok:true}:{nets:[{ssid:'Zuhause',en:true,passSet:true},{ssid:'Zuhause Mobil',en:true,passSet:true},{ssid:'Arbeit Gast',en:false,passSet:true},{ssid:'Freunde',en:true,passSet:true,noNet:true}],max:8,cur:'Zuhause',rssi:-61};
   if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
   if(p=='/api/restore')return{ok:true,restart:true};
-  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:25,ledTime:0,ledBright:30,demo:false}};
+  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:25,ledTime:0,ledBright:30,demo:false,wxAnim:true}};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -1035,6 +1040,55 @@ function vt(fn,dir){if(!MOTION_OK||!document.startViewTransition){fn();return}
 let chartAnimUntil=0;  // Diagramme beim Öffnen/Umschalten aufbauen lassen, nicht bei jeder Aktualisierung
 function chartAnim(box){box.classList.toggle('anim',MOTION_OK&&Date.now()<chartAnimUntil)}
 
+/* ---------- Wetter: Symbol, Hintergrund-Animation, Handy-Standort ---------- */
+function wxKind(c,day){
+  if(c==null||c<0)return null;
+  if(c==0)return day?null:{k:'stars',n:18};
+  if(c<=3)return{k:'clouds',n:c==3?5:c+1};
+  if(c==45||c==48)return{k:'fog',n:5};
+  if(c>=51&&c<=57)return{k:'drizzle',n:c==51?16:c==55?38:26,fr:c>=56};
+  if([61,80].includes(c))return{k:'rain',n:24};if([63,81].includes(c))return{k:'rain',n:42};
+  if([65,82].includes(c))return{k:'rain',n:70};if(c==66)return{k:'rain',n:30,fr:true};if(c==67)return{k:'rain',n:55,fr:true};
+  if([71,85].includes(c))return{k:'snow',n:22};if(c==73)return{k:'snow',n:36};if([75,86].includes(c))return{k:'snow',n:56};if(c==77)return{k:'snow',n:40,fr:true};
+  if(c>=95)return{k:'storm',n:60};return null}
+function wxSym(w){if(!w||w.code==null||w.code<0)return'';const c=w.code,d=w.day!==false;
+  return c==0?(d?'☀️':'🌙'):c<=2?(d?'⛅':'☁️'):c==3?'☁️':c==45||c==48?'🌫️':c>=95?'⛈️':(c>=71&&c<=77)||c==85||c==86?'❄️':c>=51?'🌧️':''}
+const WX={code:-1,day:true,wind:10,raf:0};
+function wxSet(code,day,wind){WX.day=day;WX.wind=wind;if(code===WX.code)return;WX.code=code;
+  const k=wxKind(code,day);if(!k||!MOTION_OK){wxClear();return}if(!WX.raf)WX.raf=requestAnimationFrame(wxDraw)}
+function wxClear(){cancelAnimationFrame(WX.raf);WX.raf=0;const c=$('wxCv');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function wxHash(i,k){let h=Math.imul(i,2654435761)^Math.imul(k+0x9e3779b9,40503);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h&0xFFFFFF)/16777216}
+function wxDraw(ts){WX.raf=0;const L=wxKind(WX.code,WX.day);if(!L)return;
+  const cv=$('wxCv');if(document.hidden||!cv.offsetWidth||!$('tab-ctl').classList.contains('act')){WX.raf=requestAnimationFrame(wxDraw);return}
+  const dpr=Math.min(2,devicePixelRatio||1),W=cv.offsetWidth,H=cv.offsetHeight;
+  if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const light=document.documentElement.dataset.theme=='light';
+  const t=ts/1000,sl=Math.min(.6,(WX.wind||10)/60),sx=W/240,sy=H/240;
+  g.filter=(L.k=='fog'||L.k=='clouds')?'blur(8px)':'none';  // Dunst und Wolken weich (ältere Browser: ohne)
+  if(L.k=='stars'){for(let i=0;i<L.n;i++){const tw=.5+.5*Math.sin(t*(.8+wxHash(i,3)*1.6)+wxHash(i,4)*6.28);
+      g.fillStyle=`rgba(${light?'90,100,140':'223,230,255'},${(.15+.55*tw*tw).toFixed(2)})`;g.beginPath();g.arc(wxHash(i,1)*W,wxHash(i,2)*H*.6,1+wxHash(i,5),0,7);g.fill()}}
+  else if(L.k=='clouds'){g.fillStyle=light?'rgba(120,130,145,.14)':'rgba(140,150,165,.13)';
+    for(let i=0;i<L.n;i++){const v=6+wxHash(i,1)*8,span=W+180,x=(wxHash(i,2)*span+t*v)%span-90,y=10+wxHash(i,3)*H*.5,r=22+wxHash(i,4)*14;
+      g.beginPath();g.arc(x,y,r,0,7);g.arc(x+r*.9,y+r*.25,r*.8,0,7);g.arc(x-r*.85,y+r*.3,r*.7,0,7);g.fill()}}
+  else if(L.k=='fog'){for(let i=0;i<L.n;i++){const w=W*(.5+wxHash(i,1)*.4),y=14+i*(H-30)/L.n+5*Math.sin(t*.25+i),x=(W-w)/2+W*.18*Math.sin(t*(.1+.04*i)+i*2.1);
+      g.fillStyle=light?'rgba(120,130,140,.12)':'rgba(170,180,190,.10)';g.beginPath();g.roundRect(x,y,w,22,11);g.fill()}}
+  else if(L.k=='snow'){g.fillStyle=light?'rgba(120,140,170,.45)':'rgba(240,245,255,.55)';
+    for(let i=0;i<L.n;i++){const v=(14+wxHash(i,1)*16)*sy,y=(wxHash(i,2)*(H+10)+t*v)%(H+10)-5,x=((wxHash(i,3)*(W+20)+7*Math.sin(t*(.6+wxHash(i,4))+i)+y*sl*.5)%(W+20))-10;
+      g.beginPath();g.arc(x,y,L.fr?1:1.3+wxHash(i,5)*1.4,0,7);g.fill()}}
+  else{const dz=L.k=='drizzle',heavy=L.k=='storm'||L.n>=60,len=(dz?4:heavy?14:10)*sy,vmin=(dz?45:heavy?260:170)*sy,vmax=vmin*1.5;
+    g.strokeStyle=L.fr?(light?'rgba(110,140,180,.45)':'rgba(216,236,255,.40)'):(light?'rgba(60,120,190,.35)':'rgba(127,176,224,.35)');g.lineWidth=dz?1:1.3;g.beginPath();
+    const n=Math.round(L.n*Math.max(1,sx*.8));
+    for(let i=0;i<n;i++){const v=vmin+wxHash(i,1)*(vmax-vmin),y=(wxHash(i,2)*(H+len)+t*v)%(H+len)-len,x=((wxHash(i,3)*(W+60)+y*sl)%(W+60))-30;g.moveTo(x,y);g.lineTo(x+len*sl,y+len)}
+    g.stroke();
+    if(L.k=='storm'){const ph=t%7.3;if(ph<.12||(ph>.22&&ph<.3)){g.fillStyle=light?'rgba(255,255,255,.35)':'rgba(207,216,255,.10)';g.fillRect(0,0,W,H)}}}
+  WX.raf=requestAnimationFrame(wxDraw)}
+let geoAt=0;
+async function geoSend(){  // Standort vom Handy fürs Wetter: nur über HTTPS (Fernzugriff), höchstens alle 30 min
+  if(demo||!REMOTE||!navigator.geolocation||!S||Date.now()-geoAt<1800000)return;geoAt=Date.now();
+  try{if(navigator.permissions){const p=await navigator.permissions.query({name:'geolocation'});if(p.state=='denied')return}}catch(e){}
+  navigator.geolocation.getCurrentPosition(p=>{api('/api/geo',{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),acc:Math.round(p.coords.accuracy)}).catch(()=>{})},
+    ()=>{},{enableHighAccuracy:false,maximumAge:600000,timeout:20000})}
 function render(){viaUi();
   const b=$('banner');
   if(REMOTE){
@@ -1105,7 +1159,10 @@ function render(){viaUi();
    $('maintDueTxt').textContent=(mt.daysSince!=null?'Die Heizung ist seit '+mt.daysSince+' Tagen nicht gelaufen. ':'')+(mt.mode==2?'Automatischer Start täglich um '+mt.at+'.':mt.runMin+' min Heizen hält Pumpe und Leitungen frei.');
    $('mLast').textContent=mt.last?mt.last+' (vor '+mt.daysSince+' Tagen)':'noch nicht erfasst'}
   $('wxTemp').textContent=S.outside!=null?fmtT(S.outside)+(S.outsideAge>=0?' (vor '+S.outsideAge+' min)':''):'–';
-  $('outside').textContent=S.outside!=null?'Außen '+nf(S.outside,1)+'°':'';$('outside').title=S.place?'Außentemperatur '+S.place:'';
+  $('outside').textContent=S.outside!=null?'Außen '+nf(S.outside,1)+'°'+(wxSym(S.wx)?' '+wxSym(S.wx):''):'';$('outside').title=S.place?'Außentemperatur '+S.place:'';
+  if($('wxSrc'))$('wxSrc').textContent=S.wx&&S.wx.src=='phone'?'Handy-Standort (vor '+(S.wx.geoAge||0)+' min)':(S.place||'–');
+  wxSet(S.wxAnim===false?-1:(S.wx?S.wx.code:-1),S.wx?S.wx.day!==false:true,S.wx&&S.wx.wind!=null?S.wx.wind:10);
+  geoSend();
   $('rem').textContent=mode=='off'?'':remain<0?'Dauerbetrieb':'noch '+fmtSec(remain);
   if(!countTo('press',S.pressure||null,v=>Math.round(v)))$('press').textContent='–';
   if(Date.now()<egg9k){$('fan')._v=$('fan')._c=null}else if(S.fanRpm!=null){countTo('fan',S.fanRpm||0,v=>Math.round(v));$('fanLbl').textContent='U/min'}else{countTo('fan',Math.round(S.fan||0),v=>Math.round(v)+' %');$('fanLbl').textContent='Gebläse'}
@@ -1374,7 +1431,7 @@ async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
   $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
   if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
-  $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %'}$('dmCard').hidden=!s.display;if(s.display)$('dmOn').checked=!!s.display.demo;setSummaries()}catch(e){}}
+  $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %'}$('dpWx').checked=s.display?s.display.wxAnim!==false:true;$('dmCard').hidden=!s.display;if(s.display)$('dmOn').checked=!!s.display.demo;setSummaries()}catch(e){}}
 const BPRE={0:[12.2,11.9,'Blei (Nass), Ruhespannung: 12,7 V voll · 12,2 V ≈ 50 % (tiefer schadet bei häufiger Entladung) · 11,9 V ≈ 20 %.'],
   1:[12.2,11.8,'AGM, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %. Verträgt etwas tiefere Entladung als Nass-Blei.'],
   2:[12.2,11.8,'Gel, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %.'],
@@ -1636,9 +1693,9 @@ $('bProt').onchange=bSave;
 $('dmOn').onchange=async e=>{const on=e.target.checked;
   if(on&&S&&S.mode!='off'&&!confirm('Die Heizung läuft und wird dafür ausgeschaltet. Demo-Modus einschalten?')){e.target.checked=false;return}
   try{await api('/api/settings',{display:{demo:on}});toast(on?'Demo-Modus an – Heizung wird nicht gesteuert':'Demo-Modus aus');refresh()}catch(x){e.target.checked=!on;toast('Fehler: '+x.message)}};
-function dpSave(){autoSave('disp',()=>({display:{bright:+$('dpBright').value,sleep:+$('dpSleep').value,ledTime:+$('dpLed').value,ledBright:+$('dpLedB').value}}),'Display-Einstellungen gespeichert')}
+function dpSave(){autoSave('disp',()=>({display:{bright:+$('dpBright').value,sleep:+$('dpSleep').value,ledTime:+$('dpLed').value,ledBright:+$('dpLedB').value,wxAnim:$('dpWx').checked}}),'Display-Einstellungen gespeichert')}
 $('dpBright').oninput=()=>{$('dpBrightV').textContent=$('dpBright').value+' %';dpSave()};
-$('dpSleep').onchange=dpSave;$('dpLed').onchange=dpSave;
+$('dpSleep').onchange=dpSave;$('dpWx').onchange=dpSave;$('dpLed').onchange=dpSave;
 $('dpLedB').oninput=()=>{$('dpLedBV').textContent=$('dpLedB').value+' %';dpSave()};
 // Karten mit Texteingaben speichern über ihren eigenen Knopf (aktiv, sobald etwas geändert wurde);
 // alles andere (Schalter, Auswahl, Schieber, Listen) wird sofort gespeichert.
