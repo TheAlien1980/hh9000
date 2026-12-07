@@ -1,7 +1,7 @@
 {
- "version": "3.22.0",
+ "version": "3.22.1",
  "file": "firmware.bin",
- "size": 1904848,
- "sha256": "5cd9d7b3de2aa2c4253a8adcb7a5abc8bcb8be6deccb1254a5344e8e2eb1f6da",
- "notes": "Display: Einstellbogen per Touch ziehen bzw. antippen (wie ein Uhrzeiger), kurzes Tippen in die Mitte = OK."
+ "size": 1904912,
+ "sha256": "8ace969a66ed894467b63d5821749c3ac6071405be46c2bf0643b97e72300630",
+ "notes": "Display: Bestätigen (Heizen starten/Timer setzen), Timer löschen und Firmware-Rückkehr auch per Tippen auf das Display."
 }
