@@ -1,7 +1,7 @@
 {
- "version": "3.22.1",
+ "version": "3.22.2",
  "file": "firmware.bin",
- "size": 1904912,
- "sha256": "8ace969a66ed894467b63d5821749c3ac6071405be46c2bf0643b97e72300630",
- "notes": "Display: Bestätigen (Heizen starten/Timer setzen), Timer löschen und Firmware-Rückkehr auch per Tippen auf das Display."
+ "size": 1904624,
+ "sha256": "cb5498359a1dbaf6948780d921115d5ed55e5cd53717f1a6d6b4647157a30fe3",
+ "notes": "Display: Bögen einfarbig statt Farbverlauf; bei der Zieltemperatur ändert sich die Farbe des ganzen Bogens mit dem Wert (blau … rot)."
 }
