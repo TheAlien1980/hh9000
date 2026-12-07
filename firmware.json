@@ -1,7 +1,7 @@
 {
- "version": "3.21.1",
+ "version": "3.22.0",
  "file": "firmware.bin",
- "size": 1902704,
- "sha256": "57a390d1eb20925336c8be76aed3b94eb80caeadee8a8410841acca45de258b0",
- "notes": "MQTT: Verbindungsfehler genauer im Protokoll (DNS, TCP, TLS getrennt, mit IP); bei gescheiterter Namensauflösung wird die zuletzt bekannte Broker-IP genutzt."
+ "size": 1904848,
+ "sha256": "5cd9d7b3de2aa2c4253a8adcb7a5abc8bcb8be6deccb1254a5344e8e2eb1f6da",
+ "notes": "Display: Einstellbogen per Touch ziehen bzw. antippen (wie ein Uhrzeiger), kurzes Tippen in die Mitte = OK."
 }
