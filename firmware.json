@@ -1,7 +1,7 @@
 {
- "version": "3.23.1",
+ "version": "3.23.2",
  "file": "firmware.bin",
- "size": 1914080,
- "sha256": "e8a79fbd5791ed5e38704b3a1d2de96565959f00eb32603e35ec71e51a327ba0",
- "notes": "Wetter-Animation ohne Wolken und Nebel (dort nur noch das Symbol)."
+ "size": 1914320,
+ "sha256": "31e72ea7c77913e4b3e9f6e3e484cb8bf4e1720974f4b9a023d4d3c75f03d0f2",
+ "notes": "Ziffernwechsel der Temperatur langsamer und sanfter."
 }
