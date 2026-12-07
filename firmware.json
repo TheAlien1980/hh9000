@@ -1,7 +1,7 @@
 {
- "version": "3.23.0",
+ "version": "3.23.1",
  "file": "firmware.bin",
- "size": 1915104,
- "sha256": "745f331a918c29eacf434171d680811ed845bfdcd499446b6fffb9edf70e4819",
- "notes": "Wetter-Animation im Hintergrund (Display-Startbildschirm und Weboberfläche): Regen, Starkregen, Niesel, Schnee, Nebel, Wolken, Gewitter, nachts Sterne; Wettersymbol neben der Außentemperatur; Standort vom Handy über den Fernzugriff (12 h gültig, sonst eingestellter Ort); abschaltbar."
+ "size": 1914080,
+ "sha256": "e8a79fbd5791ed5e38704b3a1d2de96565959f00eb32603e35ec71e51a327ba0",
+ "notes": "Wetter-Animation ohne Wolken und Nebel (dort nur noch das Symbol)."
 }

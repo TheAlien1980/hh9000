@@ -1044,8 +1044,7 @@ function chartAnim(box){box.classList.toggle('anim',MOTION_OK&&Date.now()<chartA
 function wxKind(c,day){
   if(c==null||c<0)return null;
   if(c==0)return day?null:{k:'stars',n:18};
-  if(c<=3)return{k:'clouds',n:c==3?5:c+1};
-  if(c==45||c==48)return{k:'fog',n:5};
+  if(c<=3||c==45||c==48)return null;  // Wolken und Nebel: keine Animation, nur das Symbol
   if(c>=51&&c<=57)return{k:'drizzle',n:c==51?16:c==55?38:26,fr:c>=56};
   if([61,80].includes(c))return{k:'rain',n:24};if([63,81].includes(c))return{k:'rain',n:42};
   if([65,82].includes(c))return{k:'rain',n:70};if(c==66)return{k:'rain',n:30,fr:true};if(c==67)return{k:'rain',n:55,fr:true};
@@ -1065,14 +1064,8 @@ function wxDraw(ts){WX.raf=0;const L=wxKind(WX.code,WX.day);if(!L)return;
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const light=document.documentElement.dataset.theme=='light';
   const t=ts/1000,sl=Math.min(.6,(WX.wind||10)/60),sx=W/240,sy=H/240;
-  g.filter=(L.k=='fog'||L.k=='clouds')?'blur(8px)':'none';  // Dunst und Wolken weich (ältere Browser: ohne)
   if(L.k=='stars'){for(let i=0;i<L.n;i++){const tw=.5+.5*Math.sin(t*(.8+wxHash(i,3)*1.6)+wxHash(i,4)*6.28);
       g.fillStyle=`rgba(${light?'90,100,140':'223,230,255'},${(.15+.55*tw*tw).toFixed(2)})`;g.beginPath();g.arc(wxHash(i,1)*W,wxHash(i,2)*H*.6,1+wxHash(i,5),0,7);g.fill()}}
-  else if(L.k=='clouds'){g.fillStyle=light?'rgba(120,130,145,.14)':'rgba(140,150,165,.13)';
-    for(let i=0;i<L.n;i++){const v=6+wxHash(i,1)*8,span=W+180,x=(wxHash(i,2)*span+t*v)%span-90,y=10+wxHash(i,3)*H*.5,r=22+wxHash(i,4)*14;
-      g.beginPath();g.arc(x,y,r,0,7);g.arc(x+r*.9,y+r*.25,r*.8,0,7);g.arc(x-r*.85,y+r*.3,r*.7,0,7);g.fill()}}
-  else if(L.k=='fog'){for(let i=0;i<L.n;i++){const w=W*(.5+wxHash(i,1)*.4),y=14+i*(H-30)/L.n+5*Math.sin(t*.25+i),x=(W-w)/2+W*.18*Math.sin(t*(.1+.04*i)+i*2.1);
-      g.fillStyle=light?'rgba(120,130,140,.12)':'rgba(170,180,190,.10)';g.beginPath();g.roundRect(x,y,w,22,11);g.fill()}}
   else if(L.k=='snow'){g.fillStyle=light?'rgba(120,140,170,.45)':'rgba(240,245,255,.55)';
     for(let i=0;i<L.n;i++){const v=(14+wxHash(i,1)*16)*sy,y=(wxHash(i,2)*(H+10)+t*v)%(H+10)-5,x=((wxHash(i,3)*(W+20)+7*Math.sin(t*(.6+wxHash(i,4))+i)+y*sl*.5)%(W+20))-10;
       g.beginPath();g.arc(x,y,L.fr?1:1.3+wxHash(i,5)*1.4,0,7);g.fill()}}
