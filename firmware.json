@@ -1,7 +1,7 @@
 {
- "version": "3.24.2",
+ "version": "3.24.3",
  "file": "firmware.bin",
- "size": 1934336,
- "sha256": "1ea9eabeb544486576a2c0e2c75e0e3dfad92261ba798384ba028935dad10ddb",
- "notes": "GitHub-Statistik-Sicherung: Vorgaben aus secrets.h (nur lokale Firmware)."
+ "size": 1934832,
+ "sha256": "1af9c6e07d51e0c90926e3ac9551afb2495dc8298262f67198bf1568623f91e9",
+ "notes": "GitHub-Statistik-Sicherung: Wiederholung bei Verbindungsfehlern, genauere Fehlermeldung."
 }
