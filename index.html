@@ -40,8 +40,9 @@
 :root[data-theme="light"] .seg button.act:not(.h):not(.v){box-shadow:0 1px 3px rgba(20,32,46,.15)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}  /* "hidden" muss immer gewinnen, auch gegen display:flex */
-html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg-img),var(--bg);background-attachment:fixed;padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+html,body{margin:0;color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html{background:var(--bg-img),var(--bg);background-attachment:fixed}  /* am html, damit das Wetter (z-index -1) davor liegt */
+body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--app-w);margin:0 auto;padding:16px 18px 6px}
 .brand{display:flex;align-items:center;min-width:0;position:relative}
@@ -97,8 +98,7 @@ p.hint.st{margin:-6px 0 8px}
 .tab{display:none}.tab.act{display:block}
 /* Status */
 .hero{display:flex;flex-direction:column;align-items:center;padding:22px 16px 18px;position:relative;overflow:hidden}
-.hero>*{position:relative;z-index:1}
-.hero>#wxCv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#wxCv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}  /* Wetter im Seitenhintergrund, hinter allen Kacheln */
 .heroTop{display:grid;grid-template-columns:minmax(0,112px) auto minmax(0,112px);justify-content:center;align-items:center;gap:12px;width:100%}
 .ring{position:relative;width:clamp(168px,50vw,210px);aspect-ratio:1}
 .ring>svg{position:absolute;inset:0;transform:rotate(135deg)}  /* nur der Bogen, nicht die Symbole */
@@ -360,6 +360,7 @@ themeApply();
 </script>
 </head>
 <body class="wait">
+<canvas id="wxCv" aria-hidden="true"></canvas>
 <header>
   <div class="brand"><h1>Heizmeister Hagena 9000</h1><svg class="xhat" id="xhat" hidden viewBox="0 0 40 34" aria-hidden="true"><path d="M3 27 C8 12 20 2 31 6 C36 8 37 14 35 17 C31 12 25 13 22 16 C19 20 18 24 17 27 Z" fill="#d32f2f"/><circle cx="35" cy="18" r="4.2" fill="#fff"/><rect x="1" y="25" width="20" height="7" rx="3.5" fill="#fff"/></svg></div>
   <div class="hstat"><div class="inds" hidden><span class="ind" id="indNet" title="MQTT"><span class="dot" id="dotNet"></span><span class="indt">MQTT</span></span><span class="ind" id="indBus" title="Heizung (W-Bus)"><span class="dot" id="dotBus"></span><span class="indt">W-Bus</span></span></div>
@@ -396,7 +397,6 @@ themeApply();
     <button class="btn small" id="maintRunNow">Jetzt starten</button>
   </div>
   <div class="card hero" id="hero">
-    <canvas id="wxCv" aria-hidden="true"></canvas>
     <div class="heroTop">
     <div class="stats side">
       <div class="stat"><b id="volt">–</b><span>Spannung</span></div>
@@ -655,7 +655,7 @@ themeApply();
     <input type="range" id="dpLedB" min="10" max="100" step="10">
     <label class="f" for="dpLed">LED-Ring unter dem Display: aus nach</label>
     <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
-    <div class="row" style="margin:12px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Nebel, Wolken, Gewitter dezent im Hintergrund – am Display (Startbildschirm) und hier oben auf der Startseite.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
+    <div class="row" style="margin:12px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Gewitter und Sternenhimmel dezent im Hintergrund – am Display (Startbildschirm) und hier hinter den Kacheln.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
     <p class="hint">Gilt für das Display am Gerät und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Nachts (20–7 Uhr) ist das Display automatisch dunkler.</p>
   </div>
 <div class="card">
@@ -1058,23 +1058,25 @@ function wxSet(code,day,wind){WX.day=day;WX.wind=wind;if(code===WX.code)return;W
 function wxClear(){cancelAnimationFrame(WX.raf);WX.raf=0;const c=$('wxCv');c.getContext('2d').clearRect(0,0,c.width,c.height)}
 function wxHash(i,k){let h=Math.imul(i,2654435761)^Math.imul(k+0x9e3779b9,40503);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h&0xFFFFFF)/16777216}
 function wxDraw(ts){WX.raf=0;const L=wxKind(WX.code,WX.day);if(!L)return;
-  const cv=$('wxCv');if(document.hidden||!cv.offsetWidth||!$('tab-ctl').classList.contains('act')){WX.raf=requestAnimationFrame(wxDraw);return}
-  const dpr=Math.min(2,devicePixelRatio||1),W=cv.offsetWidth,H=cv.offsetHeight;
+  const cv=$('wxCv');if(document.hidden||!cv.offsetWidth){WX.raf=requestAnimationFrame(wxDraw);return}
+  // ganzer Bildschirm: in CSS-Pixeln zeichnen (spart Akku), Menge nach Fläche, Tempo nach Höhe
+  const dpr=Math.min(1,devicePixelRatio||1),W=cv.offsetWidth,H=cv.offsetHeight;
   if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const light=document.documentElement.dataset.theme=='light';
-  const t=ts/1000,sl=Math.min(.6,(WX.wind||10)/60),sx=W/240,sy=H/240;
-  if(L.k=='stars'){for(let i=0;i<L.n;i++){const tw=.5+.5*Math.sin(t*(.8+wxHash(i,3)*1.6)+wxHash(i,4)*6.28);
-      g.fillStyle=`rgba(${light?'90,100,140':'223,230,255'},${(.15+.55*tw*tw).toFixed(2)})`;g.beginPath();g.arc(wxHash(i,1)*W,wxHash(i,2)*H*.6,1+wxHash(i,5),0,7);g.fill()}}
-  else if(L.k=='snow'){g.fillStyle=light?'rgba(120,140,170,.45)':'rgba(240,245,255,.55)';
-    for(let i=0;i<L.n;i++){const v=(14+wxHash(i,1)*16)*sy,y=(wxHash(i,2)*(H+10)+t*v)%(H+10)-5,x=((wxHash(i,3)*(W+20)+7*Math.sin(t*(.6+wxHash(i,4))+i)+y*sl*.5)%(W+20))-10;
+  const t=ts/1000,sl=Math.min(.6,(WX.wind||10)/60),sy=Math.max(1.2,Math.min(2.4,H/300)),na=Math.max(1.5,Math.min(8,W*H/110000));
+  if(L.k=='stars'){const n=Math.round(L.n*na);for(let i=0;i<n;i++){const tw=.5+.5*Math.sin(t*(.8+wxHash(i,3)*1.6)+wxHash(i,4)*6.28);
+      g.fillStyle=`rgba(${light?'90,100,140':'223,230,255'},${(.12+.5*tw*tw).toFixed(2)})`;g.beginPath();g.arc(wxHash(i,1)*W,wxHash(i,2)*H*.6,1+wxHash(i,5),0,7);g.fill()}}
+  else if(L.k=='snow'){g.fillStyle=light?'rgba(120,140,170,.42)':'rgba(240,245,255,.5)';const n=Math.round(L.n*na);
+    for(let i=0;i<n;i++){const v=(14+wxHash(i,1)*16)*sy,y=(wxHash(i,2)*(H+10)+t*v)%(H+10)-5,x=((wxHash(i,3)*(W+20)+7*Math.sin(t*(.6+wxHash(i,4))+i)+y*sl*.5)%(W+20))-10;
       g.beginPath();g.arc(x,y,L.fr?1:1.3+wxHash(i,5)*1.4,0,7);g.fill()}}
   else{const dz=L.k=='drizzle',heavy=L.k=='storm'||L.n>=60,len=(dz?4:heavy?14:10)*sy,vmin=(dz?45:heavy?260:170)*sy,vmax=vmin*1.5;
-    g.strokeStyle=L.fr?(light?'rgba(110,140,180,.45)':'rgba(216,236,255,.40)'):(light?'rgba(60,120,190,.35)':'rgba(127,176,224,.35)');g.lineWidth=dz?1:1.3;g.beginPath();
-    const n=Math.round(L.n*Math.max(1,sx*.8));
+    g.strokeStyle=L.fr?(light?'rgba(110,140,180,.42)':'rgba(216,236,255,.36)'):(light?'rgba(60,120,190,.32)':'rgba(127,176,224,.30)');g.lineWidth=dz?1:1.3;g.beginPath();
+    const n=Math.round(L.n*na);
     for(let i=0;i<n;i++){const v=vmin+wxHash(i,1)*(vmax-vmin),y=(wxHash(i,2)*(H+len)+t*v)%(H+len)-len,x=((wxHash(i,3)*(W+60)+y*sl)%(W+60))-30;g.moveTo(x,y);g.lineTo(x+len*sl,y+len)}
     g.stroke();
-    if(L.k=='storm'){const ph=t%7.3;if(ph<.12||(ph>.22&&ph<.3)){g.fillStyle=light?'rgba(255,255,255,.35)':'rgba(207,216,255,.10)';g.fillRect(0,0,W,H)}}}
+    // Blitz über die ganze Seite nur ganz schwach
+    if(L.k=='storm'){const ph=t%7.3;if(ph<.12||(ph>.22&&ph<.3)){g.fillStyle=light?'rgba(255,255,255,.22)':'rgba(207,216,255,.06)';g.fillRect(0,0,W,H)}}}
   WX.raf=requestAnimationFrame(wxDraw)}
 let geoAt=0;
 async function geoSend(){  // Standort vom Handy fürs Wetter: nur über HTTPS (Fernzugriff), höchstens alle 30 min

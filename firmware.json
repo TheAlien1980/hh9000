@@ -1,7 +1,7 @@
 {
- "version": "3.23.2",
+ "version": "3.23.3",
  "file": "firmware.bin",
- "size": 1914320,
- "sha256": "31e72ea7c77913e4b3e9f6e3e484cb8bf4e1720974f4b9a023d4d3c75f03d0f2",
- "notes": "Ziffernwechsel der Temperatur langsamer und sanfter."
+ "size": 1914464,
+ "sha256": "a11ffd7fcd1138ada605f26e39ea35189ea1d660ff5272431c4713342fe872d4",
+ "notes": "Weboberfläche: Wetter-Animation im ganzen Seitenhintergrund hinter den Kacheln, auf allen Reitern."
 }
