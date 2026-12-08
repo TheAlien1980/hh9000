@@ -1,7 +1,7 @@
 {
- "version": "3.23.3",
+ "version": "3.23.4",
  "file": "firmware.bin",
- "size": 1914464,
- "sha256": "a11ffd7fcd1138ada605f26e39ea35189ea1d660ff5272431c4713342fe872d4",
- "notes": "Weboberfläche: Wetter-Animation im ganzen Seitenhintergrund hinter den Kacheln, auf allen Reitern."
+ "size": 1915168,
+ "sha256": "b4f937a9b387f84f29eceedda63229b10043603ffcbc1df7cfb0136014071128",
+ "notes": "Display: Werte rollen beim Drehen kurz nach oben/unten (Temperatur, Lüfter, Helligkeit, Uhrzeit, Dauer)."
 }
