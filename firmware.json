@@ -1,7 +1,7 @@
 {
- "version": "3.23.4",
+ "version": "3.23.5",
  "file": "firmware.bin",
- "size": 1915168,
- "sha256": "b4f937a9b387f84f29eceedda63229b10043603ffcbc1df7cfb0136014071128",
- "notes": "Display: Werte rollen beim Drehen kurz nach oben/unten (Temperatur, Lüfter, Helligkeit, Uhrzeit, Dauer)."
+ "size": 1915744,
+ "sha256": "25e63c094261d0e731c72ac67315c8a21cb603654a07b48c780183f6fb600e36",
+ "notes": "Display: Ziffern rollen wie ein Zählwerk – nur die geänderte Ziffer, größer von oben, kleiner von unten, langsamer."
 }
