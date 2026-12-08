@@ -699,9 +699,9 @@ themeApply();
       <p class="hint" id="foMsg" aria-live="polite">–</p>
       <div class="prog" id="foProg" hidden><i id="foBar"></i></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" id="foCheck">Jetzt prüfen</button><button class="btn" id="foGo" hidden>Installieren</button></div>
-      <div class="row" style="margin:12px 0 0"><div><b>Automatisch installieren</b><p class="hint" style="margin-top:2px" id="foAutoHint">Neue Versionen selbst installieren – nur wenn die Heizung aus ist, in der nächsten Stunde kein Start geplant ist (Wochenplan, Timer, „Warm um“) und die Bordspannung seit mindestens 5 min über der Warnschwelle des Batterieschutzes liegt. Eine Version, von der du „Zur vorherigen Version zurück“ gewählt hast, wird nie automatisch installiert.</p></div><label class="toggle"><input type="checkbox" id="foAuto"><span></span></label></div>
+      <div class="row" style="margin:12px 0 0"><div><b>Automatisch installieren</b><p class="hint" style="margin-top:2px" id="foAutoHint">Neue Versionen selbst installieren – nur wenn die Heizung aus ist, in der nächsten Stunde kein Start geplant ist (Wochenplan, Timer, „Warm um“) und die Bordspannung seit mindestens 5 min am Stück über der Warnschwelle des Batterieschutzes liegt. Eine Version, von der du „Zur vorherigen Version zurück“ gewählt hast, wird nie automatisch installiert.</p></div><label class="toggle"><input type="checkbox" id="foAuto"><span></span></label></div>
       <p class="hint" id="foAutoSt" hidden></p>
-      <p class="hint">Der ESP prüft einmal am Tag selbst (mit „Automatisch installieren“ alle 6 h) und jedes Mal, wenn du diese Seite oder „Zustand &amp; Diagnose“ öffnest. Klappt auch über den Fernzugriff.</p>
+      <p class="hint">Der ESP prüft alle 10 min selbst (mit „Automatisch installieren“ jede Minute). Klappt auch über den Fernzugriff.</p>
     </div>
     <div id="fwLocal">
       <label class="f" for="fwFile">Oder Datei hochladen (.bin)</label>
@@ -1451,7 +1451,6 @@ function foShow(r){const g=$('foGo'),m=$('foMsg'),pr=$('foProg');clearTimeout(fo
 async function foLoad(a){try{const r=await api('/api/fwonline',a?{action:a}:undefined);foShow(r);return r}catch(e){$('foMsg').textContent='Fehler: '+e.message;$('foCheck').disabled=false;$('foGo').disabled=false}}
 $('foAuto').onchange=()=>autoSave('fwauto',{fwAuto:$('foAuto').checked},$('foAuto').checked?'Automatische Updates an':'Automatische Updates aus',100);
 // beim Öffnen von System bzw. Zustand & Diagnose: neu prüfen, wenn die letzte Prüfung über 1 min her ist
-async function foAutoCheck(){const r=await foLoad();if(r&&r.state!='check'&&r.state!='load'&&r.state!='done'&&(r.checkedAgo==null||r.checkedAgo>60))foLoad('check')}
 $('foCheck').onclick=()=>{$('foMsg').textContent='Prüfe auf GitHub …';$('foCheck').disabled=true;foLoad('check')};
 $('foGo').onclick=()=>{const v=$('foGo').textContent.replace(/^Version | installieren$/g,'');
   if(S&&S.mode!=='off')return toast('Bitte die Heizung zuerst ausschalten');
@@ -1855,7 +1854,7 @@ $('restart').onclick=async()=>{if(!confirm('HH9000 neu starten?'))return;await a
 /* ---------- Einstellungen: Übersicht und Unterseiten ---------- */
 let SET=null;
 function spShow(k){document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.sp!=k);$('setHome').hidden=!!k;window.scrollTo(0,0);
-  if(k=='zustand'){logLoad();foAutoCheck();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foAutoCheck()}if(!k)setSummaries()}
+  if(k=='zustand'){logLoad();foLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad()}if(!k)setSummaries()}
 document.querySelectorAll('.srow').forEach(b=>b.onclick=()=>{try{history.pushState({sp:b.dataset.sp},'','#'+b.dataset.sp)}catch(e){}vt(()=>spShow(b.dataset.sp),1)});
 document.querySelectorAll('.spback').forEach(b=>b.onclick=()=>{if(history.state&&history.state.sp)history.back();else vt(()=>spShow(''),-1)});
 window.addEventListener('popstate',e=>{if($('tab-set').classList.contains('act')){const k=e.state&&e.state.sp||'';vt(()=>spShow(k),k?1:-1)}});

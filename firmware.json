@@ -1,7 +1,7 @@
 {
- "version": "3.23.6",
+ "version": "3.23.7",
  "file": "firmware.bin",
- "size": 1915808,
- "sha256": "22e62deefa52096cccd154df4e4ea4451f07c55293611497e1c912dfffb4aa0f",
- "notes": "Weboberfläche: Wetter-Animation im hellen Modus deutlich besser sichtbar."
+ "size": 1915728,
+ "sha256": "e7d46e890f59bec8602d88cb29c0ec061dd4a97ae4f78e33207514902bf50327",
+ "notes": "Online-Update: prüft alle 10 min (mit Auto-Update jede Minute), Öffnen der Einstellungen prüft nicht mehr."
 }
