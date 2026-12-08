@@ -1,7 +1,7 @@
 {
- "version": "3.23.7",
+ "version": "3.23.8",
  "file": "firmware.bin",
- "size": 1915728,
- "sha256": "e7d46e890f59bec8602d88cb29c0ec061dd4a97ae4f78e33207514902bf50327",
- "notes": "Online-Update: prüft alle 10 min (mit Auto-Update jede Minute), Öffnen der Einstellungen prüft nicht mehr."
+ "size": 1915696,
+ "sha256": "aead344b187cc7ae04d5a1534ebbd50ccd3f003177a682bf058fad03c2ce52a9",
+ "notes": "Online-Update: prüft immer alle 10 min, auch mit Auto-Update."
 }
