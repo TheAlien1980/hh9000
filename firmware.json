@@ -1,7 +1,7 @@
 {
- "version": "3.24.3",
+ "version": "3.24.4",
  "file": "firmware.bin",
- "size": 1934832,
- "sha256": "1af9c6e07d51e0c90926e3ac9551afb2495dc8298262f67198bf1568623f91e9",
- "notes": "GitHub-Statistik-Sicherung: Wiederholung bei Verbindungsfehlern, genauere Fehlermeldung."
+ "size": 1935040,
+ "sha256": "4b385a13db3d20381e8a2370d6006bf8223ad835a0dffc8fe36f4565ed06a364",
+ "notes": "Dateisystem-Reparatur nutzt feste Dateiliste – konnte bisher die Statistik löschen."
 }
