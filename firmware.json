@@ -1,7 +1,7 @@
 {
- "version": "3.24.1",
+ "version": "3.24.2",
  "file": "firmware.bin",
  "size": 1934336,
- "sha256": "c94211beb3d8f3566e94e648529732591491e6ee413460594e52824d11744ab8",
- "notes": "Statistik-Sicherung auf GitHub jetzt stündlich (statt alle 6 h)."
+ "sha256": "1ea9eabeb544486576a2c0e2c75e0e3dfad92261ba798384ba028935dad10ddb",
+ "notes": "GitHub-Statistik-Sicherung: Vorgaben aus secrets.h (nur lokale Firmware)."
 }
