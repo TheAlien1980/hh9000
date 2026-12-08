@@ -1,7 +1,7 @@
 {
- "version": "3.24.5",
+ "version": "3.24.6",
  "file": "firmware.bin",
- "size": 1935088,
- "sha256": "fe16e885eab658643b74d309b2f17edc98955b405b5d0dbbe2bbe761663da43e",
- "notes": "Weboberfläche: Kopfzeile mit Uhrzeit/Empfang oben rechts, darunter Version, Zugriffsweg, W-Bus und MQTT – immer sichtbar."
+ "size": 1935600,
+ "sha256": "0799b39b059d8d111222b7f0170576a575219e4d19992191c272101e76b35c05",
+ "notes": "Wetter-Animation spart Strom: läuft 2 min nach Bedienung oder Wetterwechsel, dann Standbild; nur Wetter ca. 10 Bilder/s; aus im Sparmodus und bei Nachtdimmung. Web höchstens 30 Bilder/s. Zusammenführen meldet auch Stundenwerte."
 }

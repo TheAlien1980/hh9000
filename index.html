@@ -1070,6 +1070,8 @@ function wxClear(){cancelAnimationFrame(WX.raf);WX.raf=0;const c=$('wxCv');c.get
 function wxHash(i,k){let h=Math.imul(i,2654435761)^Math.imul(k+0x9e3779b9,40503);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h&0xFFFFFF)/16777216}
 function wxDraw(ts){WX.raf=0;const L=wxKind(WX.code,WX.day);if(!L)return;
   const cv=$('wxCv');if(document.hidden||!cv.offsetWidth){WX.raf=requestAnimationFrame(wxDraw);return}
+  // höchstens ca. 30 Bilder/s (spart Akku auf 60/120-Hz-Displays)
+  if(WX.lt&&ts-WX.lt<30){WX.raf=requestAnimationFrame(wxDraw);return}WX.lt=ts;
   // ganzer Bildschirm: in CSS-Pixeln zeichnen (spart Akku), Menge nach Fläche, Tempo nach Höhe
   const dpr=Math.min(1,devicePixelRatio||1),W=cv.offsetWidth,H=cv.offsetHeight;
   if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
