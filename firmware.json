@@ -1,7 +1,7 @@
 {
- "version": "3.24.0",
+ "version": "3.24.1",
  "file": "firmware.bin",
- "size": 1934352,
- "sha256": "c379bbf0f3fc0d55cb88ea03e42faa0b511d2817fef9fdc36de255d8f2d32e11",
- "notes": "Statistik-Sicherung in einem privaten GitHub-Repo (alle 6 h und nach Heizphasen), nach dem Start automatisch ergänzen."
+ "size": 1934336,
+ "sha256": "c94211beb3d8f3566e94e648529732591491e6ee413460594e52824d11744ab8",
+ "notes": "Statistik-Sicherung auf GitHub jetzt stündlich (statt alle 6 h)."
 }
