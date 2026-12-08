@@ -1,7 +1,7 @@
 {
- "version": "3.23.8",
+ "version": "3.24.0",
  "file": "firmware.bin",
- "size": 1915696,
- "sha256": "aead344b187cc7ae04d5a1534ebbd50ccd3f003177a682bf058fad03c2ce52a9",
- "notes": "Online-Update: prüft immer alle 10 min, auch mit Auto-Update."
+ "size": 1934352,
+ "sha256": "c379bbf0f3fc0d55cb88ea03e42faa0b511d2817fef9fdc36de255d8f2d32e11",
+ "notes": "Statistik-Sicherung in einem privaten GitHub-Repo (alle 6 h und nach Heizphasen), nach dem Start automatisch ergänzen."
 }

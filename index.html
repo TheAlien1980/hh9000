@@ -681,13 +681,23 @@ themeApply();
   </div>
   <div class="card" id="bkCard">
     <h2>Sichern &amp; Wiederherstellen</h2>
-    <p class="hint" style="margin-top:0">Speichert alle Einstellungen in einer Datei: WLAN-Liste, Wochenplan, „Warm um“-Kurve und Standort, Batterieschutz, Wartungslauf, MQTT, Zugangsschutz, Display, Sparmodus, Dieselpreis. Praktisch vor einem Board-Tausch oder Zurücksetzen. Statistik und Protokoll sind nicht enthalten.</p>
+    <p class="hint" style="margin-top:0">Speichert alle Einstellungen in einer Datei: WLAN-Liste, Wochenplan, „Warm um“-Kurve und Standort, Batterieschutz, Wartungslauf, MQTT, Zugangsschutz, Display, Sparmodus, Dieselpreis. Praktisch vor einem Board-Tausch oder Zurücksetzen. Statistik und Protokoll sind nicht enthalten (die Statistik sichert die Karte „Statistik auf GitHub sichern“).</p>
     <div class="row" style="margin:0"><div><b>Passwörter mitsichern</b><p class="hint" style="margin-top:2px">WLAN-, MQTT- und Web-Passwort. Die Datei dann sicher aufbewahren.</p></div><label class="toggle"><input type="checkbox" id="bkPw" checked><span></span></label></div>
     <button class="btn" id="bkSave" style="margin-top:10px">Sicherung herunterladen</button>
     <label class="f" for="bkFile">Wiederherstellen aus Datei</label>
     <input type="file" id="bkFile" accept=".json,application/json" style="width:100%;color:var(--mut)">
     <div id="bkInfo" class="wfRes" hidden></div>
     <button class="btn danger" id="bkRestore" hidden style="margin-top:10px">Wiederherstellen (ESP startet neu)</button>
+  </div>
+  <div class="card" id="ghCard">
+    <h2>Statistik auf GitHub sichern</h2>
+    <div class="row" style="margin:0"><div><b>Sicherung auf GitHub</b><p class="hint" style="margin-top:2px">Zusätzlich zu den Sicherungen im ESP. Alle 6 h und kurz nach jeder Heizphase. Nach einem Neustart ergänzt der ESP fehlende Tage und Verlaufspunkte automatisch von dort.</p></div><label class="toggle"><input type="checkbox" id="ghOn"><span></span></label></div>
+    <label class="f" for="ghRepo">Privates Repo (Benutzer/Name)</label><input type="text" id="ghRepo" placeholder="Benutzer/hh9000-daten" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="f" for="ghTok">Zugriffsschlüssel (fine-grained token)</label><input type="password" id="ghTok" autocomplete="new-password" placeholder="github_pat_…">
+    <button class="btn" id="ghSave" style="margin-top:10px">Speichern</button>
+    <div class="kv" style="margin-top:12px"><span>Letzte Sicherung</span><b id="ghLast">–</b><span>Zustand</span><b id="ghSt">–</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sec" id="ghTest">Verbindung testen</button><button class="btn sec" id="ghUp">Jetzt sichern</button><button class="btn sec" id="ghRest">Von GitHub ergänzen</button></div>
+    <p class="hint">Einrichten: Auf GitHub ein <b>privates</b> Repo anlegen (z. B. „hh9000-daten“). Dann unter Settings › Developer settings › Fine-grained tokens einen Schlüssel erzeugen: nur dieses eine Repo, Berechtigung „Contents: Read and write“. Öffentliche Repos lehnt der ESP ab – die Statistik zeigt, wann du im Camper bist. Der Schlüssel bleibt im ESP und wird nie angezeigt. „Von GitHub ergänzen“ nimmt nichts weg, es füllt nur Lücken. Jede Sicherung ist ein Commit, ältere Stände bleiben im Repo erhalten.</p>
   </div>
 <div class="card" id="fwCard">
     <h2>Firmware-Update</h2>
@@ -944,6 +954,7 @@ function mock(p,b){
         if(f.includes('XX'))M.snR.push([t()+40,4,'4F 0A D0 05 39 31']);else M.snR.push([t(),1,f]);M.sniff.frames++}
       if(Math.random()<.3)M.snR.push([t(),1,'34 05 22 1E 07 0E'])}
     const from=b.from||0;return{on:!!M.sniff,oldest:0,frames:M.sniff?M.sniff.frames:0,bad:0,recs:(M.snR||[]).slice(from,from+120),next:Math.min((M.snR||[]).length,from+120)}}
+  if(p=='/api/ghbak'){M.gh=M.gh||{on:false,repo:'',hasToken:false,merged:false};if(b){if('on' in b)M.gh.on=b.on;if(b.repo!=null)M.gh.repo=b.repo;if(b.token)M.gh.hasToken=true;if(b.action){M.gh.lastUp=Math.floor(Date.now()/1000);M.gh.info='Demo: nichts übertragen';M.gh.merged=true}}return Object.assign({ok:true},M.gh)}
   if(p=='/api/fwonline'){const a=b&&b.action;M.fo=M.fo||{st:'idle',got:0};
     if(a=='check')M.fo.st='avail';if(a=='install'){M.fo.st='load';M.fo.got=0}
     if(M.fo.st=='load'){M.fo.got+=300000;if(M.fo.got>=1870000){M.fo.got=1870000;M.fo.st='none';M.fo.inst=1}}
@@ -1448,6 +1459,21 @@ function foShow(r){const g=$('foGo'),m=$('foMsg'),pr=$('foProg');clearTimeout(fo
   if(busy)foTimer=setTimeout(foLoad,REMOTE?2500:1000);
   if(r.state=='done'&&!r.heaterOn&&!foReload){foReload=1;if(REMOTE)foTimer=setTimeout(()=>{foReload=0;foLoad()},30000);else setTimeout(()=>location.reload(),25000)}
   else if(r.state=='done')foTimer=setTimeout(foLoad,10000)}
+/* ---------- Statistik-Sicherung auf GitHub ---------- */
+let ghTimer=0;
+function ghShow(r){if(!r)return;$('ghOn').checked=!!r.on;if(document.activeElement!==$('ghRepo'))$('ghRepo').value=r.repo||'';
+  $('ghTok').placeholder=r.hasToken?'gespeichert – nur zum Ändern eintragen':'github_pat_…';
+  $('ghLast').textContent=r.lastUp?new Date(r.lastUp*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'noch keine';
+  $('ghSt').textContent=r.busy?'überträgt …':r.err?r.err:r.info?r.info:!r.on?'aus':!r.merged?'wartet auf Internet/Uhrzeit':'ok';
+  $('ghSt').style.color=r.err?'var(--bad)':'';
+  clearTimeout(ghTimer);if(r.busy||r.pending)ghTimer=setTimeout(ghLoad,2000)}
+async function ghLoad(){try{ghShow(await api('/api/ghbak'))}catch(e){}}
+async function ghPost(b,msg){try{const r=await api('/api/ghbak',b);if(msg)toast(msg);r.pending=!!b.action;ghShow(r)}catch(e){toast('Fehler: '+e.message)}}
+$('ghOn').onchange=()=>ghPost({on:$('ghOn').checked},$('ghOn').checked?'GitHub-Sicherung an':'GitHub-Sicherung aus');
+$('ghSave').onclick=()=>{const b={repo:$('ghRepo').value.trim()};if($('ghTok').value.trim())b.token=$('ghTok').value.trim();$('ghTok').value='';ghPost(b,'Gespeichert')};
+$('ghTest').onclick=()=>ghPost({action:'test'},'Teste Verbindung …');
+$('ghUp').onclick=()=>ghPost({action:'backup'},'Sichere auf GitHub …');
+$('ghRest').onclick=()=>ghPost({action:'restore'},'Hole Sicherung von GitHub …');
 async function foLoad(a){try{const r=await api('/api/fwonline',a?{action:a}:undefined);foShow(r);return r}catch(e){$('foMsg').textContent='Fehler: '+e.message;$('foCheck').disabled=false;$('foGo').disabled=false}}
 $('foAuto').onchange=()=>autoSave('fwauto',{fwAuto:$('foAuto').checked},$('foAuto').checked?'Automatische Updates an':'Automatische Updates aus',100);
 // beim Öffnen von System bzw. Zustand & Diagnose: neu prüfen, wenn die letzte Prüfung über 1 min her ist
@@ -1854,7 +1880,7 @@ $('restart').onclick=async()=>{if(!confirm('HH9000 neu starten?'))return;await a
 /* ---------- Einstellungen: Übersicht und Unterseiten ---------- */
 let SET=null;
 function spShow(k){document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.sp!=k);$('setHome').hidden=!!k;window.scrollTo(0,0);
-  if(k=='zustand'){logLoad();foLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad()}if(!k)setSummaries()}
+  if(k=='zustand'){logLoad();foLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad();ghLoad()}if(!k)setSummaries()}
 document.querySelectorAll('.srow').forEach(b=>b.onclick=()=>{try{history.pushState({sp:b.dataset.sp},'','#'+b.dataset.sp)}catch(e){}vt(()=>spShow(b.dataset.sp),1)});
 document.querySelectorAll('.spback').forEach(b=>b.onclick=()=>{if(history.state&&history.state.sp)history.back();else vt(()=>spShow(''),-1)});
 window.addEventListener('popstate',e=>{if($('tab-set').classList.contains('act')){const k=e.state&&e.state.sp||'';vt(()=>spShow(k),k?1:-1)}});
