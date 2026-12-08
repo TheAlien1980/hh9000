@@ -1,7 +1,7 @@
 {
- "version": "3.24.4",
+ "version": "3.24.5",
  "file": "firmware.bin",
- "size": 1935040,
- "sha256": "4b385a13db3d20381e8a2370d6006bf8223ad835a0dffc8fe36f4565ed06a364",
- "notes": "Dateisystem-Reparatur nutzt feste Dateiliste – konnte bisher die Statistik löschen."
+ "size": 1935088,
+ "sha256": "fe16e885eab658643b74d309b2f17edc98955b405b5d0dbbe2bbe761663da43e",
+ "notes": "Weboberfläche: Kopfzeile mit Uhrzeit/Empfang oben rechts, darunter Version, Zugriffsweg, W-Bus und MQTT – immer sichtbar."
 }
