@@ -1,7 +1,7 @@
 {
- "version": "3.25.1",
+ "version": "3.25.2",
  "file": "firmware.bin",
- "size": 1965472,
- "sha256": "809e2954bf01f7cb3c31b63f1a450d2e7c539693eebf201a7b317d1de3cb944b",
- "notes": "Zweitdisplay: kurze Aussetzer (Hauptgerät beim Einschalten der Heizung beschäftigt) gelten nicht mehr als Verbindungsabbruch; Meldung 'Verbindung verloren' nennt jetzt immer den Grund."
+ "size": 1972752,
+ "sha256": "d250aaa97c4fc05ec0c58590357dbb82a77339177058c161738a496b13e72c7a",
+ "notes": "Protokoll: Knopf 'Haupt- + Zweitdisplay kopieren' (beide Protokolle seit dem letzten Update mit Überschrift in die Zwischenablage). Weboberfläche des Zweitdisplays: Protokoll mit Teilen/Speichern, 'Seit letztem Update kopieren' und Anzeige-Filtern."
 }

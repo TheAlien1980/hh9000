@@ -551,7 +551,7 @@ themeApply();
     <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logVer">Nur seit der letzten Firmware-Version</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
     <p class="hint st" id="logInfo"></p>
     <pre id="log">–</pre>
-    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small sec" id="logShare" title="Ganzes gespeichertes Protokoll (im WLAN bis 2000 Zeilen) als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit letztem Update kopieren</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small sec" id="logShare" title="Ganzes gespeichertes Protokoll (im WLAN bis 2000 Zeilen) als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit letztem Update kopieren</button><button class="btn small sec" id="logCopyBoth" title="Einträge seit dem letzten Update von Hauptgerät und Zweitdisplay zusammen in die Zwischenablage – z.B. für einen Chat">Haupt- + Zweitdisplay kopieren</button></div>
   </div>
   </div>
   <div class="spage" data-sp="verbindung" hidden>
@@ -1793,6 +1793,15 @@ async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){c
 $('logCopyVer').onclick=async()=>{await logLoad();const all=(LOG.log||[]).concat(LOG.prev&&LOG.prev.length?['','──── vor dem letzten Neustart ────'].concat(LOG.prev):[]);
   const r=verCut(all);if(!r.v.length){toast('Protokoll ist leer');return}
   await copyText(r.v.join('\n')+'\n');toast(r.cut?`${r.v.filter(l=>/^\d/.test(l)).length} Einträge seit dem letzten Update kopiert`:'Kein Update in den geladenen Einträgen – alles kopiert')};
+// Beide Protokolle (seit dem letzten Update) mit Überschrift – das Hauptgerät holt das des Zweitdisplays ab
+$('logCopyBoth').onclick=async()=>{toast('Hole beide Protokolle …');await logLoad();
+  const mk=L=>(L.log||[]).concat(L.prev&&L.prev.length?['','──── vor dem letzten Neustart ────'].concat(L.prev):[]);
+  const a=verCut(mk(LOG));let zt,n=0;
+  try{const z=demo?{ok:false,error:'im Demo nicht verfügbar'}:await api('/api/zweitlog',REMOTE?{budget:6000}:{});
+    if(z.ok===false)zt='(nicht abrufbar: '+(z.error||'unbekannt')+')';else{const b=verCut(mk(z));zt=b.v.join('\n')||'(leer)';n=b.v.filter(l=>/^\d/.test(l)).length}}
+  catch(e){zt='(nicht abrufbar: '+e.message+')'}
+  await copyText('Protokoll Hauptdisplay\n'+(a.v.join('\n')||'(leer)')+'\n\nProtokoll Zweitdisplay\n'+zt+'\n');
+  toast(n?`Kopiert: Hauptdisplay ${a.v.filter(l=>/^\d/.test(l)).length} + Zweitdisplay ${n} Einträge`:'Hauptdisplay kopiert – Zweitdisplay '+zt)};
 let errAt=0;
 async function errLoad(){$('errInfo').textContent='Lese Fehlerspeicher …';let r;
   try{r=await api('/api/errors')}catch(e){r={ok:false,error:e.message}}
