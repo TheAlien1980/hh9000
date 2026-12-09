@@ -1,7 +1,7 @@
 {
- "version": "3.25.5",
+ "version": "3.26.0",
  "file": "firmware.bin",
- "size": 1975504,
- "sha256": "a7d7c6f29320ff460de17ddd0b3f148e2c4560886d983818f4e3e1dc484415d5",
- "notes": "Zweitdisplay-Protokoll aufgeräumt: kurze Aussetzer erscheinen gar nicht mehr (weder 'verloren' noch 'verbunden'), keine Statistik-/Verlauf-Meldungen."
+ "size": 1975840,
+ "sha256": "9a48e1629f55d95bf0203b6aeb4765a482ff03778c56a7999f7b1fb2695879bd",
+ "notes": "Knopf neu belegt: kurz drücken = Display an/aus, 1 s halten = Heizen/Lüften aus bzw. 2 h Heizen. Bestätigen im Menü per Tippen oder nach rechts wischen, zurück nach links wischen."
 }
