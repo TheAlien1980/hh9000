@@ -1,7 +1,7 @@
 {
- "version": "3.26.0",
+ "version": "3.26.1",
  "file": "firmware.bin",
- "size": 1975840,
- "sha256": "9a48e1629f55d95bf0203b6aeb4765a482ff03778c56a7999f7b1fb2695879bd",
- "notes": "Knopf neu belegt: kurz drücken = Display an/aus, 1 s halten = Heizen/Lüften aus bzw. 2 h Heizen. Bestätigen im Menü per Tippen oder nach rechts wischen, zurück nach links wischen."
+ "size": 1977344,
+ "sha256": "fc589445b62f96883bb2841bf213ac53679c0286a4e53c13aed279a025a8fd2f",
+ "notes": "'Jetzt prüfen' installiert nicht mehr automatisch – du wählst 'Installieren' selbst (Auto-Update wartet 1 h). Zweitdisplay heißt jetzt <Hauptgerät>-2 (weitere -3, -4 …)."
 }
