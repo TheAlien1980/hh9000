@@ -1,7 +1,7 @@
 {
- "version": "3.24.7",
+ "version": "3.24.8",
  "file": "firmware.bin",
- "size": 1936064,
- "sha256": "ef3b6610966e360ae33e8957e64451539f01d69d72b204a68f704fa73abc74de",
- "notes": "Wechsel WLAN/Fernzugriff zuverlässiger: kein blinder Sprung zur alten IP mehr, lokale Statusabfrage mit 3 s Zeitlimit, „Hier bleiben“ gilt 5 min. Meldung beim Zusammenführen mit Einzahl/Mehrzahl."
+ "size": 1936112,
+ "sha256": "40c078fb68c604bc5cf55f40313f925a2a8b497b689c7b5981bea4d3596765a9",
+ "notes": "MQTT-Fehlversuche fluten das Protokoll nicht mehr: erste 3, dann ca. alle 20 min, nach 2 h nur noch stündlich."
 }
