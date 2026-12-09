@@ -351,6 +351,7 @@ body.wait #temp small{color:transparent}
 @keyframes vtIn{from{opacity:0;transform:translateX(calc(var(--vt-dir,1) * 22px))}}
 @media (prefers-reduced-motion:reduce){.ptl .ps.cur .dot{animation:none}.chart.anim *{animation:none!important;stroke-dashoffset:0!important}
   body.wait *,#tab-stat.wait *{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
+.logBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.logBtns .btn{width:100%;margin:0;padding:11px 8px;line-height:1.25}.logBtns .wide{grid-column:1/-1}
 </style>
 <script>
 /* Darstellung: pro Gerät gespeichert (dark = Standard, light, auto = wie das Gerät) */
@@ -551,7 +552,7 @@ themeApply();
     <h2>Protokoll <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="logCls">Anzeige leeren (im ESP bleibt alles)</button><button id="logVer">Nur seit der letzten Firmware-Version</button><button id="logAll">Wieder alles anzeigen</button></div></details></h2>
     <p class="hint st" id="logInfo"></p>
     <pre id="log">–</pre>
-    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small sec" id="logShare" title="Ganzes gespeichertes Protokoll (im WLAN bis 2000 Zeilen) als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit letztem Update kopieren</button><button class="btn small sec" id="logCopyBoth" title="Einträge seit dem letzten Update von Hauptgerät und Zweitdisplay zusammen in die Zwischenablage – z.B. für einen Chat">Haupt- + Zweitdisplay kopieren</button></div>
+    <div class="logBtns"><button class="btn small sec" id="logShare" title="Ganzes gespeichertes Protokoll (im WLAN bis 2000 Zeilen) als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit Update kopieren</button><button class="btn small sec wide" id="logCopyBoth" title="Einträge seit dem letzten Update von Hauptgerät und Zweitdisplay zusammen in die Zwischenablage – z.B. für einen Chat">Haupt- und Zweitdisplay kopieren (seit Update)</button></div>
   </div>
   </div>
   <div class="spage" data-sp="verbindung" hidden>
