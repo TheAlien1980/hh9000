@@ -1,7 +1,7 @@
 {
- "version": "3.26.2",
+ "version": "3.26.3",
  "file": "firmware.bin",
- "size": 1977248,
- "sha256": "b13c1d419fff6fe4b541cf8ad66d33dd0bba723e469e6de7cb6310d65fc03077",
- "notes": "Einstellungen als Akkordeon: Bereiche klappen direkt auf, mehrere gleichzeitig, bleiben offen; Zurück-Buttons entfernt"
+ "size": 1977392,
+ "sha256": "c35b00c94b810228eb910a2f5a8869388435a7c9656fdf16f096ee4c59175e70",
+ "notes": "Knopfdruck löst kein Touch-Tippen/Wischen mehr mit aus; Klick auf schlafendes Display schaltet es nicht gleich wieder aus"
 }
