@@ -1,7 +1,7 @@
 {
- "version": "3.25.0",
+ "version": "3.25.1",
  "file": "firmware.bin",
- "size": 1965408,
- "sha256": "3f5343e5c342c2fc0425745f839fa05a99aa5b9a1425acbfaec0b95dc47858e6",
- "notes": "Zweitdisplay: ein zweites CrowPanel zeigt den Zustand des Hauptgeräts und bedient es per WLAN. Neues Gerät fragt beim ersten Start nach der Rolle (Drehring beim Einschalten gedrückt = neu wählen)."
+ "size": 1965472,
+ "sha256": "809e2954bf01f7cb3c31b63f1a450d2e7c539693eebf201a7b317d1de3cb944b",
+ "notes": "Zweitdisplay: kurze Aussetzer (Hauptgerät beim Einschalten der Heizung beschäftigt) gelten nicht mehr als Verbindungsabbruch; Meldung 'Verbindung verloren' nennt jetzt immer den Grund."
 }
