@@ -1,7 +1,7 @@
 {
- "version": "3.25.3",
+ "version": "3.25.4",
  "file": "firmware.bin",
- "size": 1972800,
- "sha256": "2644a75f1c1a788236babb9e34a3b3239f0fdb29606f21e8f37929f338b976f0",
- "notes": "Protokoll: Knöpfe aufgeräumt (zwei nebeneinander, 'Haupt- und Zweitdisplay kopieren' über die ganze Breite)."
+ "size": 1975472,
+ "sha256": "d8416117c31f586ef65074949b867a0367cc9f588ef483e6f957486bc3083f8f",
+ "notes": "Zweitdisplay: findet es das Hauptgerät im aktuellen WLAN nicht, probiert es die anderen bekannten WLANs und bleibt dort, wo das Hauptgerät antwortet (wird gemerkt)."
 }
