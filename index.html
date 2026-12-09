@@ -865,37 +865,40 @@ let RCHINT=null;
 function remoteUrl(){let u=REMOTE_URL+'?from=lan';
   if(RCHINT&&RCHINT.h)u+='#rc='+encodeURIComponent(RCHINT.h)+'|'+encodeURIComponent(RCHINT.b||'HH9000');return u}
 const FROM=(location.search.match(/[?&]from=(\w+)/)||[])[1]||'';
-let swShown=false,swTimer=null,lanFails=0;
+let swShown=false,swTimer=null,lanFails=0,swStayUntil=0;
+// Angebot gerade sichtbar oder „Hier bleiben“ gewählt (gilt 5 min, danach wird wieder automatisch angeboten)
+function swBlocked(){return swShown||Date.now()<swStayUntil}
 function lanList(){try{return JSON.parse(localStorage.getItem('sh_lan')||'[]')}catch(e){return[]}}
 function lanRemember(){const w=S&&S.wifi;if(!w||!w.ip||!/^\d+\.\d+\.\d+\.\d+$/.test(w.ip)||w.ip=='0.0.0.0')return;
   const l=lanList();if(l[0]&&l[0].ip==w.ip&&l[0].ssid==(w.ssid||''))return;
   const n=[{ip:w.ip,ssid:w.ssid||''}].concat(l.filter(x=>x.ip!=w.ip)).slice(0,4);try{localStorage.setItem('sh_lan',JSON.stringify(n))}catch(e){}}
 function lanHost(){try{return localStorage.getItem('sh_host')||'hh9000'}catch(e){return'hh9000'}}
-function swClose(){clearInterval(swTimer);swTimer=null;$('swBox').hidden=true}
+function swClose(){clearInterval(swTimer);swTimer=null;swShown=false;$('swBox').hidden=true}
 function swOffer(title,text,targets,auto){
   clearInterval(swTimer);swTimer=null;swShown=true;const b=$('swBox');
   b.innerHTML=`<b>${title}</b><p>${text}</p><div class="swt">${targets.map((t,i)=>`<a class="btn${i?' sec':''}" href="${t.url}">${t.lbl}</a>`).join('')}<button class="btn sec" id="swStay">Hier bleiben</button></div>`;
-  b.hidden=false;$('swStay').onclick=swClose;window.scrollTo(0,0);
+  b.hidden=false;$('swStay').onclick=()=>{swStayUntil=Date.now()+5*60000;swClose()};window.scrollTo(0,0);
   if(!auto||!targets.length)return;let n=5;const a=b.querySelector('a');const lbl=a.textContent;
   const tick=()=>{if(n<=0){clearInterval(swTimer);location.href=targets[0].url;return}a.textContent=lbl+' ('+n+' s)';n--};tick();swTimer=setInterval(tick,1000)}
-function lanTargets(){return lanList().map(x=>({lbl:(x.ssid?'WLAN „'+x.ssid+'“':'Zuletzt bekannt')+' · '+x.ip,url:'http://'+x.ip+'/?from=remote'}))
+function lanTargets(){return lanList().map(x=>({lbl:(x.ssid?'WLAN „'+esc(x.ssid)+'“':'Zuletzt bekannt')+' · '+x.ip,url:'http://'+x.ip+'/?from=remote'}))
   .concat([{lbl:lanHost()+'.local',url:'http://'+lanHost()+'.local/?from=remote'}])}
-function offerLan(why,manual){swOffer(manual?'Lokal im WLAN öffnen':'Fernzugriff gerade nicht möglich',
-  (why?why+' ':'')+'Ist dein Handy im selben WLAN wie HH9000, geht es direkt:',lanTargets(),!manual&&FROM!='lan')}
+// kein automatischer Sprung: die https-Seite kann nicht prüfen, ob die alte IP erreichbar ist (sonst Fehlerseite des Browsers)
+function offerLan(why,manual){const w=lanList()[0];swOffer(manual?'Lokal im WLAN öffnen':'Fernzugriff gerade nicht möglich',
+  (why?why+' ':'')+(w&&w.ssid?'Verbinde dein Handy mit dem WLAN „'+esc(w.ssid)+'“ und tippe dann auf die Adresse:':'Ist dein Handy im selben WLAN wie HH9000, tippe auf die Adresse:'),lanTargets(),false)}
 function offerRemote(manual){swOffer(manual?'Fernzugriff öffnen':'HH9000 im WLAN nicht erreichbar',
   manual?'Über das Internet (MQTT-Broker) – funktioniert auch, wenn dein Handy in einem anderen WLAN ist.':'Das Handy ist wohl nicht mehr im WLAN von HH9000. Über das Internet geht es weiter:',
   [{lbl:'Fernzugriff (über Internet)',url:remoteUrl()}],!manual&&FROM!='remote')}
 // Fernzugriff: nach dem Start prüfen und bei Problemen die lokale Seite anbieten (einmal automatisch)
-function remoteCheck(){if(!REMOTE||demo||swShown||!RC)return;
+function remoteCheck(){if(!REMOTE||demo||swBlocked()||!RC)return;
   if(!navigator.onLine)return offerLan('Das Handy hat kein Internet.');
   if(brokerState!='ok')return offerLan('Keine Verbindung zum Broker (Internet?).');
   if(espOnline===false)return offerLan('HH9000 ist gerade nicht mit dem Internet verbunden.')}
 function swInit(){
   $('swHint').textContent=REMOTE?'Du nutzt gerade den Fernzugriff über das Internet. Im selben WLAN wie HH9000 geht es auch direkt (schneller, ohne Internet).'
-    :'Du bist gerade direkt im WLAN mit HH9000 verbunden. Unterwegs oder in einem anderen WLAN geht es über den Fernzugriff.';
+    :'Du bist gerade direkt im WLAN mit HH9000 verbunden. Unterwegs oder in einem anderen WLAN geht es über den Fernzugriff. Tipp: Leg dir die Fernzugriff-Seite als Lesezeichen bzw. auf den Startbildschirm – die öffnet sich immer, auch wenn der ESP nicht erreichbar ist.';
   $('swBtn').textContent=REMOTE?'Lokal im WLAN öffnen':'Fernzugriff öffnen';
   $('swBtn').onclick=()=>REMOTE?offerLan('',true):offerRemote(true);
-  if(REMOTE){setTimeout(remoteCheck,8000);window.addEventListener('offline',()=>setTimeout(remoteCheck,1500))}}
+  if(REMOTE){setTimeout(remoteCheck,8000);setInterval(remoteCheck,30000);window.addEventListener('offline',()=>setTimeout(remoteCheck,1500))}}
 if(REMOTE&&location.protocol=='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- API (lokal per HTTP, unterwegs per MQTT, Demo ohne ESP) ---------- */
@@ -904,6 +907,8 @@ async function api(path,body){
   if(REMOTE){const r=await rpc(path,body);if(path=='/api/status'){S=r;lastStateAt=Date.now()}return r}
   // X-HH9000: Herkunftskennung – der ESP nimmt Befehle nur damit an (Schutz gegen fremde Webseiten)
   const o=body!==undefined?{method:'POST',headers:{'Content-Type':'application/json','X-HH9000':'1'},body:JSON.stringify(body)}:{headers:{'X-HH9000':'1'}};
+  // Statusabfrage höchstens 3 s: wechselt das Handy das Netz, hängt sie sonst lange und der Wechsel zum Fernzugriff kommt spät
+  if(path=='/api/status'&&body===undefined&&window.AbortController){const c=new AbortController();o.signal=c.signal;setTimeout(()=>c.abort(),3000)}
   const r=await fetch(path,o);
   if(r.status==429)throw new Error(await r.text());
   const j=await r.json();
@@ -1215,7 +1220,7 @@ async function refresh(){
 async function refresh2(){
   try{S=await api('/api/status');lanFails=0;render();if(swShown&&swTimer)swClose()}
   catch(e){if(!S&&!demo&&(location.protocol=='file:'||location.search.includes('demo'))){demo=true;S=await api('/api/status');render();loadSched();loadSettings()}
-    else{setDots('','');if(!demo)lanFails++;viaUi();if(!demo&&lanFails>=3&&!swShown)offerRemote(false)}}
+    else{setDots('','');if(!demo)lanFails++;viaUi();if(!demo&&lanFails>=3&&!swBlocked())offerRemote(false)}}
 }
 
 /* ---------- Steuerung ---------- */
