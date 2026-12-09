@@ -160,7 +160,7 @@ label.f{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
 #schedList.paused{opacity:.45}
 .sgrp{margin:28px 4px 10px;font-size:19px;font-weight:700;letter-spacing:.1px;color:var(--txt)}
 /* Einstellungen: Übersicht + Unterseiten */
-.sidx{padding:6px 0}
+.sidx{padding:0}
 .srow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
 .srow:last-child{border-bottom:0}.srow:active{background:var(--card2)}
 .srow>svg{width:24px;height:24px;flex:none;color:var(--mut)}
@@ -168,10 +168,9 @@ label.f{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
 .srow .stx small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srow .stx small.bad{color:var(--bad)}.srow .stx small.warn{color:var(--warn)}
 .srow .chev{color:var(--dim);font-size:22px;flex:none}
-.sphead{display:flex;align-items:center;gap:6px;margin:18px 0 6px}.sphead .sgrp{margin:0}
-.spback{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.spback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
-.spback:active{background:var(--card2)}
+.sidx{margin:10px 0}.sidx .srow{border-radius:var(--r)}
+.srow .chev{transition:transform .2s}.srow[aria-expanded=true] .chev{transform:rotate(90deg)}
+.spage{margin:0 0 22px 8px;padding-left:10px;border-left:2px solid var(--line)}
 .sgrp:first-of-type{margin-top:8px}
 .tsel{display:flex;align-items:center;gap:6px}.tsel select{flex:1;text-align:center;text-align-last:center}.tsel b{font-size:20px;color:var(--mut)}
 input[type=text],input[type=password],input[type=number],input[type=time],select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;min-height:46px}
@@ -526,16 +525,9 @@ themeApply();
   <div id="setHome">
   <h3 class="sgrp">Einstellungen</h3>
   <div class="card sidx">
-    <button class="srow" data-sp="zustand"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span class="stx"><b>Zustand &amp; Diagnose</b><small id="sum-zustand"></small></span><span class="chev">›</span></button>
-    <button class="srow" data-sp="verbindung"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1"/></svg><span class="stx"><b>Verbindung &amp; Zugang</b><small id="sum-verbindung"></small></span><span class="chev">›</span></button>
-    <button class="srow" data-sp="heizbetrieb"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.3 1.2-4 2.4-5 0 2 .8 3.2 2 3.7C11.2 9 10.2 5.6 12 2z"/></svg><span class="stx"><b>Heizbetrieb</b><small id="sum-heizbetrieb"></small></span><span class="chev">›</span></button>
-    <button class="srow" data-sp="display"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span class="stx"><b>Display &amp; Darstellung</b><small id="sum-display"></small></span><span class="chev">›</span></button>
-    <button class="srow" data-sp="system"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span class="stx"><b>System</b><small id="sum-system"></small></span><span class="chev">›</span></button>
-    <button class="srow" data-sp="erweitert"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span class="stx"><b>Erweitert (W-Bus)</b><small id="sum-erweitert"></small></span><span class="chev">›</span></button>
-  </div>
+    <button class="srow" aria-expanded="false" data-sp="zustand"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span class="stx"><b>Zustand &amp; Diagnose</b><small id="sum-zustand"></small></span><span class="chev">›</span></button>
   </div>
   <div class="spage" data-sp="zustand" hidden>
-  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Zustand &amp; Diagnose</h3></div>
 <div class="card">
     <h2>Heizgerät</h2>
     <div class="kv" id="devInfo"></div>
@@ -543,7 +535,7 @@ themeApply();
 <div class="card">
     <h2>Fehlerspeicher <details class="more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="menu"><button id="errRead">Neu auslesen</button><button id="errClear" class="dng">Fehlerspeicher löschen …</button></div></details></h2>
     <p class="hint st" id="errInfo"></p>
-    <div id="errList"><p class="hint">Wird beim Öffnen dieser Seite ausgelesen.</p></div>
+    <div id="errList"><p class="hint">Wird beim Aufklappen ausgelesen.</p></div>
     <div class="row"><button class="btn small sec" id="errShare">Teilen / Speichern</button></div>
     <button class="btn danger" id="errUnlock" disabled style="margin-top:10px" title="Nur aktiv, wenn die Heizung eine Sperre meldet">Sperre aufheben</button>
     <p class="hint">„Sperre aufheben“ ist nur aktiv, wenn sich die Heizung nach wiederholten Störungen gesperrt hat. Es löscht den Fehlerspeicher – vorher die Ursache beheben (z.B. tanken), sonst sperrt sie sich wieder.</p>
@@ -555,8 +547,10 @@ themeApply();
     <div class="logBtns"><button class="btn small sec" id="logShare" title="Ganzes gespeichertes Protokoll (im WLAN bis 2000 Zeilen) als Datei teilen oder speichern">Alles teilen / speichern</button><button class="btn small sec" id="logCopyVer" title="Einträge seit dem letzten Firmware-Update in die Zwischenablage">Seit Update kopieren</button><button class="btn small sec wide" id="logCopyBoth" title="Einträge seit dem letzten Update von Hauptgerät und Zweitdisplay zusammen in die Zwischenablage – z.B. für einen Chat">Haupt- und Zweitdisplay kopieren (seit Update)</button></div>
   </div>
   </div>
+  <div class="card sidx">
+    <button class="srow" aria-expanded="false" data-sp="verbindung"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1"/></svg><span class="stx"><b>Verbindung &amp; Zugang</b><small id="sum-verbindung"></small></span><span class="chev">›</span></button>
+  </div>
   <div class="spage" data-sp="verbindung" hidden>
-  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Verbindung &amp; Zugang</h3></div>
 <div class="card">
     <h2>Zugriff</h2>
     <p class="hint" id="swHint" style="margin-top:0"></p>
@@ -599,8 +593,10 @@ themeApply();
     <div class="row" style="margin-top:10px"><button class="btn sec small" id="wClear">Passwortschutz entfernen</button><button class="btn small" id="accSave" disabled>Speichern</button></div>
   </div>
   </div>
+  <div class="card sidx">
+    <button class="srow" aria-expanded="false" data-sp="heizbetrieb"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.3 1.2-4 2.4-5 0 2 .8 3.2 2 3.7C11.2 9 10.2 5.6 12 2z"/></svg><span class="stx"><b>Heizbetrieb</b><small id="sum-heizbetrieb"></small></span><span class="chev">›</span></button>
+  </div>
   <div class="spage" data-sp="heizbetrieb" hidden>
-  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Heizbetrieb</h3></div>
 <div class="card">
     <h2>Warm um … (Vorheizen bis zur Abfahrt)</h2>
     <p class="hint" style="margin-top:0">Für „Warm um“ berechnet der ESP den Start aus der Temperatur: je kälter, desto früher. Kurz vorher (ab „höchstens“ + 15 min vor der Abfahrt) ruft er die Außentemperatur alle 5 min frisch ab und rechnet den Start jedes Mal neu – der Start hängt also von der echten Temperatur kurz vor der Abfahrt ab, nicht von der beim Einstellen.</p>
@@ -645,8 +641,10 @@ themeApply();
     <button class="btn danger" id="stReset" style="margin-top:12px">Statistik zurücksetzen</button>
   </div>
   </div>
+  <div class="card sidx">
+    <button class="srow" aria-expanded="false" data-sp="display"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span class="stx"><b>Display &amp; Darstellung</b><small id="sum-display"></small></span><span class="chev">›</span></button>
+  </div>
   <div class="spage" data-sp="display" hidden>
-  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Display &amp; Darstellung</h3></div>
 <div class="card" id="dpCard" hidden>
     <h2>Drehregler-Display</h2>
     <label class="f" for="dpBright">Helligkeit: <b id="dpBrightV">80 %</b></label>
@@ -666,8 +664,10 @@ themeApply();
     <p class="hint">Gilt nur für dieses Gerät. „Automatisch“ folgt der Einstellung von Handy bzw. Computer.</p>
   </div>
   </div>
+  <div class="card sidx">
+    <button class="srow" aria-expanded="false" data-sp="system"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span class="stx"><b>System</b><small id="sum-system"></small></span><span class="chev">›</span></button>
+  </div>
   <div class="spage" data-sp="system" hidden>
-  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">System</h3></div>
   <div class="card" id="ecoCard">
     <h2>Sparmodus</h2>
     <label class="f" for="ecoMode">Strom sparen</label>
@@ -727,8 +727,10 @@ themeApply();
   </div>
   <button class="btn danger" id="restart" style="margin:6px 0 20px">HH9000 neu starten</button>
   </div>
+  <div class="card sidx">
+    <button class="srow" aria-expanded="false" data-sp="erweitert"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span class="stx"><b>Erweitert (W-Bus)</b><small id="sum-erweitert"></small></span><span class="chev">›</span></button>
+  </div>
   <div class="spage" data-sp="erweitert" hidden>
-  <div class="sphead"><button class="spback" aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 class="sgrp">Erweitert (W-Bus)</h3></div>
 <div class="card">
     <h2>W-Bus Diagnose</h2>
     <p class="hint" style="margin-top:0">Kommando + Daten in Hex, Header/Länge/Prüfsumme werden ergänzt. Bsp.: <code>50 05</code> (Sensoren), <code>51 0A</code> (Gerätename)</p>
@@ -753,6 +755,7 @@ themeApply();
     <p class="hint" id="snInfo"></p>
     <pre id="snOut" hidden style="white-space:pre;overflow-x:auto;max-height:420px"></pre>
     <div class="row"><button class="btn small sec" id="snShare">Teilen / Speichern</button></div>
+  </div>
   </div>
   </div>
 </section>
@@ -1027,7 +1030,7 @@ function viaUi(){const v=$('via');if(!v)return;let t,bad=false;
   else{t=location.hostname||'lokal';bad=lanFails>0}
   const h=(demo?'':ic)+'<span>'+t+'</span>';if(v.innerHTML!=h)v.innerHTML=h;
   v.title=(demo?'Demo':REMOTE?'Fernzugriff über das Internet':'Direkt im WLAN')+' – antippen zum Wechseln';v.style.color=bad?'var(--warn)':'';sigUi()}
-$('via').onclick=$('sig').onclick=()=>{document.querySelector('nav button[data-tab=set]').click();spShow('verbindung')};
+$('via').onclick=$('sig').onclick=()=>{document.querySelector('nav button[data-tab=set]').click();spOpen('verbindung',true);document.querySelector('.srow[data-sp=verbindung]').scrollIntoView({behavior:'smooth'})};
 // ---- Animationen (ab 3.20.0) ----
 const MOTION_OK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Zahl weich auf den neuen Wert zählen (beim ersten Mal von 0); fmt(v) liefert den Text bzw. HTML
@@ -1703,7 +1706,7 @@ $('fFac').onchange=()=>{const f=+$('fFac').value;if(!(f>=50&&f<=200))return toas
 $('stReset').onclick=async()=>{if(!confirm('Statistik und Verlauf wirklich zurücksetzen? Das lässt sich nicht rückgängig machen.'))return;
   try{await api('/api/stats/reset',{});toast('Statistik zurückgesetzt');loadStats()}catch(e){toast('Fehler: '+e.message)}};
 /* ---------- Versions-Plakette: führt zum Firmware-Update ---------- */
-$('ver').onclick=()=>{if(S&&S.fwNew){document.querySelector('nav [data-tab=set],[data-tab=set]').click();try{history.pushState({sp:'system'},'','#system')}catch(e){}spShow('system');setTimeout(()=>$('fwCard').scrollIntoView({behavior:'smooth'}),50)}else halEgg()};
+$('ver').onclick=()=>{if(S&&S.fwNew){document.querySelector('nav [data-tab=set],[data-tab=set]').click();spOpen('system',true);setTimeout(()=>$('fwCard').scrollIntoView({behavior:'smooth'}),50)}else halEgg()};
 /* ---------- Darstellung ---------- */
 function themeUI(c){$('themeSeg').querySelectorAll('button').forEach(b=>b.className=b.dataset.k==c?'act':'')}
 $('themeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('sh_theme',b.dataset.k)}catch(e){}
@@ -1895,12 +1898,12 @@ $('rawSend').onclick=async()=>{const r=await api('/api/raw',{hex:$('raw').value}
 $('restart').onclick=async()=>{if(!confirm('HH9000 neu starten?'))return;await api('/api/restart',{});toast('Neustart …')};
 
 /* ---------- Einstellungen: Übersicht und Unterseiten ---------- */
-let SET=null;
-function spShow(k){document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.sp!=k);$('setHome').hidden=!!k;window.scrollTo(0,0);
-  if(k=='zustand'){logLoad();foLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad();ghLoad()}if(!k)setSummaries()}
-document.querySelectorAll('.srow').forEach(b=>b.onclick=()=>{try{history.pushState({sp:b.dataset.sp},'','#'+b.dataset.sp)}catch(e){}vt(()=>spShow(b.dataset.sp),1)});
-document.querySelectorAll('.spback').forEach(b=>b.onclick=()=>{if(history.state&&history.state.sp)history.back();else vt(()=>spShow(''),-1)});
-window.addEventListener('popstate',e=>{if($('tab-set').classList.contains('act')){const k=e.state&&e.state.sp||'';vt(()=>spShow(k),k?1:-1)}});
+let SET=null,spInit=0;
+function spOpen(k,on){const p=document.querySelector('.spage[data-sp="'+k+'"]'),r=document.querySelector('.srow[data-sp="'+k+'"]');if(!p)return;
+  if(on===undefined)on=p.hidden;p.hidden=!on;r.setAttribute('aria-expanded',on);
+  try{const o=[...document.querySelectorAll('.spage')].filter(x=>!x.hidden).map(x=>x.dataset.sp);localStorage.setItem('hh_spOpen',o.join(','))}catch(e){}
+  if(on){if(k=='zustand'){logLoad();foLoad();if(Date.now()-errAt>60000)errLoad()}if(k=='system'){loadSys();foLoad();ghLoad()}}setSummaries()}
+document.querySelectorAll('.srow').forEach(b=>b.onclick=()=>spOpen(b.dataset.sp));
 // Kurzstatus je Bereich in der Übersicht
 function hostRemember(){if(SET&&SET.host)try{localStorage.setItem('sh_host',SET.host.toLowerCase())}catch(e){}}
 function setSummaries(){
@@ -1954,7 +1957,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x==b));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id=='tab-'+b.dataset.tab));
   window.scrollTo(0,0)},dir);
-  if(b.dataset.tab=='plan')loadSched();if(b.dataset.tab=='stat')loadStats();if(b.dataset.tab=='set'){loadSettings();loadSys();spShow('');try{if(history.state&&history.state.sp)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}});
+  if(b.dataset.tab=='plan')loadSched();if(b.dataset.tab=='stat')loadStats();if(b.dataset.tab=='set'){loadSettings();loadSys();if(!spInit){spInit=1;let o='';try{o=localStorage.getItem('hh_spOpen')||''}catch(e){}o.split(',').forEach(k=>k&&spOpen(k,true))}setSummaries()}});
 
 if(REMOTE){$('fwLocal').hidden=true;$('fwRemote').hidden=false;remoteInit();}
 swInit();

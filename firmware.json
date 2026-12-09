@@ -1,7 +1,7 @@
 {
- "version": "3.26.1",
+ "version": "3.26.2",
  "file": "firmware.bin",
- "size": 1977344,
- "sha256": "fc589445b62f96883bb2841bf213ac53679c0286a4e53c13aed279a025a8fd2f",
- "notes": "'Jetzt prüfen' installiert nicht mehr automatisch – du wählst 'Installieren' selbst (Auto-Update wartet 1 h). Zweitdisplay heißt jetzt <Hauptgerät>-2 (weitere -3, -4 …)."
+ "size": 1977248,
+ "sha256": "b13c1d419fff6fe4b541cf8ad66d33dd0bba723e469e6de7cb6310d65fc03077",
+ "notes": "Einstellungen als Akkordeon: Bereiche klappen direkt auf, mehrere gleichzeitig, bleiben offen; Zurück-Buttons entfernt"
 }
