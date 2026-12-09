@@ -1,7 +1,7 @@
 {
- "version": "3.24.8",
+ "version": "3.25.0",
  "file": "firmware.bin",
- "size": 1936112,
- "sha256": "40c078fb68c604bc5cf55f40313f925a2a8b497b689c7b5981bea4d3596765a9",
- "notes": "MQTT-Fehlversuche fluten das Protokoll nicht mehr: erste 3, dann ca. alle 20 min, nach 2 h nur noch stündlich."
+ "size": 1965408,
+ "sha256": "3f5343e5c342c2fc0425745f839fa05a99aa5b9a1425acbfaec0b95dc47858e6",
+ "notes": "Zweitdisplay: ein zweites CrowPanel zeigt den Zustand des Hauptgeräts und bedient es per WLAN. Neues Gerät fragt beim ersten Start nach der Rolle (Drehring beim Einschalten gedrückt = neu wählen)."
 }
