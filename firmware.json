@@ -1,7 +1,7 @@
 {
- "version": "3.25.4",
+ "version": "3.25.5",
  "file": "firmware.bin",
- "size": 1975472,
- "sha256": "d8416117c31f586ef65074949b867a0367cc9f588ef483e6f957486bc3083f8f",
- "notes": "Zweitdisplay: findet es das Hauptgerät im aktuellen WLAN nicht, probiert es die anderen bekannten WLANs und bleibt dort, wo das Hauptgerät antwortet (wird gemerkt)."
+ "size": 1975504,
+ "sha256": "a7d7c6f29320ff460de17ddd0b3f148e2c4560886d983818f4e3e1dc484415d5",
+ "notes": "Zweitdisplay-Protokoll aufgeräumt: kurze Aussetzer erscheinen gar nicht mehr (weder 'verloren' noch 'verbunden'), keine Statistik-/Verlauf-Meldungen."
 }
