@@ -651,10 +651,10 @@ themeApply();
     <label class="f" for="dpBright">Helligkeit: <b id="dpBrightV">80 %</b></label>
     <input type="range" id="dpBright" min="10" max="100" step="10">
     <label class="f" for="dpSleep">Display aus nach</label>
-    <select id="dpSleep"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie</option></select>
+    <select id="dpSleep"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
     <label class="f" for="dpLedB">LED-Ring Helligkeit: <b id="dpLedBV">25 %</b></label>
     <input type="range" id="dpLedB" min="10" max="100" step="10">
-    <label class="f" for="dpLed">LED-Ring unter dem Display: aus nach</label>
+    <label class="f" for="dpLed">LED-Ring unter dem Display aus nach</label>
     <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
     <div class="row" style="margin:12px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Gewitter und Sternenhimmel dezent im Hintergrund – am Display (Startbildschirm) und hier hinter den Kacheln.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
     <p class="hint">Gilt für das Display am Gerät und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Nachts (20–7 Uhr) ist das Display automatisch dunkler.</p>
@@ -1954,7 +1954,7 @@ function setSummaries(){
     put('heizbetrieb',(SET.battProt!==false?'Batterieschutz '+(S&&S.batt?S.batt.type:''):'Batterieschutz aus')+' · '+mm,SET.battProt===false?'warn':'');
     let tk='dark';try{tk=localStorage.getItem('sh_theme')||'dark'}catch(e){}
     const th={dark:'dunkel',light:'hell',auto:'automatisch'}[tk]||'';
-    const d=SET.display;put('display',d?'Helligkeit '+d.bright+' % · aus nach '+(d.sleep?(d.sleep>=60?d.sleep/60+' min':d.sleep+' s'):'nie')+' · '+th:'Darstellung '+th);
+    const d=SET.display;put('display',d?'Helligkeit '+d.bright+' % · '+(d.sleep?'aus nach '+(d.sleep>=60?d.sleep/60+' min':d.sleep+' s'):'immer an')+' · '+th:'Darstellung '+th);
   }
 }
 // Sparmodus

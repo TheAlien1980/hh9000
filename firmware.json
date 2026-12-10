@@ -1,7 +1,7 @@
 {
- "version": "3.27.1",
+ "version": "3.27.2",
  "file": "firmware.bin",
- "size": 1984928,
- "sha256": "d293b4cf802f97bb25e8cb7694bbd5cc9c875a8bf26859892eee1bb02e54a63a",
- "notes": "Display-Menü: Schnellwahl „wie zuletzt“ entfernt"
+ "size": 1984848,
+ "sha256": "0b81e1f1f4d33253a3fb4532b969f363f93f6f875b1765b6e6996ea3e9bec9db",
+ "notes": "Sparmodus am Display jetzt unter Einstellungen; „nie (immer an)“ einheitlich formuliert"
 }
