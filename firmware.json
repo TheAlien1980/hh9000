@@ -1,7 +1,7 @@
 {
- "version": "3.27.0",
+ "version": "3.27.1",
  "file": "firmware.bin",
- "size": 1985600,
- "sha256": "356f159ad015ee91fa1425b663a3fc7fdd867886bec8d05b62ec7fc60a3f6d71",
- "notes": "Display blendet sanfter aus; Zweitdisplay: Update-Seite wie beim Hauptgerät mit Fortschritt; Hauptgerät zeigt Version der Zweitdisplays und kann deren Update anstoßen"
+ "size": 1984928,
+ "sha256": "d293b4cf802f97bb25e8cb7694bbd5cc9c875a8bf26859892eee1bb02e54a63a",
+ "notes": "Display-Menü: Schnellwahl „wie zuletzt“ entfernt"
 }
