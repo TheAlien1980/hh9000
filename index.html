@@ -259,6 +259,7 @@ pre{background:var(--pre-bg);border:1px solid var(--line);border-radius:12px;pad
 .demo{background:var(--demo-bg);border-color:var(--demo-line);color:var(--demo-fg)}
 .prog{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
 .prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.zwRow{padding:10px 0;border-top:1px solid var(--line)}.zwRow:first-child{border-top:0;padding-top:4px}
 .dcurve svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .dcurve .ax{font:10.5px system-ui;fill:var(--ch-ax);font-variant-numeric:tabular-nums}
 .dcurve .gl{stroke:var(--ch-grid);stroke-width:1}
@@ -715,6 +716,10 @@ themeApply();
       <p class="hint" id="foAutoSt" hidden></p>
       <p class="hint">Der ESP prüft alle 10 min selbst. Klappt auch über den Fernzugriff.</p>
     </div>
+    <div id="zwFw" hidden>
+      <label class="f">Zweitdisplays</label>
+      <div id="zwList"></div>
+    </div>
     <div id="fwLocal">
       <label class="f" for="fwFile">Oder Datei hochladen (.bin)</label>
       <input type="file" id="fwFile" accept=".bin,application/octet-stream" style="width:100%;color:var(--mut)">
@@ -968,7 +973,10 @@ function mock(p,b){
   if(p=='/api/fwonline'){const a=b&&b.action;M.fo=M.fo||{st:'idle',got:0};
     if(a=='check')M.fo.st='avail';if(a=='install'){M.fo.st='load';M.fo.got=0}
     if(M.fo.st=='load'){M.fo.got+=300000;if(M.fo.got>=1870000){M.fo.got=1870000;M.fo.st='none';M.fo.inst=1}}
-    return{ok:true,state:M.fo.st,cur:M.fo.inst?'3.17.1':'3.17.0',latest:'3.17.1',newer:!M.fo.inst,notes:'Demo-Änderungen',size:1870000,got:M.fo.got,checkedAgo:M.fo.st=='idle'?null:5,heaterOn:false}}
+    M.zw=M.zw||{fw:'3.16.2',state:'none',pct:0};if(a=='zweit'){M.zw.state='load';M.zw.pct=0}
+    if(M.zw.state=='load'){M.zw.pct+=20;if(M.zw.pct>=100){M.zw={fw:M.fo.inst?'3.17.1':'3.17.0',state:'idle',pct:0}}}
+    return{ok:true,state:M.fo.st,cur:M.fo.inst?'3.17.1':'3.17.0',latest:'3.17.1',newer:!M.fo.inst,notes:'Demo-Änderungen',size:1870000,got:M.fo.got,checkedAgo:M.fo.st=='idle'?null:5,heaterOn:false,
+      zweit:[{host:'HH9000-2',ip:'192.168.1.51',fw:M.zw.fw,ago:2,online:true,state:M.zw.state,pct:M.zw.pct}]}}
   if(p=='/api/system')return b&&b.rollback?{ok:true}:{fw:'2.2.0 (Demo)',reset:'Firmware-Update (Weboberfläche)',resetAt:'29.11.2026 22:33',uptime:188460,confirmed:true,rollback:true,prev:'2.1.0 (Nov 24 2026 10:12:44)'};
   if(p=='/api/log'){M.logN=(M.logN||3)+1;const l=[];for(let i=M.logN;i>0;i--)l.push('23.11. 18:'+pad(i%60)+':00  Demo-Eintrag '+i);return{log:l.slice(0,150),seq:M.logN,prev:['23.11. 07:12:40  Demo: Heizen gestartet (Display)','23.11. 07:12:02  Firmware aktualisiert: 3.4.0 → 3.5.0 (Demo)','23.11. 07:12:02  Demo: Start: 3.5.0, Grund: Firmware-Update','──────── Neustart ────────','23.11. 06:50:11  Demo: alter Eintrag vor dem Update','──────── Neustart ────────']}}
   if(p=='/api/unlock'){M.locked=false;M.fault=undefined;return{ok:true,msg:'Sperre aufgehoben – die Heizung kann wieder gestartet werden'}}
@@ -1467,9 +1475,31 @@ function foShow(r){const g=$('foGo'),m=$('foMsg'),pr=$('foProg');clearTimeout(fo
   m.textContent=t;pr.hidden=r.state!='load'&&r.state!='done';$('foBar').style.width=(r.state=='done'?100:r.size?r.got/r.size*100:0)+'%';
   g.hidden=!(r.newer&&(r.state=='avail'||r.state=='err'));g.textContent='Version '+r.latest+' installieren';g.disabled=busy;$('foCheck').disabled=busy||r.state=='done';
   const as=$('foAutoSt');as.hidden=!(r.auto&&(r.autoWhy||r.blocked));as.textContent=r.autoWhy?'Automatisch: '+r.autoWhy+'.':r.blocked?'Version '+r.blocked+' wurde zurückgenommen und wird nicht automatisch installiert.':'';
-  if(busy)foTimer=setTimeout(foLoad,REMOTE?2500:1000);
+  if(zwShow(r.zweit||[],r.cur)||busy)foTimer=setTimeout(foLoad,REMOTE?2500:1000);
   if(r.state=='done'&&!r.heaterOn&&!foReload){foReload=1;if(REMOTE)foTimer=setTimeout(()=>{foReload=0;foLoad()},30000);else setTimeout(()=>location.reload(),25000)}
   else if(r.state=='done')foTimer=setTimeout(foLoad,10000)}
+// Zweitdisplays: Version und Update-Zustand (melden sich bei jeder Abfrage beim Hauptgerät)
+const vNum=v=>{const m=/^(\d+)\.(\d+)\.(\d+)/.exec(v||'');return m?m[1]*1e6+m[2]*1e3+ +m[3]:0};
+function zwShow(z,cur){$('zwFw').hidden=!z.length;let busy=false;
+  $('zwList').innerHTML=z.map(p=>{const known=vNum(p.fw)>0,old=known&&vNum(p.fw)<vNum(cur),ld=p.state=='load',ck=p.state=='check',dn=p.state=='done';
+    if(p.online&&(ld||ck||dn))busy=true;let st,btn=false;
+    if(!p.online)st='nicht verbunden (zuletzt vor '+fmtIn(p.ago)+')';
+    else if(!known)st='Firmware vor 3.27.0 – holt sich '+cur+' automatisch';
+    else if(ld)st='lädt Update … '+p.pct+' %';
+    else if(ck)st='prüft auf GitHub …';
+    else if(dn)st='installiert – startet neu …';
+    else if(p.state=='err'){st='Update fehlgeschlagen – Details im Protokoll des Zweitdisplays';btn=old||!!p.latest}
+    else if(old){st='älter als das Hauptgerät – holt sich '+cur+' automatisch (spätestens in ca. 10 min)';btn=true}
+    else if(p.latest){st='Version '+p.latest+' verfügbar';btn=true}
+    else if(vNum(p.fw)>vNum(cur))st='neuer als das Hauptgerät – bitte das Hauptgerät aktualisieren';
+    else st='aktuell';
+    return '<div class="zwRow"><div class="kv"><span>'+esc(p.host)+'.local</span><b>'+esc(p.fw)+'</b></div><p class="hint" style="margin:4px 0 0">'+esc(st)+'</p>'
+      +(p.online&&(ld||dn)?'<div class="prog"><i style="width:'+(dn?100:p.pct)+'%"></i></div>':'')
+      +(btn&&p.online?'<button class="btn sec" style="margin-top:8px" data-zw="'+esc(p.host)+'">Zweitdisplay aktualisieren</button>':'')+'</div>'}).join('');
+  $('zwList').querySelectorAll('[data-zw]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Neueste Firmware auf „'+b.dataset.zw+'“ laden und installieren? Das Zweitdisplay startet danach neu (ca. 1 min).'))return;
+    b.disabled=true;try{const r=await api('/api/fwonline',{action:'zweit',host:b.dataset.zw});toast('Update am Zweitdisplay angestoßen');foShow(r)}catch(e){toast('Fehler: '+e.message);b.disabled=false}});
+  return busy}
 /* ---------- Statistik-Sicherung auf GitHub ---------- */
 let ghTimer=0;
 function ghShow(r){if(!r)return;$('ghOn').checked=!!r.on;if(document.activeElement!==$('ghRepo'))$('ghRepo').value=r.repo||'';

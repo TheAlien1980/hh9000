@@ -1,7 +1,7 @@
 {
- "version": "3.26.3",
+ "version": "3.27.0",
  "file": "firmware.bin",
- "size": 1977392,
- "sha256": "c35b00c94b810228eb910a2f5a8869388435a7c9656fdf16f096ee4c59175e70",
- "notes": "Knopfdruck löst kein Touch-Tippen/Wischen mehr mit aus; Klick auf schlafendes Display schaltet es nicht gleich wieder aus"
+ "size": 1985600,
+ "sha256": "356f159ad015ee91fa1425b663a3fc7fdd867886bec8d05b62ec7fc60a3f6d71",
+ "notes": "Display blendet sanfter aus; Zweitdisplay: Update-Seite wie beim Hauptgerät mit Fortschritt; Hauptgerät zeigt Version der Zweitdisplays und kann deren Update anstoßen"
 }
