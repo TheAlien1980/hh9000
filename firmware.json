@@ -1,7 +1,7 @@
 {
- "version": "3.27.8",
+ "version": "3.27.9",
  "file": "firmware.bin",
- "size": 1994176,
- "sha256": "2287b63b487e9f897e148a3f17202c575e2dcba83e31cb29e636ac5d70492567",
- "notes": "Seltenen Absturz im Display-Treiber behoben; Update holt vor der Installation die aktuellen Angaben frisch"
+ "size": 1998160,
+ "sha256": "0a2c6a45ff90fa41d832bb07bb23e037242d351d20f77733c2e7afc027e7083f",
+ "notes": "Zweitdisplay verbindet sich unterwegs ohne WLAN mit dem Setup-WLAN des Hauptgeräts"
 }
