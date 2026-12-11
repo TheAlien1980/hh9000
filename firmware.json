@@ -1,7 +1,7 @@
 {
- "version": "3.27.4",
+ "version": "3.27.5",
  "file": "firmware.bin",
- "size": 1986352,
- "sha256": "f942f981bb9990167324e34934c6fb649b6b5d4ffa822da7c8c5976829afa59e",
- "notes": "Zweitdisplay: Aussetzer bis 30 s überbrückt, danach normaler Bildschirm mit „Keine Verbindung“ statt Startbildschirm (kein oranges Aufblitzen mehr)"
+ "size": 1991296,
+ "sha256": "ed10e498b0642fef755d009f308b9aae9f98a6ee444d1d76f8355b4bbd7afdd3",
+ "notes": "Zweitdisplay-Weboberfläche im gleichen Design wie das Hauptgerät (Karten, Knöpfe, Meldungen); Neustart-Grund im Protokoll"
 }
