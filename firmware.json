@@ -1,7 +1,7 @@
 {
- "version": "3.27.3",
+ "version": "3.27.4",
  "file": "firmware.bin",
- "size": 1985744,
- "sha256": "837d2ee36e52d57a04a071afa44100407ec9de3ad5c009db9c5b5046e9c7b1f8",
- "notes": "Protokoll: Verbindungsaussetzer mit Beginn und Dauer, Hauptgerät meldet ausbleibende Zweitdisplay-Abfragen; falsche Meldung „Hauptschleife blockiert“ beim Einschalten behoben"
+ "size": 1986352,
+ "sha256": "f942f981bb9990167324e34934c6fb649b6b5d4ffa822da7c8c5976829afa59e",
+ "notes": "Zweitdisplay: Aussetzer bis 30 s überbrückt, danach normaler Bildschirm mit „Keine Verbindung“ statt Startbildschirm (kein oranges Aufblitzen mehr)"
 }
