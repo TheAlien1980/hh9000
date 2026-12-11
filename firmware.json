@@ -1,7 +1,7 @@
 {
- "version": "3.27.10",
+ "version": "3.27.11",
  "file": "firmware.bin",
- "size": 1998336,
- "sha256": "dfcd7b7d2002d39d4bfc755cdc4513dac774193808318eaec992416cb9e36444",
- "notes": "Zweitdisplay fragt nach einer fehlgeschlagenen Abfrage sofort ein zweites Mal"
+ "size": 1998544,
+ "sha256": "4b3ad466b885de24c1aaeb966d51cc4c94509749957e65143de80840f50b9e99",
+ "notes": "Hauptgerät: WLAN-Stromsparbetrieb aus (schnellere Antworten fürs Zweitdisplay), im Sparmodus wieder an"
 }
