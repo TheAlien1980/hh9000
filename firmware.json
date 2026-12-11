@@ -1,7 +1,7 @@
 {
- "version": "3.27.7",
+ "version": "3.27.8",
  "file": "firmware.bin",
- "size": 1993920,
- "sha256": "a22e6052b3b46de1c6fe0c687686818ea809ab82a8486214a64d7ef4984c23bd",
- "notes": "GitHub-Sicherung: wartet beim Start auf MQTT, versucht nach Fehlern schneller erneut und zeigt den nächsten Versuch an"
+ "size": 1994176,
+ "sha256": "2287b63b487e9f897e148a3f17202c575e2dcba83e31cb29e636ac5d70492567",
+ "notes": "Seltenen Absturz im Display-Treiber behoben; Update holt vor der Installation die aktuellen Angaben frisch"
 }
