@@ -1,7 +1,7 @@
 {
- "version": "3.27.2",
+ "version": "3.27.3",
  "file": "firmware.bin",
- "size": 1984848,
- "sha256": "0b81e1f1f4d33253a3fb4532b969f363f93f6f875b1765b6e6996ea3e9bec9db",
- "notes": "Sparmodus am Display jetzt unter Einstellungen; „nie (immer an)“ einheitlich formuliert"
+ "size": 1985744,
+ "sha256": "837d2ee36e52d57a04a071afa44100407ec9de3ad5c009db9c5b5046e9c7b1f8",
+ "notes": "Protokoll: Verbindungsaussetzer mit Beginn und Dauer, Hauptgerät meldet ausbleibende Zweitdisplay-Abfragen; falsche Meldung „Hauptschleife blockiert“ beim Einschalten behoben"
 }
