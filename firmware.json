@@ -1,7 +1,7 @@
 {
- "version": "3.27.6",
+ "version": "3.27.7",
  "file": "firmware.bin",
  "size": 1993424,
  "sha256": "8498eb4acdf9af2fdfd8efd19b3ff6a67d00d15ecb2898c764eb02d35949a007",
- "notes": "Design (Dunkel/Hell/Automatisch) wird im Gerät gespeichert – gilt für alle Handys und die Zweitdisplay-Seite"
+ "notes": "GitHub-Sicherung: wartet beim Start auf MQTT, versucht nach Fehlern schneller erneut und zeigt den nächsten Versuch an"
 }

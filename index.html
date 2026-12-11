@@ -1505,8 +1505,11 @@ let ghTimer=0;
 function ghShow(r){if(!r)return;$('ghOn').checked=!!r.on;if(document.activeElement!==$('ghRepo'))$('ghRepo').value=r.repo||'';
   $('ghTok').placeholder=r.hasToken?'gespeichert – nur zum Ändern eintragen':'github_pat_…';
   $('ghLast').textContent=r.lastUp?new Date(r.lastUp*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'noch keine';
-  $('ghSt').textContent=r.busy?'überträgt …':r.err?r.err:r.info?r.info:!r.on?'aus':!r.merged?'wartet auf Internet/Uhrzeit':'ok';
-  $('ghSt').style.color=r.err?'var(--bad)':'';
+  const ghRt=r.retryAt?new Date(r.retryAt*1000):r.retryIn!=null?new Date(Date.now()+r.retryIn*1000):null;
+  const ghRetry=r.err&&ghRt?'nicht erreicht – nächster Versuch um '+ghRt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+  $('ghSt').textContent=r.busy?'überträgt …':ghRetry||(r.err?r.err:r.info?r.info:!r.on?'aus':!r.merged?'wartet auf Internet, Uhrzeit und MQTT':'ok');
+  $('ghSt').title=r.err||'';
+  $('ghSt').style.color=ghRetry?'var(--warn)':r.err?'var(--bad)':'';
   clearTimeout(ghTimer);if(r.busy||r.pending)ghTimer=setTimeout(ghLoad,2000)}
 async function ghLoad(){try{ghShow(await api('/api/ghbak'))}catch(e){}}
 async function ghPost(b,msg){try{const r=await api('/api/ghbak',b);if(msg)toast(msg);r.pending=!!b.action;ghShow(r)}catch(e){toast('Fehler: '+e.message)}}
