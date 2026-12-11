@@ -1114,7 +1114,7 @@ async function geoSend(){  // Standort vom Handy fürs Wetter: nur über HTTPS (
   try{if(navigator.permissions){const p=await navigator.permissions.query({name:'geolocation'});if(p.state=='denied')return}}catch(e){}
   navigator.geolocation.getCurrentPosition(p=>{api('/api/geo',{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),acc:Math.round(p.coords.accuracy)}).catch(()=>{})},
     ()=>{},{enableHighAccuracy:false,maximumAge:600000,timeout:20000})}
-function render(){viaUi();
+function render(){viaUi();themeSync();
   const b=$('banner');
   if(REMOTE){
     if(!RC)return;
@@ -1739,8 +1739,14 @@ $('stReset').onclick=async()=>{if(!confirm('Statistik und Verlauf wirklich zurü
 $('ver').onclick=()=>{if(S&&S.fwNew){document.querySelector('nav [data-tab=set],[data-tab=set]').click();spOpen('system',true);setTimeout(()=>$('fwCard').scrollIntoView({behavior:'smooth'}),50)}else halEgg()};
 /* ---------- Darstellung ---------- */
 function themeUI(c){$('themeSeg').querySelectorAll('button').forEach(b=>b.className=b.dataset.k==c?'act':'')}
+// Design wird im HH9000 gespeichert (gilt für alle Handys und die Zweitdisplay-Seite), im Browser nur zwischengespeichert
 $('themeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('sh_theme',b.dataset.k)}catch(e){}
-  themeUI(themeApply());toast(b.dataset.k=='dark'?'Dunkles Design':b.dataset.k=='light'?'Helles Design':'Design folgt dem Gerät')});
+  themeUI(themeApply());if(S)S.theme=b.dataset.k;themeHold=Date.now()+8000;
+  autoSave('theme',{theme:b.dataset.k},b.dataset.k=='dark'?'Dunkles Design':b.dataset.k=='light'?'Helles Design':'Design folgt dem Handy',0)});
+let themeHold=0,themeMig=0;
+function themeSync(){if(!S||demo||Date.now()<themeHold)return;let c='dark';try{c=localStorage.getItem('sh_theme')||'dark'}catch(e){}
+  if(!S.theme){if(!themeMig&&S.fw){themeMig=1;api('/api/settings',{theme:c}).catch(()=>{themeMig=0})}return}  // erstes Mal: Wahl aus dem Browser ins Gerät
+  if(c!==S.theme){try{localStorage.setItem('sh_theme',S.theme)}catch(e){}themeUI(themeApply())}}
 themeUI(themeApply());
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>themeApply())}catch(e){}
 function bInfo(){const t=+$('bType').value;$('bInfo').textContent=BPRE[t][2]+' Unter Last (Heizung läuft) liegt die Spannung etwas niedriger, die Werte berücksichtigen das bereits.'}
