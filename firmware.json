@@ -1,7 +1,7 @@
 {
  "version": "3.27.7",
  "file": "firmware.bin",
- "size": 1993424,
- "sha256": "8498eb4acdf9af2fdfd8efd19b3ff6a67d00d15ecb2898c764eb02d35949a007",
+ "size": 1993920,
+ "sha256": "a22e6052b3b46de1c6fe0c687686818ea809ab82a8486214a64d7ef4984c23bd",
  "notes": "GitHub-Sicherung: wartet beim Start auf MQTT, versucht nach Fehlern schneller erneut und zeigt den nächsten Versuch an"
 }
