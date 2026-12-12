@@ -1,7 +1,7 @@
 {
- "version": "3.27.11",
+ "version": "3.28.0",
  "file": "firmware.bin",
- "size": 1998544,
- "sha256": "4b3ad466b885de24c1aaeb966d51cc4c94509749957e65143de80840f50b9e99",
- "notes": "Hauptgerät: WLAN-Stromsparbetrieb aus (schnellere Antworten fürs Zweitdisplay), im Sparmodus wieder an"
+ "size": 2001296,
+ "sha256": "c12c29ad33001613e030e862d4fb6fc4e956630da2a591fc265e45eeb085d624",
+ "notes": "Nachtdimmung am Gerät und im Web einstellbar (aus, Stärke, ab/bis) – Standard jetzt aus"
 }
