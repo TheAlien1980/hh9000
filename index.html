@@ -646,23 +646,32 @@ themeApply();
     <button class="srow" aria-expanded="false" data-sp="display"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span class="stx"><b>Display &amp; Darstellung</b><small id="sum-display"></small></span><span class="chev">›</span></button>
   </div>
   <div class="spage" data-sp="display" hidden>
+<style>#dpNBox.off{opacity:.4}#dpDev{margin-bottom:8px}#dpDev button{padding:8px 6px;font-size:.92em}</style>
 <div class="card" id="dpCard" hidden>
-    <h2>Drehregler-Display</h2>
-    <label class="f" for="dpBright">Helligkeit: <b id="dpBrightV">80 %</b></label>
+    <h2>Display &amp; LED-Ring</h2>
+    <div class="seg" id="dpDev" hidden></div>
+    <p class="hint" id="dpDevHint" hidden></p>
+    <label class="f" for="dpBright">Displayhelligkeit: <b id="dpBrightV">80 %</b></label>
     <input type="range" id="dpBright" min="10" max="100" step="10">
-    <label class="f" for="dpNight">Nachtdimmung</label>
-    <select id="dpNight"><option value="100">Aus (nachts volle Helligkeit)</option><option value="90">90 % der Helligkeit</option><option value="80">80 % der Helligkeit</option><option value="70">70 % der Helligkeit</option><option value="60">60 % der Helligkeit</option><option value="50">50 % der Helligkeit</option><option value="40">40 % der Helligkeit</option><option value="30">30 % der Helligkeit</option><option value="20">20 % der Helligkeit</option><option value="10">10 % der Helligkeit</option></select>
-    <div id="dpNightT" style="display:flex;gap:10px" hidden><div style="flex:1"><label class="f" for="dpNFrom">ab</label><input type="time" id="dpNFrom" step="900"></div><div style="flex:1"><label class="f" for="dpNTo">bis</label><input type="time" id="dpNTo" step="900"></div></div>
     <label class="f" for="dpSleep">Display aus nach</label>
-    <select id="dpSleep"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
+    <select id="dpSleep"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
     <label class="f" for="dpLedB">LED-Ring Helligkeit: <b id="dpLedBV">25 %</b></label>
     <input type="range" id="dpLedB" min="10" max="100" step="10">
-    <label class="f" for="dpLedDim">LED-Ring bei ausgeschaltetem Display</label>
-    <select id="dpLedDim"><option value="0">Aus (Ring geht mit dem Display aus)</option><option value="10">10 % der LED-Helligkeit</option><option value="20">20 % der LED-Helligkeit</option><option value="30">30 % der LED-Helligkeit</option><option value="40">40 % der LED-Helligkeit</option><option value="50">50 % der LED-Helligkeit</option><option value="60">60 % der LED-Helligkeit</option><option value="70">70 % der LED-Helligkeit</option><option value="80">80 % der LED-Helligkeit</option><option value="90">90 % der LED-Helligkeit</option><option value="100">100 % (nicht dimmen)</option></select>
-    <label class="f" for="dpLed">LED-Ring unter dem Display aus nach</label>
-    <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
-    <div class="row" style="margin:12px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Gewitter und Sternenhimmel dezent im Hintergrund – am Display (Startbildschirm) und hier hinter den Kacheln.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
-    <p class="hint">Gilt für das Display am Gerät und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung; bei ausgeschaltetem Display wird er gedimmt (im Sparmodus ganz aus). „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Die Nachtdimmung macht das Display im gewählten Zeitraum dunkler (braucht die Uhrzeit).</p>
+    <label class="f" for="dpLed">LED-Ring aus nach</label>
+    <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
+    <div class="row" style="margin:16px 0 0"><div><b>Display nachts dimmen</b><p class="hint" id="dpSun" style="margin-top:2px">Von Sonnenuntergang bis Sonnenaufgang am Standort (Wetter).</p></div><label class="toggle"><input type="checkbox" id="dpNOn"><span></span></label></div>
+    <div id="dpNBox">
+    <label class="f" for="dpNBright">Displayhelligkeit nachts: <b id="dpNBrightV">30 %</b></label>
+    <input type="range" id="dpNBright" min="10" max="100" step="10">
+    <label class="f" for="dpNSleep">Display nachts aus nach</label>
+    <select id="dpNSleep"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
+    <label class="f" for="dpNLedB">LED-Ring Helligkeit nachts: <b id="dpNLedBV">10 %</b></label>
+    <input type="range" id="dpNLedB" min="10" max="100" step="10">
+    <label class="f" for="dpNLed">LED-Ring nachts aus nach</label>
+    <select id="dpNLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
+    </div>
+    <div class="row" style="margin:16px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Gewitter und Sternenhimmel dezent im Hintergrund – am Display (Startbildschirm) und hier hinter den Kacheln.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
+    <p class="hint">Gilt für das gewählte Display und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Im Sparmodus bleiben Display und LED-Ring aus.</p>
   </div>
 <div class="card">
     <h2>Darstellung</h2>
@@ -961,7 +970,7 @@ function mock(p,b){
   if(p=='/api/wifi')return b?{ok:true}:{nets:[{ssid:'Zuhause',en:true,passSet:true},{ssid:'Zuhause Mobil',en:true,passSet:true},{ssid:'Arbeit Gast',en:false,passSet:true},{ssid:'Freunde',en:true,passSet:true,noNet:true}],max:8,cur:'Zuhause',rssi:-61};
   if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
   if(p=='/api/restore')return{ok:true,restart:true};
-  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:25,ledTime:0,ledBright:30,ledDim:20,demo:false,wxAnim:true,nightPct:100,nightFrom:1200,nightTo:420}};
+  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -1461,7 +1470,7 @@ async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
   $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
   if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
-  $('dpCard').hidden=!s.display;if(s.display){$('dpBright').value=s.display.bright;$('dpBrightV').textContent=s.display.bright+' %';$('dpSleep').value=s.display.sleep;$('dpLed').value=s.display.ledTime??0;$('dpLedB').value=s.display.ledBright??25;$('dpLedBV').textContent=(s.display.ledBright??25)+' %';$('dpLedDim').value=Math.round((s.display.ledDim??20)/10)*10;$('dpNight').value=s.display.nightPct>=100||s.display.nightPct==null?100:Math.round(s.display.nightPct/10)*10;$('dpNFrom').value=hmMin(s.display.nightFrom??1200);$('dpNTo').value=hmMin(s.display.nightTo??420);dpNightVis()}$('dpWx').checked=s.display?s.display.wxAnim!==false:true;$('dmCard').hidden=!s.display;if(s.display)$('dmOn').checked=!!s.display.demo;setSummaries()}catch(e){}}
+  $('dpCard').hidden=!s.display;if(s.display){DP.main=s.display;DP.zw=Array.isArray(s.zweitDisp)?s.zweitDisp:[];DP.sun=s.display.sunSet!=null?[s.display.sunSet,s.display.sunRise]:null;DP.place=s.wxPlace||'';if(DP.sel&&!DP.zw.some(z=>z.host==DP.sel))DP.sel='';dpRender()}$('dmCard').hidden=!s.display;if(s.display)$('dmOn').checked=!!s.display.demo;setSummaries()}catch(e){}}
 const BPRE={0:[12.2,11.9,'Blei (Nass), Ruhespannung: 12,7 V voll · 12,2 V ≈ 50 % (tiefer schadet bei häufiger Entladung) · 11,9 V ≈ 20 %.'],
   1:[12.2,11.8,'AGM, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %. Verträgt etwas tiefere Entladung als Nass-Blei.'],
   2:[12.2,11.8,'Gel, Ruhespannung: 12,8 V voll · 12,2 V ≈ 50 % · 11,8 V ≈ 15 %.'],
@@ -1769,12 +1778,32 @@ $('dmOn').onchange=async e=>{const on=e.target.checked;
   if(on&&S&&S.mode!='off'&&!confirm('Die Heizung läuft und wird dafür ausgeschaltet. Demo-Modus einschalten?')){e.target.checked=false;return}
   try{await api('/api/settings',{display:{demo:on}});toast(on?'Demo-Modus an – Heizung wird nicht gesteuert':'Demo-Modus aus');refresh()}catch(x){e.target.checked=!on;toast('Fehler: '+x.message)}};
 function hmMin(m){m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function mins(v,d){const p=/^(\d{1,2}):(\d{2})/.exec(v||'');return p?(+p[1]*60+ +p[2])%1440:d}
-function dpNightVis(){$('dpNightT').hidden=+$('dpNight').value>=100}
-function dpSave(){autoSave('disp',()=>({display:{bright:+$('dpBright').value,sleep:+$('dpSleep').value,ledTime:+$('dpLed').value,ledBright:+$('dpLedB').value,ledDim:+$('dpLedDim').value,wxAnim:$('dpWx').checked,nightPct:+$('dpNight').value,nightFrom:mins($('dpNFrom').value,1200),nightTo:mins($('dpNTo').value,420)}}),'Display-Einstellungen gespeichert')}
-$('dpBright').oninput=()=>{$('dpBrightV').textContent=$('dpBright').value+' %';dpSave()};
-$('dpSleep').onchange=dpSave;$('dpLedDim').onchange=dpSave;$('dpNight').onchange=()=>{dpNightVis();dpSave()};$('dpNFrom').onchange=dpSave;$('dpNTo').onchange=dpSave;$('dpWx').onchange=dpSave;$('dpLed').onchange=dpSave;
-$('dpLedB').oninput=()=>{$('dpLedBV').textContent=$('dpLedB').value+' %';dpSave()};
+// Display & LED-Ring: Hauptdisplay und Zweitdisplays (Auswahl oben), Nacht-Werte nur mit „nachts dimmen“
+let DP={main:null,zw:[],sel:'',sun:null,place:''};
+const DP_F=[['dpBright','bright',80,1],['dpSleep','sleep',30],['dpLedB','ledBright',25,1],['dpLed','ledTime',0],['dpNBright','nBright',30,1],['dpNSleep','nSleep',30],['dpNLedB','nLedBright',10,1],['dpNLed','nLedTime',30]];
+function dpCur(){return DP.sel?((DP.zw.find(z=>z.host==DP.sel)||{}).display||null):DP.main}
+function dpRender(){
+  const dev=[['','Hauptdisplay']].concat(DP.zw.map(z=>[z.host,DP.zw.length>1?'Zweit '+z.host:'Zweitdisplay']));
+  $('dpDev').hidden=dev.length<2;
+  $('dpDev').innerHTML=dev.map(([h,t])=>`<button data-h="${esc(h)}"${h==DP.sel?' class="act"':''}>${esc(t)}</button>`).join('');
+  $('dpDev').querySelectorAll('button').forEach(b=>b.onclick=()=>{DP.sel=b.dataset.h;dpRender()});
+  const z=DP.sel?DP.zw.find(z=>z.host==DP.sel):null;
+  $('dpDevHint').hidden=!z;
+  if(z)$('dpDevHint').textContent=(z.online?'':'Zweitdisplay gerade nicht verbunden. ')+(z.pending?'Änderung wird übernommen, sobald es sich meldet.':'Änderungen übernimmt das Zweitdisplay in 1–2 s.');
+  const d=dpCur()||{};
+  DP_F.forEach(([id,k,def,pct])=>{const v=d[k]??def;$(id).value=v;if(pct)$(id+'V').textContent=v+' %'});
+  $('dpNOn').checked=!!d.nightOn;$('dpWx').checked=d.wxAnim!==false;
+  $('dpSun').textContent=DP.sun?`Heute von ${hmMin(DP.sun[0])} bis ${hmMin(DP.sun[1])} Uhr (Sonnenuntergang bis Sonnenaufgang${DP.place?' in '+DP.place.split(',')[0]:''}).`:'Von Sonnenuntergang bis Sonnenaufgang am Standort (Wetter) – braucht die Uhrzeit.';
+  dpNightUI()}
+function dpNightUI(){const on=$('dpNOn').checked;$('dpNBox').classList.toggle('off',!on);$('dpNBox').querySelectorAll('input,select').forEach(e=>e.disabled=!on)}
+function dpSave(){
+  const g={nightOn:$('dpNOn').checked,wxAnim:$('dpWx').checked};DP_F.forEach(([id,k])=>g[k]=+$(id).value);
+  const c=dpCur();if(c)Object.assign(c,g);
+  if(!DP.sel)autoSave('disp:',{display:g},'Display-Einstellungen gespeichert');
+  else{const z=DP.zw.find(z=>z.host==DP.sel);if(z)z.pending=true;autoSave('disp:'+DP.sel,{zwDisp:{host:DP.sel,display:g}},'Gespeichert – das Zweitdisplay übernimmt es gleich')}}
+['dpBright','dpLedB','dpNBright','dpNLedB'].forEach(id=>$(id).oninput=()=>{$(id+'V').textContent=$(id).value+' %';dpSave()});
+['dpSleep','dpLed','dpNSleep','dpNLed','dpWx'].forEach(id=>$(id).onchange=dpSave);
+$('dpNOn').onchange=()=>{dpNightUI();dpSave()};
 // Karten mit Texteingaben speichern über ihren eigenen Knopf (aktiv, sobald etwas geändert wurde);
 // alles andere (Schalter, Auswahl, Schieber, Listen) wird sofort gespeichert.
 const DIRTY={};

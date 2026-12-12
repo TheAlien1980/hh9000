@@ -1,7 +1,7 @@
 {
- "version": "3.28.2",
+ "version": "3.29.0",
  "file": "firmware.bin",
- "size": 2002928,
- "sha256": "c625fc121831db990bdb4caa032497d2ef77ffe499c59253fba39caac3cfe674",
- "notes": "GitHub-Sicherung: Protokoll zeigt Laufzeit seit dem Start (Diagnose)"
+ "size": 2009056,
+ "sha256": "f40e09f3952c93d0fafaa72ead153e6db04bc523f9dd6a994d70d7ab9cb3a635",
+ "notes": "Display & LED-Ring neu: Tag- und Nachtwerte (Sonnenuntergang bis -aufgang), Zweitdisplay im Web einstellbar"
 }
