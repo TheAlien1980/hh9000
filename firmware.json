@@ -1,7 +1,7 @@
 {
- "version": "3.28.0",
+ "version": "3.28.1",
  "file": "firmware.bin",
- "size": 2001296,
- "sha256": "c12c29ad33001613e030e862d4fb6fc4e956630da2a591fc265e45eeb085d624",
- "notes": "Nachtdimmung am Gerät und im Web einstellbar (aus, Stärke, ab/bis) – Standard jetzt aus"
+ "size": 2002384,
+ "sha256": "08514172847e0243f8baa25464d1921d710e97d22cdc03557070b96511ae0276",
+ "notes": "LED-Ring bei ausgeschaltetem Display einstellbar (Aus, 10–100 %) – am Gerät und im Web"
 }
