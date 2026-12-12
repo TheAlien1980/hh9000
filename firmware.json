@@ -1,7 +1,7 @@
 {
- "version": "3.29.0",
+ "version": "3.29.1",
  "file": "firmware.bin",
- "size": 2009056,
- "sha256": "f40e09f3952c93d0fafaa72ead153e6db04bc523f9dd6a994d70d7ab9cb3a635",
- "notes": "Display & LED-Ring neu: Tag- und Nachtwerte (Sonnenuntergang bis -aufgang), Zweitdisplay im Web einstellbar"
+ "size": 2009232,
+ "sha256": "b1381b67102b8594d8fa745e12981a83962bb380f177dec2a281d13e84d24045",
+ "notes": "LED-Ring aus nach: Auswahl „Aus“ wieder da (auch nachts), neue Standardwerte"
 }

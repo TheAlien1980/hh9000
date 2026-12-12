@@ -658,7 +658,7 @@ themeApply();
     <label class="f" for="dpLedB">LED-Ring Helligkeit: <b id="dpLedBV">25 %</b></label>
     <input type="range" id="dpLedB" min="10" max="100" step="10">
     <label class="f" for="dpLed">LED-Ring aus nach</label>
-    <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
+    <select id="dpLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
     <div class="row" style="margin:16px 0 0"><div><b>Display nachts dimmen</b><p class="hint" id="dpSun" style="margin-top:2px">Von Sonnenuntergang bis Sonnenaufgang am Standort (Wetter).</p></div><label class="toggle"><input type="checkbox" id="dpNOn"><span></span></label></div>
     <div id="dpNBox">
     <label class="f" for="dpNBright">Displayhelligkeit nachts: <b id="dpNBrightV">30 %</b></label>
@@ -668,7 +668,7 @@ themeApply();
     <label class="f" for="dpNLedB">LED-Ring Helligkeit nachts: <b id="dpNLedBV">10 %</b></label>
     <input type="range" id="dpNLedB" min="10" max="100" step="10">
     <label class="f" for="dpNLed">LED-Ring nachts aus nach</label>
-    <select id="dpNLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option></select>
+    <select id="dpNLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
     </div>
     <div class="row" style="margin:16px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Gewitter und Sternenhimmel dezent im Hintergrund – am Display (Startbildschirm) und hier hinter den Kacheln.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
     <p class="hint">Gilt für das gewählte Display und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Im Sparmodus bleiben Display und LED-Ring aus.</p>
@@ -1780,7 +1780,7 @@ $('dmOn').onchange=async e=>{const on=e.target.checked;
 function hmMin(m){m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 // Display & LED-Ring: Hauptdisplay und Zweitdisplays (Auswahl oben), Nacht-Werte nur mit „nachts dimmen“
 let DP={main:null,zw:[],sel:'',sun:null,place:''};
-const DP_F=[['dpBright','bright',80,1],['dpSleep','sleep',30],['dpLedB','ledBright',25,1],['dpLed','ledTime',0],['dpNBright','nBright',30,1],['dpNSleep','nSleep',30],['dpNLedB','nLedBright',10,1],['dpNLed','nLedTime',30]];
+const DP_F=[['dpBright','bright',80,1],['dpSleep','sleep',0],['dpLedB','ledBright',80,1],['dpLed','ledTime',0],['dpNBright','nBright',30,1],['dpNSleep','nSleep',10],['dpNLedB','nLedBright',30,1],['dpNLed','nLedTime',10]];
 function dpCur(){return DP.sel?((DP.zw.find(z=>z.host==DP.sel)||{}).display||null):DP.main}
 function dpRender(){
   const dev=[['','Hauptdisplay']].concat(DP.zw.map(z=>[z.host,DP.zw.length>1?'Zweit '+z.host:'Zweitdisplay']));
