@@ -1,7 +1,7 @@
 {
- "version": "3.28.1",
+ "version": "3.28.2",
  "file": "firmware.bin",
- "size": 2002384,
- "sha256": "08514172847e0243f8baa25464d1921d710e97d22cdc03557070b96511ae0276",
- "notes": "LED-Ring bei ausgeschaltetem Display einstellbar (Aus, 10–100 %) – am Gerät und im Web"
+ "size": 2002928,
+ "sha256": "c625fc121831db990bdb4caa032497d2ef77ffe499c59253fba39caac3cfe674",
+ "notes": "GitHub-Sicherung: Protokoll zeigt Laufzeit seit dem Start (Diagnose)"
 }
