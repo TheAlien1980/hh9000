@@ -600,7 +600,7 @@ themeApply();
   <div class="spage" data-sp="heizbetrieb" hidden>
 <div class="card">
     <h2>Warm um … (Vorheizen bis zur Abfahrt)</h2>
-    <p class="hint" style="margin-top:0">Für „Warm um“ berechnet der ESP den Start aus der Temperatur: je kälter, desto früher. Kurz vorher (ab „höchstens“ + 15 min vor der Abfahrt) ruft er die Außentemperatur alle 5 min frisch ab und rechnet den Start jedes Mal neu – der Start hängt also von der echten Temperatur kurz vor der Abfahrt ab, nicht von der beim Einstellen.</p>
+    <p class="hint" style="margin-top:0">Für „Warm um“ berechnet der ESP den Start aus der Temperatur: je kälter, desto früher. Höchstens 60 min vor der Abfahrt startet er. Kurz vorher (ab 75 min vor der Abfahrt) ruft er die Außentemperatur alle 5 min frisch ab und rechnet den Start jedes Mal neu – der Start hängt also von der echten Temperatur kurz vor der Abfahrt ab, nicht von der beim Einstellen.</p>
     <label class="f" for="wxQ">Standort für die Außentemperatur (Open-Meteo)</label>
     <div class="row" style="margin:0"><input type="text" id="wxQ" placeholder="Ort, z.B. Babenhausen" autocomplete="off"><button class="btn small sec" id="wxSearch" style="flex:none">Suchen</button></div>
     <div id="wxRes"></div>
@@ -611,7 +611,9 @@ themeApply();
     <label class="f" style="margin-top:14px">Vorlaufzeit je Temperatur</label>
     <div class="dcurve"><svg id="dCurve" viewBox="0 0 340 210" role="img" aria-label="Vorheizkurve: Vorlaufzeit in Minuten je Temperatur"></svg></div>
     <div class="dsel"><span id="dSelTxt">Punkt antippen oder ziehen</span><button class="sbtn small" id="dSelM" aria-label="Weniger Minuten">−</button><button class="sbtn small" id="dSelP" aria-label="Mehr Minuten">+</button></div>
-    <div class="row"><div><label class="f" for="dMax">höchstens (min)</label><input type="number" id="dMax" min="5" max="180"></div><div><label class="f" for="dAfter">Nachlauf nach Abfahrt, nur Wochenplan (min)</label><input type="number" id="dAfter" min="0" max="60"></div></div>
+    <label class="f" for="dAfter">Nachlauf nach Abfahrt (nur Wochenplan)</label>
+    <select id="dAfter"><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="50">50 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="240">4 h</option><option value="480">8 h</option><option value="960">16 h</option><option value="1440">24 h</option></select>
+    <p class="hint">So lange heizt sie nach der Abfahrtszeit weiter, dann aus. Beim „Warm um“-Timer wählst du die Zeit danach direkt beim Timer.</p>
     <button class="btn small sec" id="dReset" style="margin-top:10px">Standardkurve</button>
   </div>
 <div class="card">
@@ -627,7 +629,7 @@ themeApply();
   </div>
 <div class="card">
     <h2>Batterieschutz</h2>
-    <div class="row" style="margin:0"><div><b>Batterieschutz aktiv</b><p class="hint" style="margin-top:2px">Warnt bei niedriger Spannung, schaltet die Heizung ab und verhindert neue Starts (auch Timer, Wochenplan, Home Assistant). Die Spannung misst die Heizung selbst, gemittelt über ca. 30 s.</p></div>
+    <div class="row" style="margin:0"><div><b>Batterieschutz aktiv</b><p class="hint" style="margin-top:2px">Warnt bei niedriger Spannung, schaltet die Heizung ab und verhindert neue Starts (auch Timer, Wochenplan, Home Assistant). Die Spannung misst die Heizung selbst, gemittelt über ca. 30 s. Unter „Warnung unter“ schaltet auch der automatische Sparmodus ein (System › Sparmodus).</p></div>
     <label class="toggle"><input type="checkbox" id="bProt"><span></span></label></div>
     <label class="f">Batterietyp</label>
     <select id="bType"><option value="0">Blei (Nass)</option><option value="1">AGM</option><option value="2">Gel</option><option value="3">LiFePO4</option><option value="4">Eigene Werte</option></select>
@@ -686,8 +688,8 @@ themeApply();
   <div class="card" id="ecoCard">
     <h2>Sparmodus</h2>
     <label class="f" for="ecoMode">Strom sparen</label>
-    <select id="ecoMode"><option value="0">Aus</option><option value="1">Automatisch bei niedriger Spannung</option><option value="2">Immer, wenn die Heizung aus ist</option></select>
-    <div id="ecoVoltRow"><label class="f" for="ecoVolt">Automatisch unter (V)</label><input type="number" id="ecoVolt" step="0.1" min="10.5" max="13.5"></div>
+    <select id="ecoMode"><option value="0">Aus</option><option value="1">Automatisch unter der Warnschwelle</option><option value="2">Immer, wenn die Heizung aus ist</option></select>
+    <p class="hint" id="ecoVoltRow">Schaltet ein, wenn die Batterie länger als 5 min unter „Warnung unter“ aus Heizbetrieb › Batterieschutz liegt (gerade <b id="ecoVoltTxt">–</b>).</p>
     <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="ecoState">–</b></div>
     <p class="hint">Solange die Heizung aus ist und niemand das Display bedient, spart der ESP Strom: WLAN im Stromsparbetrieb, langsamerer Prozessor, Display-Controller und LED-Ring aus. Die Heizung wird nur noch alle 3 Minuten kurz abgefragt, dazwischen kann ihre Elektronik schlafen (solange die Weboberfläche offen ist, laufend). <b>Er bleibt im WLAN und über den Fernzugriff erreichbar</b> – Wochenplan, Timer und Home Assistant funktionieren weiter, die Seite reagiert nur etwas träger. Drehen, Drücken oder Tippen am Display weckt ihn sofort. Am Display unter Menü › Sparmodus ein- und ausschaltbar.</p>
   </div>
@@ -970,7 +972,7 @@ function mock(p,b){
   if(p=='/api/wifi')return b?{ok:true}:{nets:[{ssid:'Zuhause',en:true,passSet:true},{ssid:'Zuhause Mobil',en:true,passSet:true},{ssid:'Arbeit Gast',en:false,passSet:true},{ssid:'Freunde',en:true,passSet:true,noNet:true}],max:8,cur:'Zuhause',rssi:-61};
   if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
   if(p=='/api/restore')return{ok:true,restart:true};
-  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,ecoVolt:12.1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depMax:60,depAfter:10,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
+  if(p=='/api/settings')return b?{ok:true}:{ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -1463,12 +1465,12 @@ async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   if(!DIRTY.mqtt){$('mEn').checked=!!s.mqttEnabled;$('mHost').value=s.mqttHost||'';$('mPort').value=s.mqttPort||8883;$('mTls').checked=s.mqttTls!==false;
     $('mBase').value=s.mqttBase||'HH9000';$('mUser').value=s.mqttUser||'';$('mPass').placeholder=s.mqttPassSet?'gesetzt – leer = unverändert':'Passwort'}
   if(!DIRTY.acc)$('wUser').value=s.webUser||'admin';
-  $('ecoMode').value=s.ecoMode??1;$('ecoVolt').value=(s.ecoVolt??12.1).toFixed(1);ecoUI();
+  $('ecoMode').value=s.ecoMode??1;ecoUI();
   $('dPrice').value=(s.dieselPrice??1.65).toFixed(2);$('fFac').value=s.fuelFactor??100;
   $('wxPlace').textContent=s.wxPlace||(s.wxLat!=null?s.wxLat.toFixed(2)+', '+s.wxLon.toFixed(2):'nicht gesetzt');
-  $('dSrc').value=s.depSource??0;$('dMax').value=s.depMax??60;$('dAfter').value=s.depAfter??10;if(Array.isArray(s.depCurve)&&s.depCurve.length==10)DC=s.depCurve.slice();dDraw();
+  $('dSrc').value=s.depSource??0;$('dAfter').value=s.depAfter??30;if(Array.isArray(s.depCurve)&&s.depCurve.length==10)DC=s.depCurve.slice();dDraw();
   $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
-  $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();
+  $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();ecoUI();
   if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
   $('dpCard').hidden=!s.display;if(s.display){DP.main=s.display;DP.zw=Array.isArray(s.zweitDisp)?s.zweitDisp:[];DP.sun=s.display.sunSet!=null?[s.display.sunSet,s.display.sunRise]:null;DP.place=s.wxPlace||'';if(DP.sel&&!DP.zw.some(z=>z.host==DP.sel))DP.sel='';dpRender()}$('dmCard').hidden=!s.display;if(s.display)$('dmOn').checked=!!s.display.demo;setSummaries()}catch(e){}}
 const BPRE={0:[12.2,11.9,'Blei (Nass), Ruhespannung: 12,7 V voll · 12,2 V ≈ 50 % (tiefer schadet bei häufiger Entladung) · 11,9 V ≈ 20 %.'],
@@ -1567,7 +1569,7 @@ function autoSave(key,body,msg,delay=700){clearTimeout(saveT[key]);saveT[key]=se
 const DC_DEF=[40,38,35,31,26,20,12,5,0,0],DC_T=[-20,-15,-10,-5,0,5,10,15,20,25];
 let DC=DC_DEF.slice(),dSel=-1,dDrag=false;
 const DG={l:34,r:330,t:18,b:182};  // Zeichenfläche im viewBox 340x210
-function dMaxV(){return Math.max(5,Math.min(180,+$('dMax').value||60))}
+function dMaxV(){return 60}
 function dX(i){return DG.l+(DG.r-DG.l)*i/(DC.length-1)}
 function dY(v){return DG.b-(DG.b-DG.t)*Math.min(v,dMaxV())/dMaxV()}
 function dDraw(){const svg=$('dCurve'),mx=dMaxV(),st=mx<=30?5:mx<=90?10:30;let h='';
@@ -1581,7 +1583,7 @@ function dDraw(){const svg=$('dCurve'),mx=dMaxV(),st=mx<=30?5:mx<=90?10:30;let h
   svg.innerHTML=h;
   $('dSelTxt').textContent=dSel<0?'Punkt antippen oder ziehen':`${DC_T[dSel]>0?'+':''}${DC_T[dSel]} °C: ${DC[dSel]} min Vorlauf`;
   $('dSelM').disabled=$('dSelP').disabled=dSel<0}
-function dSave(){autoSave('dep',()=>({depCurve:DC,depMax:dMaxV(),depAfter:+$('dAfter').value,depSource:+$('dSrc').value}),'Vorheizen gespeichert')}
+function dSave(){autoSave('dep',()=>({depCurve:DC,depAfter:+$('dAfter').value,depSource:+$('dSrc').value}),'Vorheizen gespeichert')}
 function dPtr(e){const svg=$('dCurve'),r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)*340/r.width,y:(e.clientY-r.top)*210/r.height}}
 function dSet(i,v){v=Math.max(0,Math.min(dMaxV(),Math.round(v)));if(DC[i]!==v){DC[i]=v;dDraw();dSave()}}
 $('dCurve').onpointerdown=e=>{const q=dPtr(e);dSel=Math.max(0,Math.min(DC.length-1,Math.round((q.x-DG.l)/((DG.r-DG.l)/(DC.length-1)))));
@@ -1590,7 +1592,6 @@ $('dCurve').onpointermove=e=>{if(!dDrag||dSel<0)return;const q=dPtr(e);dSet(dSel
 $('dCurve').onpointerup=$('dCurve').onpointercancel=()=>{dDrag=false};
 $('dSelM').onclick=()=>{if(dSel>=0)dSet(dSel,DC[dSel]-1)};$('dSelP').onclick=()=>{if(dSel>=0)dSet(dSel,DC[dSel]+1)};
 $('dReset').onclick=()=>{DC=DC_DEF.slice();dSel=-1;dDraw();dSave()};
-$('dMax').onchange=()=>{$('dMax').value=dMaxV();DC=DC.map(v=>Math.min(v,dMaxV()));dDraw();dSave()};
 $('dAfter').onchange=dSave;$('dSrc').onchange=dSave;
 $('wxSearch').onclick=async()=>{const q=$('wxQ').value.trim();if(q.length<2)return toast('Bitte einen Ort eingeben');
   $('wxRes').innerHTML='<p class="hint">Suche …</p>';
@@ -2004,10 +2005,9 @@ function setSummaries(){
   }
 }
 // Sparmodus
-function ecoUI(){const m=+$('ecoMode').value;$('ecoVoltRow').hidden=m!=1;const e=S&&S.eco;
+function ecoUI(){const m=+$('ecoMode').value;$('ecoVoltRow').hidden=m!=1;$('ecoVoltTxt').textContent=(+$('bWarn').value||12.2).toFixed(1).replace('.',',')+' V';const e=S&&S.eco;
   $('ecoState').textContent=!e?'–':e.active?'spart Strom':m==0?'aus':e.low?'bereit (Batterie niedrig)':m==2?'bereit':'wartet auf niedrige Spannung'}
 $('ecoMode').onchange=()=>{ecoUI();autoSave('eco',{ecoMode:+$('ecoMode').value},'Sparmodus gespeichert',100)};
-$('ecoVolt').onchange=()=>{const v=+$('ecoVolt').value;if(!(v>=10.5&&v<=13.5))return toast('Spannung: 10,5–13,5 V');autoSave('ecov',{ecoVolt:v},'Sparmodus gespeichert')};
 // Sichern & Wiederherstellen
 $('bkSave').onclick=async()=>{try{const r=await api('/api/backup',{passwords:$('bkPw').checked});
   const d=new Date(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));

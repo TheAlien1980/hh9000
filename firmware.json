@@ -1,7 +1,7 @@
 {
- "version": "3.29.1",
+ "version": "3.30.0",
  "file": "firmware.bin",
- "size": 2009232,
- "sha256": "b1381b67102b8594d8fa745e12981a83962bb380f177dec2a281d13e84d24045",
- "notes": "LED-Ring aus nach: Auswahl „Aus“ wieder da (auch nachts), neue Standardwerte"
+ "size": 2009104,
+ "sha256": "275275ed6951160062a8a6b02f1e66b7c17a79e43d33e265367e1b352b5623b8",
+ "notes": "Vorheizen: Vorlauf fest höchstens 60 min, Nachlauf wählbar 10 min–24 h (Standard 30 min). Sparmodus-Automatik nutzt die Warnschwelle des Batterieschutzes. Zweitdisplay-Webseite mit App-Symbol."
 }
