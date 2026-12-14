@@ -1,7 +1,7 @@
 {
- "version": "3.33.1",
+ "version": "3.34.0",
  "file": "firmware.bin",
- "size": 2269344,
- "sha256": "089744cb0ce8bdf47566b093eaaf3439c69e81ffadd8b5da4cf20c85709d75dc",
- "notes": "Korrektur: Firmware-Suche/Update, GitHub-Sicherung und MQTT-Aufbau halten Victron-Bluetooth jetzt immer kurz an (vorher nur bei unter 45 KB Speicher). Fehlermeldung mit Einzelheiten."
+ "size": 2271664,
+ "sha256": "4abc74f44f46d79a2e819ec53339d8a57d618c2973e4d3a6299b476b01ab4dbb",
+ "notes": "Speicher: Verschlüsselungspuffer (HTTPS/MQTT) liegen jetzt im großen PSRAM – Firmware-Suche klappt auch mit Victron-Bluetooth. Einstellungen werden nach dem Speichern gegengeprüft."
 }
