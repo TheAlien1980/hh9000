@@ -248,6 +248,7 @@ nav button.act{color:var(--txt)}
 .kv>b{text-align:right;overflow-wrap:anywhere}
 .kv.stack{grid-template-columns:minmax(0,1fr);gap:2px}.kv.stack>b{text-align:left}
 .kv span{color:var(--mut)}
+.pvSum{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 12px;text-align:center}.pvSum div{display:flex;flex-direction:column;gap:2px}.pvSum span{font-size:11px;color:var(--mut)}.pvSum b{font-size:13px;font-weight:600;white-space:nowrap}.pvSum .tot b{color:#e6c229}
 .vicRow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.vicBig{display:flex;flex-direction:column;align-items:flex-start;min-width:110px}
 .vicBig b{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.vicBig small{font-size:15px;color:var(--mut);margin-left:2px}
 .vicBig span{font-size:12px;color:var(--mut);margin-top:4px}.vicKv{flex:1;min-width:170px}
@@ -530,6 +531,18 @@ themeApply();
     <div class="legend"><span><i style="background:var(--ch-volt)"></i>Spannung</span><span><i class="dash" style="border-color:var(--warn)"></i>Warnung</span><span><i class="dash" style="border-color:var(--bad)"></i>Abschaltung</span><span><i class="band" style="background:#e86a24"></i>Heizen</span></div>
     <div class="chart" id="chVolt"></div>
     <p class="hint" id="stLineHint" hidden>Temperatur und Spannung werden höchstens 1 Monat gespeichert – bei „1 Jahr“ ist hier der letzte Monat zu sehen.</p>
+  </div>
+  <div class="card solSt" hidden>
+    <h2><span>Solarertrag · <span class="rtxt"></span></span> <button class="btn small sec csv" data-csv="pv" title="Als Tabelle für Excel speichern">CSV</button></h2>
+    <div class="pvSum" id="pvSum"></div>
+    <div class="chart" id="chPv"></div>
+  </div>
+  <div class="card solSt" hidden>
+    <h2><span>Solarleistung · <span class="rtxt lt"></span></span> <button class="btn small sec csv" data-csv="pvw" title="Als Tabelle für Excel speichern">CSV</button></h2>
+    <div class="chart" id="chPvW"></div>
+    <div class="legend"><span><i style="background:var(--ch-volt)"></i>Batteriespannung laut Laderegler</span></div>
+    <div class="chart" id="chPvV"></div>
+    <p class="hint" id="pvHint"></p>
   </div>
 </section>
 
@@ -985,10 +998,13 @@ function mock(p,b){
   if(p=='/api/target'){M.target=b.target;return{ok:true}}
   if(p=='/api/ventlevel'){if(b.level<=0){if(M.mode=='vent'){M.mode=M.phase='off'}}else M.ventLevel=b.level;return{ok:true}}
   if(p=='/api/timer'){if(b.cancel)M.timer={active:false};else{const at=new Date(now+b.inMinutes*60000);M.timer={active:true,atMs:+at,mode:b.mode,depart:!!b.depart,duration:b.duration||60,target:b.target,at:pad(at.getHours())+':'+pad(at.getMinutes())}}return{ok:true}}
-  if(p=='/api/stats'){const days=[],months=[];for(let i=29;i>=0;i--){const d=new Date(now-i*864e5);const h=(d.getDay()>0&&d.getDay()<6)?(0.4+((i*7)%5)/10):((i%3)?0:1.2);days.push({d:d.toISOString().slice(0,10),h:+h.toFixed(2),l:+(h*0.17).toFixed(2),s:h?1+(i%2):0})}
-    for(let k=11;k>=0;k--){const d=new Date();d.setMonth(d.getMonth()-k);const m=d.getMonth();const win=[0,1,2,10,11].includes(m)?1:[3,9].includes(m)?0.4:0.05;months.push({m:d.getFullYear()+'-'+String(m+1).padStart(2,'0'),h:+(22*win).toFixed(1),l:+(22*win*0.17).toFixed(1)})}
-    const hours=[];for(let k=23;k>=0;k--){const t=Math.floor(now/3600000-k)*3600,hr=new Date(t*1000).getHours();const on=hr==6||hr==7||hr==17;hours.push({t,h:on?(hr==7?0.4:0.8):0,l:on?(hr==7?0.07:0.15):0,s:hr==6||hr==17?1:0})}
-    return{hours,rateLph:M.mode=='heat'?0.192:0,factor:100,stored:true,since:'01.10.2026',today:{heatH:0.75,ventH:0,starts:1,fuelL:0.13},week:{heatH:3.4,ventH:0.5,starts:5,fuelL:0.58},month:{heatH:11.2,ventH:1.5,starts:16,fuelL:1.9,fails:2},year:{heatH:38.5,ventH:6,starts:61,fuelL:6.5,fails:3},total:{heatH:38.5,ventH:6,starts:61,fuelL:6.5,fails:3},price:1.65,days,months}}
+  if(p=='/api/stats'){const days=[],months=[];for(let i=29;i>=0;i--){const d=new Date(now-i*864e5);const h=(d.getDay()>0&&d.getDay()<6)?(0.4+((i*7)%5)/10):((i%3)?0:1.2);const pv=+(0.15+((i*13)%9)/10).toFixed(2);days.push({d:d.toISOString().slice(0,10),h:+h.toFixed(2),l:+(h*0.17).toFixed(2),s:h?1+(i%2):0,pv,pm:Math.round(pv*160)})}
+    for(let k=11;k>=0;k--){const d=new Date();d.setMonth(d.getMonth()-k);const m=d.getMonth();const win=[0,1,2,10,11].includes(m)?1:[3,9].includes(m)?0.4:0.05;months.push({m:d.getFullYear()+'-'+String(m+1).padStart(2,'0'),h:+(22*win).toFixed(1),l:+(22*win*0.17).toFixed(1),pv:+(40-30*win).toFixed(1)})}
+    const hours=[];for(let k=23;k>=0;k--){const t=Math.floor(now/3600000-k)*3600,hr=new Date(t*1000).getHours();const on=hr==6||hr==7||hr==17;hours.push({t,h:on?(hr==7?0.4:0.8):0,l:on?(hr==7?0.07:0.15):0,s:hr==6||hr==17?1:0,pv:hr>=9&&hr<=15?+(0.03+0.06*Math.sin((hr-8)/8*Math.PI)).toFixed(2):0})}
+    return{hours,rateLph:M.mode=='heat'?0.192:0,factor:100,stored:true,since:'01.10.2026',today:{heatH:0.75,ventH:0,starts:1,fuelL:0.13,pv:0.27,pvMax:142},week:{heatH:3.4,ventH:0.5,starts:5,fuelL:0.58,pv:2.1},month:{heatH:11.2,ventH:1.5,starts:16,fuelL:1.9,fails:2,pv:7.4},year:{heatH:38.5,ventH:6,starts:61,fuelL:6.5,fails:3,pv:212},total:{heatH:38.5,ventH:6,starts:61,fuelL:6.5,fails:3,pv:212},price:1.65,days,months,solar:true,pvSince:'14.12.2026'}}
+  if(p=='/api/solarhist'){const mo=b&&b.range=='30d',wk=mo||b&&b.range=='7d',st=(b&&b.step)||1,iv=st*(mo?3600:wk?600:60),span=mo?30*86400:wk?7*86400:86400,t=[],pv=[],v=[];const n0=Math.floor(now/1000/iv)*iv;
+    for(let tt=n0-span+iv;tt<=n0;tt+=iv){const hr=new Date(tt*1000).getHours()+new Date(tt*1000).getMinutes()/60,day=hr>8.3&&hr<16;const w=day?Math.round(140*Math.sin((hr-8.3)/7.7*Math.PI)*(0.75+0.25*Math.sin(tt/5000))):0;t.push(tt);pv.push(w);v.push(+(12.7+(w>0?0.4+w/400:0)).toFixed(2))}
+    return{range:wk?'7d':'24h',step:st,interval:iv,span,t,pv,v}}
   if(p=='/api/history'){const mo=b&&b.range=='30d',wk=mo||b&&b.range=='7d',st=(b&&b.step)||2,iv=st*(mo?3600:wk?600:60),span=mo?30*86400:wk?7*86400:86400,t=[],tin=[],tout=[],v=[],f=[],z=[];const n0=Math.floor(now/1000/iv)*iv,pp=[];
     for(let tt=n0-span+iv;tt<=n0;tt+=iv){const dn=Math.floor((n0-tt)/86400);z.push(dn>=3&&dn<=4?19:21);const hr=new Date(tt*1000).getHours()+new Date(tt*1000).getMinutes()/60;const heat=(hr>=6.6&&hr<7.5)||(hr>=17&&hr<17.6);
       const out=-2-3*Math.cos((hr-15)/24*2*Math.PI)+(wk?Math.sin(tt/86400/7*2*Math.PI*3)*3:0);const ph=heat?(hr>=17?hr-17:hr-6.6):0;t.push(tt);tout.push(+out.toFixed(1));tin.push(+(heat?Math.min(21,out+3+ph*45):out+3).toFixed(1));v.push(+(heat?12.9:13.25-((tt%86400)/86400)*0.25).toFixed(2));f.push(heat?5:0);pp.push(heat?(ph<0.3?2000:ph<0.6?1400:900):0)}
@@ -1644,7 +1660,7 @@ function saveFile(name,text,mime){const blob=new Blob([text],{type:mime});
 // ⋯-Menüs: nach einer Auswahl oder einem Klick daneben schließen
 document.addEventListener('click',e=>{document.querySelectorAll('details.more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.menu button'))d.open=false})});
 /* ---------- Statistik ---------- */
-const C_HEAT='#e86a24',C_OUT='#3093e6',C_VOLT='var(--ch-volt)',C_PWR='#f2b233';
+const C_HEAT='#e86a24',C_OUT='#3093e6',C_VOLT='var(--ch-volt)',C_PWR='#f2b233',C_SUN='#e6c229';
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const nf=(v,d)=>v==null?'–':Number(v).toFixed(d).replace('.',',');
 function fmtH(h){if(!h)return'0 h';const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'}
@@ -1721,7 +1737,11 @@ const cnum=(v,d)=>v==null?'':Number(v).toFixed(d).replace('.',',');
 const cdt=t=>{const d=new Date(t*1000);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const cop=f=>f&1?'Heizen':f&2?'Lüften':'aus';
 function chartCsv(k){let rows=[];const rn={'24h':'24h','7d':'7-tage','30d':'1-monat','1y':'1-jahr'}[RANGE];let n='';
-  if(k=='heat'||k=='fuel'){const d=barData();n=(k=='heat'?'heizstunden-':'diesel-')+rn;
+  if(k=='pv'){const d=barData();n='solarertrag-'+rn;
+    rows=[[RANGE=='24h'?'Stunde ab':RANGE=='1y'?'Monat':'Datum','Solarertrag kWh','Spitze W']].concat(d.map(x=>[x.csv,cnum(x.pv||0,2),x.pm??'']))}
+  else if(k=='pvw'){const h=CH.sol;n='solarleistung-'+(RANGE=='1y'?'1-monat':rn);
+    if(h)rows=[['Zeit','Solarleistung W','Batterie V']].concat(h.t.map((t,i)=>[cdt(t),h.pv[i]??'',cnum(h.v[i],2)]))}
+  else if(k=='heat'||k=='fuel'){const d=barData();n=(k=='heat'?'heizstunden-':'diesel-')+rn;
     rows=[[RANGE=='24h'?'Stunde ab':RANGE=='1y'?'Monat':'Datum','Heizstunden','Starts','Diesel l','Kosten €']].concat(d.map(x=>[x.csv,cnum(x.h,2),x.s??'',cnum(x.l,3),cnum(x.l*PRICE,2)]))}
   else if(CH.hist){const h=CH.hist,r=RANGE=='1y'?'1-monat':rn;
     if(k=='temp'){n='temperatur-'+r;rows=[['Zeit','Heizgerät °C','Außen °C','Ziel °C','Heizleistung W','Betrieb']].concat(h.t.map((t,i)=>[cdt(t),cnum(h.tin[i],1),cnum(h.tout[i],1),h.z?h.z[i]:'',h.p&&h.p[i]!=null?h.p[i]:'',cop(h.f[i])]))}
@@ -1738,7 +1758,10 @@ async function loadStats0(){
     const rows=[['Heute',s.today],['Diese Woche',s.week],['Dieser Monat',s.month],['Dieses Jahr',s.year],['Gesamt',s.total]];
     const pr=s.price??1.65;PRICE=pr;
     const eur=l=>nf(l*pr,l*pr<100?2:0)+' €';
+    const sol=!!s.solar;document.querySelectorAll('.solSt').forEach(e=>e.hidden=!sol);
     $('stTable').innerHTML='<tr><th></th><th>Heizen</th><th>Lüften</th><th>Starts</th><th>Diesel</th></tr>'+rows.map(([n,v],i)=>v?`<tr class="${i==4?'tot':''}"><td>${n}</td><td>${fmtH(v.heatH)}</td><td>${fmtH(v.ventH)}</td><td>${v.starts}${v.fails?`<small class="fail" title="davon Fehlstarts (keine Flamme)">${v.fails} ✗</small>`:''}</td><td>${nf(v.fuelL,v.fuelL<10?2:1)} l<small>${eur(v.fuelL)}</small></td></tr>`:'').join('');
+    if(sol)$('pvSum').innerHTML=rows.map(([n,v],i)=>v?`<div class="${i==4?'tot':''}"><span>${n.replace(/^Diese[rs]? /,'')}</span><b>${fmtKwh(v.pv)}</b></div>`:'').join('');
+    if(sol)$('pvHint').textContent=(s.pvSince?'Solar erfasst seit '+s.pvSince+'. ':'')+(s.today&&s.today.pvMax?'Spitze heute '+s.today.pvMax+' W. ':'')+'Werte vom Victron-Laderegler per Bluetooth; Lücken = kein Empfang.';
     $('stRate').textContent=s.rateLph?nf(s.rateLph,2)+' l/h':'0 l/h';$('stRateTxt').textContent=s.rateLph?'aktueller Verbrauch (geschätzt)':'Brenner aus';
     $('stSince').textContent=(s.since?'Erfasst seit '+s.since+'. ':'')+(s.stored===false?'Achtung: kein Dateisystem, die Statistik geht beim Neustart verloren.':'Starts = Brennerstarts, rot = davon Fehlstarts (keine Flamme). Diesel ist eine Schätzung (Korrekturfaktor '+s.factor+' %), Kosten bei '+nf(pr,2)+' €/l – beides unter Einstellungen › Heizbetrieb.');
     $('fFac').value=s.factor;if(document.activeElement!=$('dPrice'))$('dPrice').value=pr.toFixed(2);
@@ -1749,21 +1772,23 @@ async function loadStats0(){
   clearTimeout(statT);statT=setTimeout(()=>{if($('tab-stat').classList.contains('act')&&!document.hidden)loadStats()},60000);
 }
 let PRICE=1.65,ST=null;
+const fmtKwh=v=>v==null?'–':nf(v,v<10?2:v<100?1:0)+' kWh';
 let RANGE='24h';try{RANGE=localStorage.getItem('sh_strange')||'24h'}catch(e){}
 const RT={'24h':'letzte 24 h','7d':'letzte 7 Tage','30d':'letzter Monat','1y':'letztes Jahr'};
 const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
 // Balken für Heizstunden/Diesel im gewählten Zeitraum: [{k:Schlüssel für CSV, lbl, tipKopf, h, l, s}]
 function barData(){if(!ST)return[];
   if(RANGE=='24h')return(ST.hours||[]).map((x,i)=>{const d=new Date(x.t*1000),e=new Date(x.t*1000+3600000);
-    return{lbl:i%6==0?pad(d.getHours())+'h':'',head:`${pad(d.getHours())}:00–${pad(e.getHours())}:00`,csv:cdt(x.t),h:x.h,l:x.l,s:x.s}});
-  if(RANGE=='1y')return(ST.months||[]).map(x=>{const m=+x.m.slice(5,7);return{lbl:MON[m-1].slice(0,1),head:MON[m-1]+' '+x.m.slice(0,4),csv:x.m.slice(5,7)+'.'+x.m.slice(0,4),h:x.h,l:x.l}});
+    return{lbl:i%6==0?pad(d.getHours())+'h':'',head:`${pad(d.getHours())}:00–${pad(e.getHours())}:00`,csv:cdt(x.t),h:x.h,l:x.l,s:x.s,pv:x.pv}});
+  if(RANGE=='1y')return(ST.months||[]).map(x=>{const m=+x.m.slice(5,7);return{lbl:MON[m-1].slice(0,1),head:MON[m-1]+' '+x.m.slice(0,4),csv:x.m.slice(5,7)+'.'+x.m.slice(0,4),h:x.h,l:x.l,pv:x.pv}});
   const d=(ST.days||[]).slice(RANGE=='7d'?-7:-30);
   return d.map((x,i)=>{const dt=new Date(x.d+'T12:00');const[y,m,dd]=x.d.split('-');
-    return{lbl:RANGE=='7d'?WDS[dt.getDay()]:(i%5==4||i==d.length-1?dt.getDate()+'.':''),head:`${WDS[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.`,csv:dd+'.'+m+'.'+y,h:x.h,l:x.l,s:x.s}})}
+    return{lbl:RANGE=='7d'?WDS[dt.getDay()]:(i%5==4||i==d.length-1?dt.getDate()+'.':''),head:`${WDS[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.`,csv:dd+'.'+m+'.'+y,h:x.h,l:x.l,s:x.s,pv:x.pv,pm:x.pm}})}
 function drawBars(){const d=barData();if(!d.length)return;
   const tip=x=>`<b>${x.head}</b><br>Heizen ${fmtH(x.h)}${x.s!=null?' · '+x.s+(x.s==1?' Start':' Starts'):''}<br>Diesel ${nf(x.l,x.l<1?2:1)} l · ${nf(x.l*PRICE,2)} €`;
   barChart($('chHeat'),d.map(x=>({v:x.h,lbl:x.lbl,tip:tip(x)})),{color:C_HEAT,fmt:v=>nf(v,v%1?1:0)+' h',minMax:RANGE=='24h'?1:RANGE=='1y'?10:1,aria:'Heizstunden '+RT[RANGE]});
-  barChart($('chFuel'),d.map(x=>({v:x.l,lbl:x.lbl,tip:tip(x)})),{color:C_PWR,fmt:v=>nf(v,v>0&&v<1?(v<0.1?2:1):0)+' l',minMax:RANGE=='24h'?0.1:RANGE=='1y'?2:0.2,aria:'Dieselverbrauch '+RT[RANGE]})}
+  barChart($('chFuel'),d.map(x=>({v:x.l,lbl:x.lbl,tip:tip(x)})),{color:C_PWR,fmt:v=>nf(v,v>0&&v<1?(v<0.1?2:1):0)+' l',minMax:RANGE=='24h'?0.1:RANGE=='1y'?2:0.2,aria:'Dieselverbrauch '+RT[RANGE]});
+  if(ST.solar)barChart($('chPv'),d.map(x=>({v:x.pv||0,lbl:x.lbl,tip:`<b>${x.head}</b><br>Solarertrag ${fmtKwh(x.pv||0)}${x.pm?'<br>Spitze '+x.pm+' W':''}`})),{color:C_SUN,fmt:v=>!v?'0':v<1?nf(v*1000,0)+' Wh':nf(v,v%1?1:0)+' kWh',minMax:RANGE=='24h'?0.1:RANGE=='1y'?10:0.5,aria:'Solarertrag '+RT[RANGE]})}
 function lineErr(e){const t='<p class="hint">Verlauf nicht verfügbar: '+e.message+(REMOTE?' – über den Fernzugriff ist die Datenmenge begrenzt, im WLAN geht es vollständig.':'')+'</p>';$('chTemp').innerHTML=t;$('chVolt').innerHTML=t}
 async function loadLines(){const r=RANGE=='1y'?'30d':RANGE;
   // Fernzugriff: eine MQTT-Nachricht ist auf 8 KB begrenzt -> max. ca. 120–145 Punkte (24 h: 10 min, 7 Tage: 90 min, 30 Tage: 6 h)
@@ -1771,7 +1796,14 @@ async function loadLines(){const r=RANGE=='1y'?'30d':RANGE;
   const step=REMOTE?{'24h':10,'7d':9,'30d':6}[r]:{'24h':10,'7d':1,'30d':1}[r];
   const h=await api('/api/history',{range:r,step});CH.hist=h;const bt=S&&S.batt,txt=RT[r];
   lineChart($('chTemp'),h,{series:[{n:'Heizgerät',c:C_HEAT,v:h.tin},{n:'Außen',c:C_OUT,v:h.tout},{n:'Ziel',c:C_VOLT,v:h.z||[],dash:true,stepLine:true}],power:h.p,minSpan:6,fmt:(v,full)=>full?nf(v,1)+' °C':nf(v,0)+'°',aria:'Temperaturverlauf '+txt});
-  lineChart($('chVolt'),h,{series:[{n:'Spannung',c:C_VOLT,v:h.v}],lines:bt?[{v:bt.warn,c:'var(--warn)'},{v:bt.off,c:'var(--bad)'}]:[],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Spannungsverlauf '+txt})}
+  lineChart($('chVolt'),h,{series:[{n:'Spannung',c:C_VOLT,v:h.v}],lines:bt?[{v:bt.warn,c:'var(--warn)'},{v:bt.off,c:'var(--bad)'}]:[],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Spannungsverlauf '+txt});
+  if(ST&&ST.solar)try{await loadSolLines(r,txt)}catch(e){const t='<p class="hint">Solarverlauf nicht verfügbar: '+e.message+'</p>';$('chPvW').innerHTML=t;$('chPvV').innerHTML=''}}
+async function loadSolLines(r,txt){
+  // Fernzugriff (8 KB je MQTT-Nachricht): wie beim Temperaturverlauf weniger Punkte
+  const step=REMOTE?{'24h':10,'7d':9,'30d':6}[r]:{'24h':5,'7d':1,'30d':1}[r];
+  const h=await api('/api/solarhist',{range:r,step});h.f=h.t.map(()=>0);CH.sol=h;
+  lineChart($('chPvW'),h,{series:[{n:'Solarleistung',c:C_SUN,v:h.pv}],minSpan:50,fmt:v=>nf(v,0)+' W',aria:'Solarleistung '+txt});
+  lineChart($('chPvV'),h,{series:[{n:'Batterie',c:C_VOLT,v:h.v}],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Batteriespannung laut Laderegler '+txt})}
 function rangeUi(){document.querySelectorAll('#stRange button').forEach(b=>b.classList.toggle('act',b.dataset.r==RANGE));
   document.querySelectorAll('#tab-stat .rtxt').forEach(e=>e.textContent=e.classList.contains('lt')&&RANGE=='1y'?RT['30d']:RT[RANGE]);$('stLineHint').hidden=RANGE!='1y'}
 document.querySelectorAll('#stRange button').forEach(b=>b.onclick=async()=>{if(RANGE==b.dataset.r)return;RANGE=b.dataset.r;try{localStorage.setItem('sh_strange',RANGE)}catch(e){}
