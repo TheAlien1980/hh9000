@@ -358,6 +358,7 @@ body.wait #temp small{color:transparent}
 @media (prefers-reduced-motion:reduce){.ptl .ps.cur .dot{animation:none}.chart.anim *{animation:none!important;stroke-dashoffset:0!important}
   body.wait *,#tab-stat.wait *{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
 .logBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.logBtns .btn{width:100%;margin:0;padding:11px 8px;line-height:1.25}.logBtns .wide{grid-column:1/-1}
+.ringSol{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;margin-top:1px}.ringSol svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ringSol svg circle{fill:currentColor;stroke:none}.ringSol.on{color:#e6c229}.ringSol.on b{color:#e6c229}
 </style>
 <script>
 /* Darstellung: pro Gerät gespeichert (dark = Standard, light, auto = wie das Gerät) */
@@ -419,6 +420,7 @@ themeApply();
         <div class="tgt" id="tgtLine">Ziel <b id="tgtSmall">--</b> °C</div>
         <div class="tgt" id="ventLine" hidden>Lüfter <b id="vSmall">--</b> %</div>
         <div class="tgt" id="outside" style="margin-top:1px;font-size:13px"></div>
+        <div class="tgt ringSol" id="ringSol" hidden title="Solarleistung jetzt (Victron)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><b id="ringSolW">–</b> W</div>
         <div class="state" id="state" aria-live="polite">–</div>
         <div class="rem" id="rem"></div>
       </div>
@@ -430,13 +432,6 @@ themeApply();
     </div>
     </div>
     <div class="ptl" id="ptl" hidden aria-label="Heizphasen"></div>
-  </div>
-
-  <div class="card" id="vicCard" hidden>
-    <h2>Solar (Victron)</h2>
-    <div class="vicRow"><div class="vicBig"><div><b id="vicPv">–</b><small>W</small></div><span>Solarleistung jetzt</span></div>
-      <div class="kv vicKv"><span>Ertrag heute</span><b id="vicYt">–</b><span>Batterie</span><b id="vicBat">–</b><span>Laden</span><b id="vicSt">–</b></div></div>
-    <p class="hint" id="vicWait" hidden></p>
   </div>
 
   <div class="card">
@@ -531,6 +526,12 @@ themeApply();
     <div class="legend"><span><i style="background:var(--ch-volt)"></i>Spannung</span><span><i class="dash" style="border-color:var(--warn)"></i>Warnung</span><span><i class="dash" style="border-color:var(--bad)"></i>Abschaltung</span><span><i class="band" style="background:#e86a24"></i>Heizen</span></div>
     <div class="chart" id="chVolt"></div>
     <p class="hint" id="stLineHint" hidden>Temperatur und Spannung werden höchstens 1 Monat gespeichert – bei „1 Jahr“ ist hier der letzte Monat zu sehen.</p>
+  </div>
+  <div class="card" id="vicCard" hidden>
+    <h2>Solar jetzt (Victron)</h2>
+    <div class="vicRow"><div class="vicBig"><div><b id="vicPv">–</b><small>W</small></div><span>Solarleistung jetzt</span></div>
+      <div class="kv vicKv"><span>Ertrag heute</span><b id="vicYt">–</b><span>Batterie</span><b id="vicBat">–</b><span>Laden</span><b id="vicSt">–</b></div></div>
+    <p class="hint" id="vicWait" hidden></p>
   </div>
   <div class="card solSt" hidden>
     <h2><span>Solarertrag · <span class="rtxt"></span></span> <button class="btn small sec csv" data-csv="pv" title="Als Tabelle für Excel speichern">CSV</button></h2>
@@ -717,9 +718,13 @@ themeApply();
     <label class="f" for="vMac">Gerät</label>
     <div class="row" style="margin:0;align-items:center"><input type="text" id="vMac" placeholder="leer = automatisch (passt zum Schlüssel)" autocapitalize="off" spellcheck="false"><button class="btn small sec" id="vScan" style="flex:0 0 auto;width:auto">Suchen</button></div>
     <div id="vList"></div>
+    <label class="f" for="vWp">Solarmodule gesamt (Wp)</label><input type="number" id="vWp" min="10" max="20000" step="10" inputmode="numeric">
+    <p class="hint" style="margin-top:2px">Bestimmt die Skala der Grafik „Solarleistung“ (0 bis zu diesem Wert; höhere Werte werden trotzdem ganz gezeigt).</p>
+    <label class="f" for="vInt">Werte holen</label><select id="vInt"><option value="5">alle 5 s</option><option value="10">alle 10 s</option><option value="30">alle 30 s</option><option value="60">jede Minute</option><option value="0">dauernd lauschen</option></select>
+    <p class="hint" style="margin-top:2px">Bluetooth und WLAN teilen sich die Antenne. Der ESP lauscht nur kurz, bis der Regler einmal gesendet hat, dann ist das WLAN wieder frei. „Dauernd“ = schnellste Werte, aber die Weboberfläche kann kurz hängen.</p>
     <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="vState">–</b></div>
     <p class="hint"><b>Schlüssel finden:</b> VictronConnect-App öffnen › Laderegler wählen › Zahnrad (Einstellungen) › ⋮ oben rechts › Produktinfo › „Instant Readout via Bluetooth“ einschalten › „Anzeigen“ beim Verschlüsselungsschlüssel. Den Schlüssel hier einfügen (wird sofort gespeichert) – er bleibt im ESP und wird nicht angezeigt (wie ein Passwort).</p>
-    <p class="hint">Der ESP hört nur zu: Er verbindet sich nicht mit dem Regler und ändert nichts daran; die App funktioniert weiter wie bisher. Das Gerät wird beim ersten Empfang automatisch eingetragen (bei mehreren Victron-Reglern in der Nähe per „Suchen“ das eigene wählen). Bluetooth und WLAN teilen sich die Antenne – der ESP lauscht deshalb nur etwa ein Drittel der Zeit, die Werte kommen trotzdem alle paar Sekunden.</p>
+    <p class="hint">Der ESP hört nur zu: Er verbindet sich nicht mit dem Regler und ändert nichts daran; die App funktioniert weiter wie bisher. Das Gerät wird beim ersten Empfang automatisch eingetragen (bei mehreren Victron-Reglern in der Nähe per „Suchen“ das eigene wählen). Beim „Suchen“ lauscht er eine Minute lang dauernd.</p>
   </div>
   </div>
   <div class="card sidx">
@@ -1017,8 +1022,8 @@ function mock(p,b){
   if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
   if(p=='/api/restore')return{ok:true,restart:true};
   if(p=='/api/vicscan')return{on:true,devices:[{mac:'d4:a1:3c:5e:07:12',type:'Solarladeregler',solar:true,product:'A060',rssi:-71,keyOk:true},{mac:'e8:22:91:aa:40:3b',type:'Batteriewächter',solar:false,product:'A389',rssi:-88,keyOk:false}]};
-  if(p=='/api/settings'){if(b&&b.vicEn!=null)M.vicEn=b.vicEn}
-  if(p=='/api/settings')return b?{ok:true}:{vicEn:M.vicEn!==false,vicMac:'d4:a1:3c:5e:07:12',vicKeySet:true,ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
+  if(p=='/api/settings'){if(b&&b.vicEn!=null)M.vicEn=b.vicEn;if(b&&b.pvWp)M.pvWp=b.pvWp;if(b&&b.vicIntv!=null)M.vicIntv=b.vicIntv}
+  if(p=='/api/settings')return b?{ok:true}:{vicEn:M.vicEn!==false,pvWp:M.pvWp||100,vicIntv:M.vicIntv!=null?M.vicIntv:10,vicMac:'d4:a1:3c:5e:07:12',vicKeySet:true,ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -1691,7 +1696,7 @@ function lineChart(box,d,o){
   const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
   let vals=[];o.series.forEach(se=>se.v.forEach(v=>{if(v!=null)vals.push(v)}));(o.lines||[]).forEach(l=>vals.push(l.v));
   if(!vals.length){box.innerHTML=`<p class="hint">Noch keine Daten. Der Verlauf füllt sich mit einem Punkt ${week?'alle 10 Minuten':'pro Minute'}.</p>`;return}
-  let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<o.minSpan){const m=(hi+lo)/2;lo=m-o.minSpan/2;hi=m+o.minSpan/2}
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(o.zero!=null){lo=0;hi=Math.max(hi,o.zero)}else if(hi-lo<o.minSpan){const m=(hi+lo)/2;lo=m-o.minSpan/2;hi=m+o.minSpan/2}
   const tk=ticks(lo,hi,4);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);const Y=v=>T+ih-(v-lo)/(hi-lo)*ih;
   let g='';tk.forEach(v=>{if(v<lo-1e-9||v>hi+1e-9)return;const y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt(v)}</text>`});
   if(span>8*86400){ // Monat: Raster und Datum an jedem Montag
@@ -1802,7 +1807,7 @@ async function loadSolLines(r,txt){
   // Fernzugriff (8 KB je MQTT-Nachricht): wie beim Temperaturverlauf weniger Punkte
   const step=REMOTE?{'24h':10,'7d':9,'30d':6}[r]:{'24h':5,'7d':1,'30d':1}[r];
   const h=await api('/api/solarhist',{range:r,step});h.f=h.t.map(()=>0);CH.sol=h;
-  lineChart($('chPvW'),h,{series:[{n:'Solarleistung',c:C_SUN,v:h.pv}],minSpan:50,fmt:v=>nf(v,0)+' W',aria:'Solarleistung '+txt});
+  lineChart($('chPvW'),h,{series:[{n:'Solarleistung',c:C_SUN,v:h.pv}],zero:(SET&&SET.pvWp)||100,fmt:v=>nf(v,0)+' W',aria:'Solarleistung '+txt});
   lineChart($('chPvV'),h,{series:[{n:'Batterie',c:C_VOLT,v:h.v}],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Batteriespannung laut Laderegler '+txt})}
 function rangeUi(){document.querySelectorAll('#stRange button').forEach(b=>b.classList.toggle('act',b.dataset.r==RANGE));
   document.querySelectorAll('#tab-stat .rtxt').forEach(e=>e.textContent=e.classList.contains('lt')&&RANGE=='1y'?RT['30d']:RT[RANGE]);$('stLineHint').hidden=RANGE!='1y'}
@@ -2072,7 +2077,9 @@ function ecoUI(){const m=+$('ecoMode').value;$('ecoVoltRow').hidden=m!=1;$('ecoV
   $('ecoState').textContent=!e?'–':e.active?'spart Strom':m==0?'aus':e.low?'bereit (Batterie niedrig)':m==2?'bereit':'wartet auf niedrige Spannung'}
 // ---- Victron-Solarladeregler (Bluetooth, nur lesen) ----
 function vicNum(v,d,u){return v==null?'–':Number(v).toFixed(d).replace('.',',')+u}
-function vicRender(){const v=S&&S.vic,c=$('vicCard');c.hidden=!v;if(!v)return;
+function vicRender(){const v=S&&S.vic,c=$('vicCard');c.hidden=!v;
+  const rs=$('ringSol'),rw=v&&!v.wait&&v.pv!=null;rs.hidden=!rw;if(rw){$('ringSolW').textContent=v.pv;rs.classList.toggle('on',v.pv>0)}
+  if(!v)return;
   const w=!!v.wait;$('vicWait').hidden=!w;$('vicWait').textContent=v.wait||'';
   $('vicPv').textContent=w||v.pv==null?'–':v.pv;
   $('vicYt').textContent=w?'–':vicNum(v.yt,2,' kWh');
@@ -2084,8 +2091,10 @@ function vicRender(){const v=S&&S.vic,c=$('vicCard');c.hidden=!v;if(!v)return;
 let vicBusy=0;
 async function vicPut(body,msg,undo){vicBusy++;
   try{await api('/api/settings',body);toast(msg);loadSettings()}catch(e){toast('Fehler: '+e.message);if(undo)undo()}finally{vicBusy--}}
-function vicLoadSet(s){if(vicBusy)return;$('vEn').checked=!!s.vicEn;$('vMac').value=s.vicMac||'';$('vKey').value='';
+function vicLoadSet(s){if(vicBusy)return;$('vEn').checked=!!s.vicEn;$('vWp').value=s.pvWp||100;$('vInt').value=s.vicIntv!=null?s.vicIntv:10;$('vMac').value=s.vicMac||'';$('vKey').value='';
   $('vKey').placeholder=s.vicKeySet?'gespeichert – leer = unverändert':'32 Zeichen aus der VictronConnect-App';if(!s.vicEn)$('vState').textContent='aus'}
+$('vWp').onchange=()=>{const v=Math.round(+$('vWp').value);if(!(v>=10&&v<=20000))return toast('Bitte 10 bis 20000 Wp');vicPut({pvWp:v},'Solarmodule: '+v+' Wp')};
+$('vInt').onchange=()=>{const v=+$('vInt').value;vicPut({vicIntv:v},'Victron: '+(v?'Werte alle '+(v==60?'60':v)+' s':'dauernd lauschen'))};
 $('vEn').onchange=()=>{const on=$('vEn').checked,k=$('vKey').value.replace(/\s+/g,'').toLowerCase(),b={vicEn:on};
   if(on&&/^[0-9a-f]{32}$/.test(k))b.vicKey=k;  // gerade eingetippter Schlüssel gleich mit
   else if(on&&!(SET&&SET.vicKeySet)){$('vEn').checked=false;return toast('Bitte zuerst den Schlüssel eintragen')}

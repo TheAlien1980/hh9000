@@ -1,7 +1,7 @@
 {
- "version": "3.35.0",
+ "version": "3.36.0",
  "file": "firmware.bin",
- "size": 2132480,
- "sha256": "81cd974cff78987736ca493023d627e1fa111a2286430b454468972ed61c9ed1",
- "notes": "Victron-Bluetooth neu und viel sparsamer (ohne Bluetooth-Bibliothek, ca. 50 KB mehr freier Arbeitsspeicher) – behebt Abstürze und die zeitweise nicht erreichbare Weboberfläche. Schutz: bei Speichermangel pausiert Bluetooth 10 min (steht im Protokoll). Doppelte Meldung „seit 2 min keine Daten“ behoben."
+ "size": 2133904,
+ "sha256": "1a04d8d322600e9f870e16d0f376612534998e7237ba395e50d2be4c17e08787",
+ "notes": "Solar: Bluetooth lauscht nur noch kurz (Werte alle 10 s, einstellbar) – WLAN/Weboberfläche ohne Aussetzer. Solarleistungs-Grafik ab 0 W, Skala nach Modulleistung (Wp, einstellbar, Standard 100). Startseite: nur noch Sonne + Watt im Kreis, Solar-Kachel jetzt unter Statistik. Display: Sonne + Watt statt „Solar … W“."
 }
