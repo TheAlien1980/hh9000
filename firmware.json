@@ -1,7 +1,7 @@
 {
- "version": "3.33.0",
+ "version": "3.33.1",
  "file": "firmware.bin",
- "size": 2269040,
- "sha256": "293d322801795f1ab287a9f596ae99d8792a5bc367241d1d6a5bebeb101abfb5",
- "notes": "Korrektur: Firmware-Suche, GitHub-Sicherung, Wetter und MQTT scheiterten mit Victron-Bluetooth an zu wenig Speicher – Bluetooth wird dafür jetzt kurz angehalten."
+ "size": 2269344,
+ "sha256": "089744cb0ce8bdf47566b093eaaf3439c69e81ffadd8b5da4cf20c85709d75dc",
+ "notes": "Korrektur: Firmware-Suche/Update, GitHub-Sicherung und MQTT-Aufbau halten Victron-Bluetooth jetzt immer kurz an (vorher nur bei unter 45 KB Speicher). Fehlermeldung mit Einzelheiten."
 }
