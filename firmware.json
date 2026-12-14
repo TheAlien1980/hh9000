@@ -1,7 +1,7 @@
 {
- "version": "3.34.0",
+ "version": "3.34.1",
  "file": "firmware.bin",
- "size": 2271664,
- "sha256": "4abc74f44f46d79a2e819ec53339d8a57d618c2973e4d3a6299b476b01ab4dbb",
- "notes": "Speicher: Verschlüsselungspuffer (HTTPS/MQTT) liegen jetzt im großen PSRAM – Firmware-Suche klappt auch mit Victron-Bluetooth. Einstellungen werden nach dem Speichern gegengeprüft."
+ "size": 2271840,
+ "sha256": "456d2d64abd4deef7cc3afe4edce834506aabbaf4edc0121c923b632337b90e1",
+ "notes": "Victron-Einstellungen werden sofort gespeichert (kein Speichern-Knopf mehr)."
 }

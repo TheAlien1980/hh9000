@@ -718,8 +718,7 @@ themeApply();
     <div class="row" style="margin:0;align-items:center"><input type="text" id="vMac" placeholder="leer = automatisch (passt zum Schlüssel)" autocapitalize="off" spellcheck="false"><button class="btn small sec" id="vScan" style="flex:0 0 auto;width:auto">Suchen</button></div>
     <div id="vList"></div>
     <div class="kv" style="margin-top:10px"><span>Gerade</span><b id="vState">–</b></div>
-    <button class="btn" id="vSave" style="margin-top:12px" disabled>Speichern</button>
-    <p class="hint"><b>Schlüssel finden:</b> VictronConnect-App öffnen › Laderegler wählen › Zahnrad (Einstellungen) › ⋮ oben rechts › Produktinfo › „Instant Readout via Bluetooth“ einschalten › „Anzeigen“ beim Verschlüsselungsschlüssel. Den Schlüssel hier einfügen – er bleibt im ESP und wird nicht angezeigt (wie ein Passwort).</p>
+    <p class="hint"><b>Schlüssel finden:</b> VictronConnect-App öffnen › Laderegler wählen › Zahnrad (Einstellungen) › ⋮ oben rechts › Produktinfo › „Instant Readout via Bluetooth“ einschalten › „Anzeigen“ beim Verschlüsselungsschlüssel. Den Schlüssel hier einfügen (wird sofort gespeichert) – er bleibt im ESP und wird nicht angezeigt (wie ein Passwort).</p>
     <p class="hint">Der ESP hört nur zu: Er verbindet sich nicht mit dem Regler und ändert nichts daran; die App funktioniert weiter wie bisher. Das Gerät wird beim ersten Empfang automatisch eingetragen (bei mehreren Victron-Reglern in der Nähe per „Suchen“ das eigene wählen). Bluetooth und WLAN teilen sich die Antenne – der ESP lauscht deshalb nur etwa ein Drittel der Zeit, die Werte kommen trotzdem alle paar Sekunden.</p>
   </div>
   </div>
@@ -1018,7 +1017,8 @@ function mock(p,b){
   if(p=='/api/backup')return{app:'HH9000',version:1,fw:'3.10.0 (Demo)',passwords:!!(b&&b.passwords),date:'29.11.2026 10:00',settings:{host:'HH9000'},wifi:[{ssid:'Zuhause',en:true}],schedule:[]};
   if(p=='/api/restore')return{ok:true,restart:true};
   if(p=='/api/vicscan')return{on:true,devices:[{mac:'d4:a1:3c:5e:07:12',type:'Solarladeregler',solar:true,product:'A060',rssi:-71,keyOk:true},{mac:'e8:22:91:aa:40:3b',type:'Batteriewächter',solar:false,product:'A389',rssi:-88,keyOk:false}]};
-  if(p=='/api/settings')return b?{ok:true}:{vicEn:true,vicMac:'d4:a1:3c:5e:07:12',vicKeySet:true,ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
+  if(p=='/api/settings'){if(b&&b.vicEn!=null)M.vicEn=b.vicEn}
+  if(p=='/api/settings')return b?{ok:true}:{vicEn:M.vicEn!==false,vicMac:'d4:a1:3c:5e:07:12',vicKeySet:true,ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -2080,21 +2080,29 @@ function vicRender(){const v=S&&S.vic,c=$('vicCard');c.hidden=!v;if(!v)return;
   $('vicSt').textContent=w?'–':(v.stTxt||'–')+(v.err?' – Fehler '+v.err+(v.errTxt&&v.errTxt!='Fehler'?' ('+v.errTxt+')':''):'');
   $('vicSt').style.color=v.err?'var(--bad)':'';
   const st=$('vState');if(st)st.textContent=w?v.wait:vicNum(v.pv,0,' W')+' · '+(v.stTxt||'')+' · Signal '+v.rssi+' dBm'}
-dirtyWatch('vic',['vEn','vKey','vMac'],'vSave');
-function vicLoadSet(s){if(DIRTY.vic)return;$('vEn').checked=!!s.vicEn;$('vMac').value=s.vicMac||'';$('vKey').value='';
+// Victron: jede Änderung wird sofort gespeichert (kein Speichern-Knopf)
+let vicBusy=0;
+async function vicPut(body,msg,undo){vicBusy++;
+  try{await api('/api/settings',body);toast(msg);loadSettings()}catch(e){toast('Fehler: '+e.message);if(undo)undo()}finally{vicBusy--}}
+function vicLoadSet(s){if(vicBusy)return;$('vEn').checked=!!s.vicEn;$('vMac').value=s.vicMac||'';$('vKey').value='';
   $('vKey').placeholder=s.vicKeySet?'gespeichert – leer = unverändert':'32 Zeichen aus der VictronConnect-App';if(!s.vicEn)$('vState').textContent='aus'}
-$('vSave').onclick=()=>{const k=$('vKey').value.replace(/\s+/g,'').toLowerCase(),m=$('vMac').value.trim().toLowerCase();
-  if(k&&!/^[0-9a-f]{32}$/.test(k))return toast('Schlüssel: genau 32 Zeichen 0–9 und a–f');
+$('vEn').onchange=()=>{const on=$('vEn').checked,k=$('vKey').value.replace(/\s+/g,'').toLowerCase(),b={vicEn:on};
+  if(on&&/^[0-9a-f]{32}$/.test(k))b.vicKey=k;  // gerade eingetippter Schlüssel gleich mit
+  else if(on&&!(SET&&SET.vicKeySet)){$('vEn').checked=false;return toast('Bitte zuerst den Schlüssel eintragen')}
+  vicPut(b,on?'Victron-Empfang an':'Victron-Empfang aus',()=>{$('vEn').checked=!on})};
+$('vKey').onchange=()=>{const k=$('vKey').value.replace(/\s+/g,'').toLowerCase();if(!k)return;
+  if(!/^[0-9a-f]{32}$/.test(k))return toast('Schlüssel: genau 32 Zeichen 0–9 und a–f');
+  vicPut({vicKey:k},'Schlüssel gespeichert').then(()=>{$('vKey').value=''})};
+$('vMac').onchange=()=>{const m=$('vMac').value.trim().toLowerCase();
   if(m&&!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(m))return toast('Gerät: Form aa:bb:cc:dd:ee:ff oder leer lassen');
-  if($('vEn').checked&&!k&&!(SET&&SET.vicKeySet))return toast('Bitte zuerst den Schlüssel eintragen');
-  cardSave('vic','vSave',{vicEn:$('vEn').checked,vicKey:k,vicMac:m},'Victron gespeichert').then(()=>{$('vKey').value=''})};
+  vicPut({vicMac:m},m?'Gerät gespeichert':'Gerät: automatisch')};
 let vicScanN=0;
 async function vicScan(){try{const r=await api('/api/vicscan');const l=$('vList');
-    if(!r.on){l.innerHTML='<p class="hint">Bluetooth ist aus – erst „Werte empfangen“ einschalten und speichern, dann suchen.</p>';return}
+    if(!r.on){l.innerHTML='<p class="hint">Bluetooth ist aus – erst „Werte empfangen“ einschalten, dann suchen.</p>';return}
     const d=r.devices||[];
     l.innerHTML=d.length?d.map(x=>`<button class="vdev" data-mac="${x.mac}"><span><b>${x.type}</b><small>${x.mac} · Produkt ${x.product}</small></span><span style="text-align:right">${x.rssi} dBm${x.keyOk!=null?'<small class="'+(x.keyOk?'ok':'')+'">'+(x.keyOk?'Schlüssel passt':'anderer Schlüssel')+'</small>':''}</span></button>`).join('')
       :'<p class="hint">Noch kein Victron-Gerät gehört'+(vicScanN<5?' – suche weiter …':'. Ist Bluetooth am Regler an und der Regler in der Nähe?')+'</p>';
-    l.querySelectorAll('.vdev').forEach(b=>b.onclick=()=>{$('vMac').value=b.dataset.mac;DIRTY.vic=true;$('vSave').disabled=false;toast('Gerät übernommen – jetzt speichern')});
+    l.querySelectorAll('.vdev').forEach(b=>b.onclick=()=>{$('vMac').value=b.dataset.mac;vicPut({vicMac:b.dataset.mac},'Gerät übernommen und gespeichert')});
     if(++vicScanN<6)setTimeout(vicScan,3000)}catch(e){toast('Fehler: '+e.message)}}
 $('vScan').onclick=()=>{vicScanN=0;$('vList').innerHTML='<p class="hint">Suche …</p>';vicScan()};
 $('ecoMode').onchange=()=>{ecoUI();autoSave('eco',{ecoMode:+$('ecoMode').value},'Sparmodus gespeichert',100)};
