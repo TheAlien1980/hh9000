@@ -1,7 +1,7 @@
 {
- "version": "3.32.0",
+ "version": "3.33.0",
  "file": "firmware.bin",
- "size": 2268016,
- "sha256": "03124d3cbf2ad1c86ae7b899d2b77dd3b62815d6c3b44d72b4a1ccaa56254732",
- "notes": "Neu: Solar in der Statistik – Ertrag pro Stunde/Tag/Monat, Summen, Solarleistung und Batteriespannung im Verlauf."
+ "size": 2269040,
+ "sha256": "293d322801795f1ab287a9f596ae99d8792a5bc367241d1d6a5bebeb101abfb5",
+ "notes": "Korrektur: Firmware-Suche, GitHub-Sicherung, Wetter und MQTT scheiterten mit Victron-Bluetooth an zu wenig Speicher – Bluetooth wird dafür jetzt kurz angehalten."
 }
