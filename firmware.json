@@ -1,7 +1,7 @@
 {
- "version": "3.37.0",
+ "version": "3.37.1",
  "file": "firmware.bin",
- "size": 2135008,
- "sha256": "bb3835e763aad69a61990a72cb43096ee6e693f78decb475e848d104c9397cf8",
- "notes": "Display: helle Farben – dunkel, hell oder automatisch (hell am Tag, dunkel nachts), je Display einstellbar am Gerät (Einstellungen › Farben) und in der Weboberfläche (Display & Darstellung), unabhängig vom Design der Weboberfläche."
+ "size": 2135072,
+ "sha256": "3d679fd47878beb2ffc36f8b51564b11e7a0a4b0280c72563e98a7ed3680e014",
+ "notes": "Display: heller Modus repariert – Texte, Ring und Hinweise sind jetzt dunkel auf hellem Grund und gut lesbar."
 }
