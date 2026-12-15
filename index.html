@@ -1865,7 +1865,7 @@ function dpRender(){
   $('dpNOn').checked=!!d.nightOn;$('dpWx').checked=d.wxAnim!==false;$('dpTheme').value=d.theme||0;
   $('dpSun').textContent=DP.sun?`Heute von ${hmMin(DP.sun[0])} bis ${hmMin(DP.sun[1])} Uhr (Sonnenuntergang bis Sonnenaufgang${DP.place?' in '+DP.place.split(',')[0]:''}).`:'Von Sonnenuntergang bis Sonnenaufgang am Standort (Wetter) – braucht die Uhrzeit.';
   dpNightUI()}
-function dpNightUI(){const on=$('dpNOn').checked;$('dpNBox').classList.toggle('off',!on);$('dpNBox').querySelectorAll('input,select').forEach(e=>e.disabled=!on)}
+function dpNightUI(){const on=$('dpNOn').checked;$('dpNBox').hidden=!on;$('dpNBox').querySelectorAll('input,select').forEach(e=>e.disabled=!on)}
 function dpSave(){
   const g={nightOn:$('dpNOn').checked,wxAnim:$('dpWx').checked,theme:+$('dpTheme').value};DP_F.forEach(([id,k])=>g[k]=+$(id).value);
   const c=dpCur();if(c)Object.assign(c,g);

@@ -1,7 +1,7 @@
 {
- "version": "3.37.1",
+ "version": "3.37.2",
  "file": "firmware.bin",
- "size": 2135072,
- "sha256": "3d679fd47878beb2ffc36f8b51564b11e7a0a4b0280c72563e98a7ed3680e014",
- "notes": "Display: heller Modus repariert – Texte, Ring und Hinweise sind jetzt dunkel auf hellem Grund und gut lesbar."
+ "size": 2135024,
+ "sha256": "6ef48b31412f1e5a4dc08ff62e689111d7d41c1ec0eede9947a56ce6e469d9ad",
+ "notes": "MQTT verbindet nach einem WLAN-Wechsel sofort neu. Display-Einstellungen: Nacht-Werte werden nur angezeigt, wenn „Nachts dimmen“ an ist (am Gerät und in der Weboberfläche)."
 }
