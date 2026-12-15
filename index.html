@@ -698,6 +698,8 @@ themeApply();
     <label class="f" for="dpNLed">LED-Ring nachts aus nach</label>
     <select id="dpNLed"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">nie (immer an)</option><option value="-1">Aus</option></select>
     </div>
+    <label class="f" for="dpTheme" style="margin-top:16px">Farben am Display</label><select id="dpTheme"><option value="0">dunkel</option><option value="1">hell</option><option value="2">automatisch (hell am Tag, dunkel nachts)</option></select>
+    <p class="hint" style="margin-top:2px">Nur für das Display selbst – die Weboberfläche hat ihr eigenes Design.</p>
     <div class="row" style="margin:16px 0 0"><div><b>Wetter-Animation</b><p class="hint" style="margin-top:2px">Regen, Schnee, Gewitter und Sternenhimmel dezent im Hintergrund – am Display (Startbildschirm) und hier hinter den Kacheln.</p></div><label class="toggle"><input type="checkbox" id="dpWx"><span></span></label></div>
     <p class="hint">Gilt für das gewählte Display und lässt sich dort auch unter Einstellungen ändern. Der LED-Ring leuchtet orange beim Heizen, blau beim Lüften und blinkt rot bei einer Störung. „Aus nach …“ zählt ab der letzten Bedienung oder Zustandsänderung. Im Sparmodus bleiben Display und LED-Ring aus.</p>
   </div>
@@ -1860,17 +1862,17 @@ function dpRender(){
   if(z)$('dpDevHint').textContent=(z.online?'':'Zweitdisplay gerade nicht verbunden. ')+(z.pending?'Änderung wird übernommen, sobald es sich meldet.':'Änderungen übernimmt das Zweitdisplay in 1–2 s.');
   const d=dpCur()||{};
   DP_F.forEach(([id,k,def,pct])=>{const v=d[k]??def;$(id).value=v;if(pct)$(id+'V').textContent=v+' %'});
-  $('dpNOn').checked=!!d.nightOn;$('dpWx').checked=d.wxAnim!==false;
+  $('dpNOn').checked=!!d.nightOn;$('dpWx').checked=d.wxAnim!==false;$('dpTheme').value=d.theme||0;
   $('dpSun').textContent=DP.sun?`Heute von ${hmMin(DP.sun[0])} bis ${hmMin(DP.sun[1])} Uhr (Sonnenuntergang bis Sonnenaufgang${DP.place?' in '+DP.place.split(',')[0]:''}).`:'Von Sonnenuntergang bis Sonnenaufgang am Standort (Wetter) – braucht die Uhrzeit.';
   dpNightUI()}
 function dpNightUI(){const on=$('dpNOn').checked;$('dpNBox').classList.toggle('off',!on);$('dpNBox').querySelectorAll('input,select').forEach(e=>e.disabled=!on)}
 function dpSave(){
-  const g={nightOn:$('dpNOn').checked,wxAnim:$('dpWx').checked};DP_F.forEach(([id,k])=>g[k]=+$(id).value);
+  const g={nightOn:$('dpNOn').checked,wxAnim:$('dpWx').checked,theme:+$('dpTheme').value};DP_F.forEach(([id,k])=>g[k]=+$(id).value);
   const c=dpCur();if(c)Object.assign(c,g);
   if(!DP.sel)autoSave('disp:',{display:g},'Display-Einstellungen gespeichert');
   else{const z=DP.zw.find(z=>z.host==DP.sel);if(z)z.pending=true;autoSave('disp:'+DP.sel,{zwDisp:{host:DP.sel,display:g}},'Gespeichert – das Zweitdisplay übernimmt es gleich')}}
 ['dpBright','dpLedB','dpNBright','dpNLedB'].forEach(id=>$(id).oninput=()=>{$(id+'V').textContent=$(id).value+' %';dpSave()});
-['dpSleep','dpLed','dpNSleep','dpNLed','dpWx'].forEach(id=>$(id).onchange=dpSave);
+['dpSleep','dpLed','dpNSleep','dpNLed','dpWx','dpTheme'].forEach(id=>$(id).onchange=dpSave);
 $('dpNOn').onchange=()=>{dpNightUI();dpSave()};
 // Karten mit Texteingaben speichern über ihren eigenen Knopf (aktiv, sobald etwas geändert wurde);
 // alles andere (Schalter, Auswahl, Schieber, Listen) wird sofort gespeichert.

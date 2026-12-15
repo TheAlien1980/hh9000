@@ -1,7 +1,7 @@
 {
- "version": "3.36.0",
+ "version": "3.37.0",
  "file": "firmware.bin",
- "size": 2133904,
- "sha256": "1a04d8d322600e9f870e16d0f376612534998e7237ba395e50d2be4c17e08787",
- "notes": "Solar: Bluetooth lauscht nur noch kurz (Werte alle 10 s, einstellbar) – WLAN/Weboberfläche ohne Aussetzer. Solarleistungs-Grafik ab 0 W, Skala nach Modulleistung (Wp, einstellbar, Standard 100). Startseite: nur noch Sonne + Watt im Kreis, Solar-Kachel jetzt unter Statistik. Display: Sonne + Watt statt „Solar … W“."
+ "size": 2135008,
+ "sha256": "bb3835e763aad69a61990a72cb43096ee6e693f78decb475e848d104c9397cf8",
+ "notes": "Display: helle Farben – dunkel, hell oder automatisch (hell am Tag, dunkel nachts), je Display einstellbar am Gerät (Einstellungen › Farben) und in der Weboberfläche (Display & Darstellung), unabhängig vom Design der Weboberfläche."
 }
