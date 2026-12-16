@@ -1,7 +1,7 @@
 {
- "version": "3.37.2",
+ "version": "3.37.3",
  "file": "firmware.bin",
- "size": 2135024,
- "sha256": "6ef48b31412f1e5a4dc08ff62e689111d7d41c1ec0eede9947a56ce6e469d9ad",
- "notes": "MQTT verbindet nach einem WLAN-Wechsel sofort neu. Display-Einstellungen: Nacht-Werte werden nur angezeigt, wenn „Nachts dimmen“ an ist (am Gerät und in der Weboberfläche)."
+ "size": 2135440,
+ "sha256": "93a406810ea0b0d7304696ea42f6170d3a50d5defea7928841422797483eb69c",
+ "notes": "Display-Einstellungen: Farben, Wetter-Animation und Nachts dimmen öffnen jetzt eine Auswahlseite – mit dem Rad wählen, Tippen übernimmt, links wischen bricht ab. Bei den Farben gibt es beim Drehen eine Vorschau."
 }
