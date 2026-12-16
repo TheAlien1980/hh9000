@@ -1,7 +1,7 @@
 {
- "version": "3.37.3",
+ "version": "3.37.4",
  "file": "firmware.bin",
- "size": 2135440,
- "sha256": "93a406810ea0b0d7304696ea42f6170d3a50d5defea7928841422797483eb69c",
- "notes": "Display-Einstellungen: Farben, Wetter-Animation und Nachts dimmen öffnen jetzt eine Auswahlseite – mit dem Rad wählen, Tippen übernimmt, links wischen bricht ab. Bei den Farben gibt es beim Drehen eine Vorschau."
+ "size": 2135456,
+ "sha256": "c2e0e7710059bd28d0d586d2ba228959a21c20927a71f92166a5248dac54248a",
+ "notes": "Display-Einstellungen: nach dem Übernehmen von Helligkeit, Display aus nach und LED-Einstellungen geht es zurück ins Einstellungsmenü statt zum Startbildschirm."
 }
