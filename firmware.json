@@ -2,6 +2,6 @@
  "version": "3.37.5",
  "file": "firmware.bin",
  "size": 2135536,
- "sha256": "dec275840dafc971867fcf2f442d06019d58b0554ba729d75a386c367002cb6c",
+ "sha256": "b4c4519e9181e3cd8b1a9799c1d6a21e9bdc9d78622400302097ca679f2530ab",
  "notes": "Protokoll: WLAN-Trennung mit Grund 49 heißt jetzt „Router hat gespeicherten Schlüssel abgelehnt (harmlos nach WLAN-Wechsel)“ statt „unbekannt“."
 }
