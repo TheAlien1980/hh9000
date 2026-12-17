@@ -1,7 +1,7 @@
 {
- "version": "3.37.4",
+ "version": "3.37.5",
  "file": "firmware.bin",
- "size": 2135456,
- "sha256": "c2e0e7710059bd28d0d586d2ba228959a21c20927a71f92166a5248dac54248a",
- "notes": "Display-Einstellungen: nach dem Übernehmen von Helligkeit, Display aus nach und LED-Einstellungen geht es zurück ins Einstellungsmenü statt zum Startbildschirm."
+ "size": 2135536,
+ "sha256": "dec275840dafc971867fcf2f442d06019d58b0554ba729d75a386c367002cb6c",
+ "notes": "Protokoll: WLAN-Trennung mit Grund 49 heißt jetzt „Router hat gespeicherten Schlüssel abgelehnt (harmlos nach WLAN-Wechsel)“ statt „unbekannt“."
 }
