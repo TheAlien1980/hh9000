@@ -1,7 +1,7 @@
 {
- "version": "3.37.5",
+ "version": "3.38.0",
  "file": "firmware.bin",
- "size": 2135536,
- "sha256": "b4c4519e9181e3cd8b1a9799c1d6a21e9bdc9d78622400302097ca679f2530ab",
- "notes": "Protokoll: WLAN-Trennung mit Grund 49 heißt jetzt „Router hat gespeicherten Schlüssel abgelehnt (harmlos nach WLAN-Wechsel)“ statt „unbekannt“."
+ "size": 2151632,
+ "sha256": "855ff5389d6832095b3acc741ae5b4e11ed05395e117c6496d8d7b5dd260bd7e",
+ "notes": "Neu: Frostwarnung für das Wasser im Fahrzeug. Frischwasser (innen): Aus der Wettervorhersage (48 h) und dem gelernten Auskühlverhalten des Fahrzeugs wird die Innentemperatur vorausberechnet – Hinweis/Warnung unter einstellbaren Grenzen, Knopf „Frostschutz-Heizen“ (5 °C bis zum Ende der Frostnacht, nie automatisch). Abwasser (außen): Warnung bei mehreren Stunden Frost. Anzeige auf Startseite, Display (Schneeflocke, Info-Seite) und in Home Assistant. Einstellungen › Frostwarnung."
 }

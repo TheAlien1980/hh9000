@@ -283,6 +283,12 @@ pre{background:var(--pre-bg);border:1px solid var(--line);border-radius:12px;pad
 .mdue{display:flex;align-items:center;gap:12px;background:var(--wbox-bg);border:1px solid var(--wbox-line);color:var(--wbox-fg);border-radius:14px;padding:12px 14px;margin-top:12px}
 .mdue div{flex:1;min-width:0}.mdue b{display:block}.mdue span{font-size:13px;opacity:.9}
 .mdue .btn{flex:none;background:#ffc857;color:#000}
+.frbox{background:var(--wbox-bg);border:1px solid var(--wbox-line);color:var(--wbox-fg);border-radius:14px;padding:12px 14px;margin-top:12px}
+.frbox.w2{background:var(--banner-bg);border-color:var(--banner-line);color:var(--banner-fg)}
+.frbox .frh{display:flex;align-items:center;gap:8px}.frbox .frh svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.frbox p{margin:6px 0 0;font-size:13px;line-height:1.45}.frbox p b{display:inline}
+.frbox .row{margin:10px 0 0;align-items:center}.frbox .row small{flex:1;min-width:0;font-size:12px;opacity:.9}
+.frbox .btn{flex:none;background:var(--vent);color:#fff;border:0}
 .stab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .stab th{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;text-align:right;padding:0 0 6px}
 .stab th:first-child,.stab td:first-child{text-align:left}
@@ -400,6 +406,12 @@ themeApply();
   <div class="fbox" id="faultBox" hidden role="alert">
     <b id="faultTitle"></b><span id="faultTxt"></span>
     <div class="row" style="margin:10px 0 0"><button class="btn small" id="faultUnlock" hidden>Sperre aufheben</button><button class="btn small sec" id="faultAck">Ausblenden</button></div>
+  </div>
+  <div class="frbox" id="frostBox" hidden role="status">
+    <div class="frh"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5M3.4 10.6l3.4-.9-.9-3.4M20.6 13.4l-3.4.9.9 3.4M5.9 17.7l.9-3.4-3.4-.9M18.1 6.3l-.9 3.4 3.4.9"/></svg><b id="frostTitle">Frostgefahr</b></div>
+    <p id="frostFr" hidden></p>
+    <p id="frostAw" hidden></p>
+    <div class="row" id="frostHeatRow" hidden><small id="frostHeatTxt"></small><button class="btn small" id="frostHeat">Frostschutz-Heizen</button></div>
   </div>
   <div class="mdue" id="maintDue" hidden>
     <div><b>Wartungslauf fällig</b><span id="maintDueTxt"></span></div>
@@ -671,6 +683,35 @@ themeApply();
   </div>
   </div>
   <div class="card sidx">
+    <button class="srow" aria-expanded="false" data-sp="frost"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5"/></svg><span class="stx"><b>Frostwarnung (Wasser)</b><small id="sum-frost"></small></span><span class="chev">›</span></button>
+  </div>
+  <div class="spage" data-sp="frost" hidden>
+<div class="card">
+    <h2>Frischwasser (Tank und Leitungen innen)</h2>
+    <div class="row" style="margin:0"><div><b>Warnung für Frischwasser</b><p class="hint" style="margin-top:2px">Berechnet aus der stündlichen Wettervorhersage (48 h) und dem Auskühlverhalten deines Fahrzeugs, wie kalt es <b>innen</b> wird (Fühler der Heizung). Ohne Internet warnt es nur nach der gemessenen Innentemperatur.</p></div>
+    <label class="toggle"><input type="checkbox" id="frEn"><span></span></label></div>
+    <div id="frOpts">
+    <div class="row"><div><label class="f" for="frHint">Hinweis, wenn innen unter (°C)</label><select id="frHint"></select></div><div><label class="f" for="frWarn">Warnung, wenn innen unter (°C)</label><select id="frWarn"></select></div></div>
+    <p class="hint">Etwas Abstand zu 0 °C lassen: Der Fühler der Heizung sitzt meist nicht an der kältesten Stelle (Boden, Außenwand). Empfehlung: Hinweis 3 °C, Warnung 1 °C.</p>
+    <div class="kv" style="margin-top:10px"><span>Innen jetzt</span><b id="frNow">–</b><span>Innen tiefster Wert (Vorhersage)</span><b id="frMin">–</b><span>Auskühlzeit des Fahrzeugs</span><b id="frTau">–</b></div>
+    <p class="hint">Die Auskühlzeit lernt HH9000 nachts, wenn die Heizung mindestens 2 h aus ist (Abstand innen–außen schrumpft in dieser Zeit auf ca. ein Drittel). Bis dahin gelten 5 h. Schlafen Personen im Fahrzeug, kühlt es langsamer aus – dann ist die Vorhersage eher zu vorsichtig.</p>
+    </div>
+  </div>
+<div class="card">
+    <h2>Abwasser (Tank und Leitungen außen)</h2>
+    <div class="row" style="margin:0"><div><b>Warnung für Abwasser</b><p class="hint" style="margin-top:2px">Nach der Außentemperatur der Vorhersage. Heizen hilft hier nicht – bei Frost den Abwassertank leeren und das Ablassventil offen lassen (Eimer drunter).</p></div>
+    <label class="toggle"><input type="checkbox" id="awEn"><span></span></label></div>
+    <div id="awOpts">
+    <div class="row"><div><label class="f" for="awTemp">Außen unter (°C)</label><select id="awTemp"></select></div><div><label class="f" for="awHours">mindestens (Stunden am Stück)</label><select id="awHours"></select></div></div>
+    <p class="hint">Warnung, wenn das innerhalb der nächsten 24 h eintritt, Hinweis bei 24–48 h.</p>
+    </div>
+  </div>
+<div class="card">
+    <h2>Frostschutz-Heizen</h2>
+    <p class="hint" style="margin-top:0">Bei einem Frischwasser-Hinweis erscheint auf der Startseite der Knopf „Frostschutz-Heizen“: Die Heizung hält dann 5 °C, bis die Frostnacht laut Vorhersage vorbei ist (plus 1 h, höchstens 24 h). Es startet <b>nie automatisch</b>. Die Schätzung für Diesel und Strom gilt für die kleinste Stufe der Heizung (ca. 0,1 l/h, ca. 1,2 A). Auch in Home Assistant als Knopf.</p>
+  </div>
+  </div>
+  <div class="card sidx">
     <button class="srow" aria-expanded="false" data-sp="display"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span class="stx"><b>Display &amp; Darstellung</b><small id="sum-display"></small></span><span class="chev">›</span></button>
   </div>
   <div class="spage" data-sp="display" hidden>
@@ -748,7 +789,7 @@ themeApply();
   </div>
   <div class="card" id="bkCard">
     <h2>Sichern &amp; Wiederherstellen</h2>
-    <p class="hint" style="margin-top:0">Speichert alle Einstellungen in einer Datei: WLAN-Liste, Wochenplan, „Warm um“-Kurve und Standort, Batterieschutz, Wartungslauf, MQTT, Zugangsschutz, Display, Sparmodus, Dieselpreis. Praktisch vor einem Board-Tausch oder Zurücksetzen. Statistik und Protokoll sind nicht enthalten (die Statistik sichert die Karte „Statistik auf GitHub sichern“).</p>
+    <p class="hint" style="margin-top:0">Speichert alle Einstellungen in einer Datei: WLAN-Liste, Wochenplan, „Warm um“-Kurve und Standort, Batterieschutz, Wartungslauf, Frostwarnung, MQTT, Zugangsschutz, Display, Sparmodus, Dieselpreis. Praktisch vor einem Board-Tausch oder Zurücksetzen. Statistik und Protokoll sind nicht enthalten (die Statistik sichert die Karte „Statistik auf GitHub sichern“).</p>
     <div class="row" style="margin:0"><div><b>Passwörter mitsichern</b><p class="hint" style="margin-top:2px">WLAN-, MQTT- und Web-Passwort. Die Datei dann sicher aufbewahren.</p></div><label class="toggle"><input type="checkbox" id="bkPw" checked><span></span></label></div>
     <button class="btn" id="bkSave" style="margin-top:10px">Sicherung herunterladen</button>
     <label class="f" for="bkFile">Wiederherstellen aus Datei</label>
@@ -987,7 +1028,7 @@ async function api(path,body){
   const j=await r.json();
   if(!r.ok&&j&&j.error)throw new Error(j.error);return j;
 }
-const M={vic:{pv:87,yt:0.27,v:13.45,a:6.3,st:3,stTxt:'Bulk',age:2,rssi:-71},wx:{code:63,day:true,wind:15,src:'fixed'},wxAnim:true,eco:{mode:1,low:false,active:false},timeSrc:'Internet (NTP)',mqttEn:true,mode:'off',phase:'off',remaining:0,duration:60,target:22,online:true,state:4,stateText:'Aus',temp:7,voltage:12.6,flame:false,power:0,fan:0,timer:{active:false},timeValid:true,bus:{ok:0,err:0},opHours:412.5,workHours:430.1,starts:918,wifi:{rssi:-61,ip:'192.168.4.1'},mqtt:false,end:0,fuelRate:0,fw:'1.8.2 (Demo)',fwNew:'3.17.1',fanMin:3560,fanMax:4750,pressure:1013,fault:(/[?&]fault/.test(location.search)?{code:'0x02',text:'Kein Start',fuel:true,at:'17:54'}:undefined),locked:/[?&]fault=lock/.test(location.search),ventLevel:50,cmd:0,outside:-3.4,outsideAge:12,place:'Babenhausen, Hessen, Deutschland',preheat:{minutes:25,temp:-3.4,source:'Außen (Wetter)'},maint:{mode:1,due:true,interval:30,runMin:15,at:'12:00',daysSince:34,last:'18.10.2026'},batt:{enabled:true,state:'ok',avg:12.62,warn:12.2,off:11.8,type:'AGM',startBlocked:false}};
+const M={vic:{pv:87,yt:0.27,v:13.45,a:6.3,st:3,stTxt:'Bulk',age:2,rssi:-71},wx:{code:63,day:true,wind:15,src:'fixed'},wxAnim:true,eco:{mode:1,low:false,active:false},timeSrc:'Internet (NTP)',mqttEn:true,mode:'off',phase:'off',remaining:0,duration:60,target:22,online:true,state:4,stateText:'Aus',temp:7,voltage:12.6,flame:false,power:0,fan:0,timer:{active:false},timeValid:true,bus:{ok:0,err:0},opHours:412.5,workHours:430.1,starts:918,wifi:{rssi:-61,ip:'192.168.4.1'},mqtt:false,end:0,fuelRate:0,fw:'1.8.2 (Demo)',fwNew:'3.17.1',fanMin:3560,fanMax:4750,pressure:1013,fault:(/[?&]fault/.test(location.search)?{code:'0x02',text:'Kein Start',fuel:true,at:'17:54'}:undefined),locked:/[?&]fault=lock/.test(location.search),ventLevel:50,cmd:0,outside:-3.4,outsideAge:12,place:'Babenhausen, Hessen, Deutschland',preheat:{minutes:25,temp:-3.4,source:'Außen (Wetter)'},maint:{mode:1,due:true,interval:30,runMin:15,at:'12:00',daysSince:34,last:'18.10.2026'},frost:{fc:48,tau:6.4,tauN:9,fr:{en:true,lvl:2,hint:3,warn:1,now:7,min:-0.8,minAt:'morgen 06:00',measured:false,from:'morgen 01:30',text:'innen bis -0,8 °C, morgen 06:00'},prot:{min:690,until:'morgen 09:30',target:5,fuel:1.2,ah:14},aw:{en:true,lvl:2,temp:-2,hours:3,min:-6.5,from:'heute 22:00',to:'morgen 09:00',len:11,text:'bis -6,5 °C ab heute 22:00'}},batt:{enabled:true,state:'ok',avg:12.62,warn:12.2,off:11.8,type:'AGM',startBlocked:false}};
 let MS=[{enabled:true,days:31,hour:7,minute:30,mode:'heat',kind:'depart',duration:60,target:21},{enabled:false,days:96,hour:9,minute:0,mode:'vent',duration:30,target:20}];
 function mock(p,b){
   const now=Date.now();
@@ -1015,6 +1056,7 @@ function mock(p,b){
     for(let tt=n0-span+iv;tt<=n0;tt+=iv){const dn=Math.floor((n0-tt)/86400);z.push(dn>=3&&dn<=4?19:21);const hr=new Date(tt*1000).getHours()+new Date(tt*1000).getMinutes()/60;const heat=(hr>=6.6&&hr<7.5)||(hr>=17&&hr<17.6);
       const out=-2-3*Math.cos((hr-15)/24*2*Math.PI)+(wk?Math.sin(tt/86400/7*2*Math.PI*3)*3:0);const ph=heat?(hr>=17?hr-17:hr-6.6):0;t.push(tt);tout.push(+out.toFixed(1));tin.push(+(heat?Math.min(21,out+3+ph*45):out+3).toFixed(1));v.push(+(heat?12.9:13.25-((tt%86400)/86400)*0.25).toFixed(2));f.push(heat?5:0);pp.push(heat?(ph<0.3?2000:ph<0.6?1400:900):0)}
     return{range:wk?'7d':'24h',step:st,interval:iv,span,t,tin,tout,v,f,z,p:pp}}
+  if(p=='/api/frostheat'){M.mode=M.phase='heat';M.target=5;M.duration=690;M.end=now+690*60000;M.frost.fr.run=false;M.frost.fr.lvl=0;delete M.frost.prot;return{ok:true}}
   if(p=='/api/maint/run'){M.maint.due=false;M.mode=M.phase='heat';M.duration=15;M.end=now+15*60000;return{ok:true}}
   if(p=='/api/geocode')return{ok:true,results:[{name:b.q,region:'Hessen, Deutschland',lat:49.96,lon:8.95}]};
   if(p=='/api/schedule'){if(b)MS=b.entries;return{entries:MS,max:12}}
@@ -1025,7 +1067,7 @@ function mock(p,b){
   if(p=='/api/restore')return{ok:true,restart:true};
   if(p=='/api/vicscan')return{on:true,devices:[{mac:'d4:a1:3c:5e:07:12',type:'Solarladeregler',solar:true,product:'A060',rssi:-71,keyOk:true},{mac:'e8:22:91:aa:40:3b',type:'Batteriewächter',solar:false,product:'A389',rssi:-88,keyOk:false}]};
   if(p=='/api/settings'){if(b&&b.vicEn!=null)M.vicEn=b.vicEn;if(b&&b.pvWp)M.pvWp=b.pvWp;if(b&&b.vicIntv!=null)M.vicIntv=b.vicIntv}
-  if(p=='/api/settings')return b?{ok:true}:{vicEn:M.vicEn!==false,pvWp:M.pvWp||100,vicIntv:M.vicIntv!=null?M.vicIntv:10,vicMac:'d4:a1:3c:5e:07:12',vicKeySet:true,ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
+  if(p=='/api/settings')return b?{ok:true}:{vicEn:M.vicEn!==false,pvWp:M.pvWp||100,vicIntv:M.vicIntv!=null?M.vicIntv:10,vicMac:'d4:a1:3c:5e:07:12',vicKeySet:true,ecoMode:1,dieselPrice:1.65,ssid:'',host:'HH9000',mqttEnabled:false,mqttTls:true,mqttPort:8883,mqttBase:'HH9000',webUser:'admin',battProt:true,battType:1,battWarn:12.2,battOff:11.8,wxPlace:'Babenhausen, Hessen, Deutschland',wxLat:49.96,wxLon:8.95,depSource:0,depCurve:[40,38,35,31,26,20,12,5,0,0],depAfter:30,fuelFactor:100,paramCmd:true,maintMode:1,maintDays:30,maintRunMin:15,maintAt:'12:00',frEn:true,frHint:3,frWarn:1,awEn:true,awTemp:-2,awHours:3,display:{bright:80,sleep:30,ledTime:0,ledBright:30,nightOn:true,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,demo:false,wxAnim:true,sunSet:985,sunRise:496},zweitDisp:[{host:'HH9000-2',online:true,pending:false,display:{bright:100,sleep:0,ledTime:0,ledBright:100,nightOn:false,nBright:30,nSleep:30,nLedBright:10,nLedTime:30,wxAnim:true}}]};
   if(p=='/api/scan'){const res=[];for(let id=b.from;id<=b.to;id++){let v=null;
       if(b.sub==0x30&&id==0x3A)v='30 3A 03 F5';else if(b.sub==0x30&&id==0x11)v='30 11 0'+Math.floor(Math.random()*9)+' 2C';else if(!b.sub&&id==5)v='05 39 31 1A 01 06 40 00 C8';
       res.push([id,v])}return{ok:true,res}}
@@ -1249,6 +1291,7 @@ function render(){viaUi();themeSync();
        +(lk?'Die Heizung hat sich nach wiederholten Störungen gesperrt und startet erst wieder, wenn die Sperre aufgehoben ist. Vorher die Ursache beheben (z.B. tanken).':f&&!f.fuel?'Details unter Einstellungen › Fehlerspeicher.':'Nach mehreren Fehlstarts in Folge sperrt sich die Heizung.');
      $('faultUnlock').hidden=!lk;$('faultAck').hidden=!f}}
   $('errUnlock').disabled=!S.locked;
+  frostRender();
   {const mt=S.maint||{};$('maintDue').hidden=!(mt.due&&mode=='off');
    $('maintDueTxt').textContent=(mt.daysSince!=null?'Die Heizung ist seit '+mt.daysSince+' Tagen nicht gelaufen. ':'')+(mt.mode==2?'Automatischer Start täglich um '+mt.at+'.':mt.runMin+' min Heizen hält Pumpe und Leitungen frei.');
    $('mLast').textContent=mt.last?mt.last+' (vor '+mt.daysSince+' Tagen)':'noch nicht erfasst'}
@@ -1522,6 +1565,7 @@ async function loadSettings(){loadWifi();try{const s=await api('/api/settings');
   $('dPrice').value=(s.dieselPrice??1.65).toFixed(2);$('fFac').value=s.fuelFactor??100;
   $('wxPlace').textContent=s.wxPlace||(s.wxLat!=null?s.wxLat.toFixed(2)+', '+s.wxLon.toFixed(2):'nicht gesetzt');
   $('dSrc').value=s.depSource??0;$('dAfter').value=s.depAfter??30;if(Array.isArray(s.depCurve)&&s.depCurve.length==10)DC=s.depCurve.slice();dDraw();
+  frLoadSet(s);
   $('mMode').value=s.maintMode??1;$('mDays').value=s.maintDays??30;$('mRun').value=s.maintRunMin??15;$('mAt').value=s.maintAt||'12:00';mAutoUI();
   $('bProt').checked=s.battProt!==false;$('foAuto').checked=!!s.fwAuto;$('bType').value=s.battType??1;$('bWarn').value=(s.battWarn??12.2).toFixed(1);$('bOff').value=(s.battOff??11.8).toFixed(1);bInfo();ecoUI();
   if(!DIRTY.acc)$('wPass').placeholder=s.webPassSet?'gesetzt – leer = unverändert':'leer = kein Schutz – bitte setzen!';
@@ -1654,6 +1698,38 @@ $('wxSearch').onclick=async()=>{const q=$('wxQ').value.trim();if(q.length<2)retu
   catch(e){$('wxRes').innerHTML='<p class="hint">'+e.message+'</p>'}};
 $('wxQ').onkeydown=e=>{if(e.key==='Enter')$('wxSearch').onclick()};
 function mAutoUI(){$('mAuto').style.display=$('mMode').value=='2'?'block':'none'}
+/* ---------- Frostwarnung ---------- */
+(function(){const o=(id,a,b,f)=>{let h='';for(let v=a;v<=b;v++)h+='<option value="'+v+'">'+(f?f(v):v)+'</option>';$(id).innerHTML=h};
+  o('frHint',-2,10);o('frWarn',-3,9);o('awTemp',-10,2);
+  $('awHours').innerHTML=[1,2,3,4,5,6,8,10,12,24].map(v=>'<option value="'+v+'">'+v+' h</option>').join('')})();
+function frUI(){$('frOpts').hidden=!$('frEn').checked;$('awOpts').hidden=!$('awEn').checked}
+function frLoadSet(s){$('frEn').checked=s.frEn!==false;$('awEn').checked=s.awEn!==false;$('frHint').value=s.frHint??3;$('frWarn').value=s.frWarn??1;
+  $('awTemp').value=s.awTemp??-2;$('awHours').value=s.awHours??3;frUI()}
+$('frEn').onchange=()=>{frUI();autoSave('frEn',{frEn:$('frEn').checked},'Frischwasser-Warnung '+($('frEn').checked?'an':'aus'),0)};
+$('awEn').onchange=()=>{frUI();autoSave('awEn',{awEn:$('awEn').checked},'Abwasser-Warnung '+($('awEn').checked?'an':'aus'),0)};
+function frSave(changed){let h=+$('frHint').value,w=+$('frWarn').value;
+  if(w>=h){if(changed=='h'){w=h-1;$('frWarn').value=w}else{h=w+1;$('frHint').value=h}toast('Warnung muss unter dem Hinweis liegen – angepasst')}
+  autoSave('frT',{frHint:h,frWarn:w},'Frischwasser: Hinweis unter '+h+' °C, Warnung unter '+w+' °C',300)}
+$('frHint').onchange=()=>frSave('h');$('frWarn').onchange=()=>frSave('w');
+const awSave=()=>autoSave('awT',{awTemp:+$('awTemp').value,awHours:+$('awHours').value},'Abwasser: Warnung ab '+$('awHours').value+' h unter '+$('awTemp').value+' °C',300);
+$('awTemp').onchange=awSave;$('awHours').onchange=awSave;
+function frostRender(){const fo=S.frost||{},f=fo.fr||{},a=fo.aw||{},p=fo.prot;
+  const lf=f.en?f.lvl||0:0,la=a.en?a.lvl||0:0,l=Math.max(lf,la),box=$('frostBox');box.hidden=!l;box.classList.toggle('w2',l==2);
+  if(l){$('frostTitle').textContent=l==2?'Frostwarnung':'Frosthinweis';
+    const ef=$('frostFr');ef.hidden=!lf;
+    if(lf)ef.innerHTML='<b>Frischwasser:</b> '+(f.measured?'innen jetzt '+nf(f.now,1)+' °C.':'innen voraussichtlich bis '+nf(f.min,1)+' °C ('+f.minAt+'), unter '+(lf==2?f.warn:f.hint)+' °C ab '+f.from+'.')
+      +' Wasser ablassen oder Frostschutz-Heizen.';
+    const ea=$('frostAw');ea.hidden=!la;
+    if(la)ea.innerHTML='<b>Abwasser:</b> ab '+a.from+' '+a.len+' h unter '+a.temp+' °C (bis '+nf(a.min,1)+' °C). Abwassertank leeren und Ablassventil offen lassen (Eimer drunter).';
+    const show=!!(lf&&p&&S.mode=='off');$('frostHeatRow').hidden=!show;
+    if(show)$('frostHeatTxt').textContent=p.target+' °C bis '+p.until+' · ca. '+nf(p.fuel,1)+' l Diesel · ca. '+p.ah+' Ah'}
+  // Einstellungsseite
+  $('frNow').textContent=f.now!=null?fmtT(f.now):'– (Heizung antwortet nicht)';
+  $('frMin').textContent=f.run?'Heizung läuft dauerhaft':f.min!=null?fmtT(f.min)+' ('+f.minAt+')':fo.fc?'–':'keine Vorhersage (Internet, Standort, Uhrzeit?)';
+  $('frTau').textContent=nf(fo.tau,1)+' h'+(fo.tauN?' (gelernt, '+fo.tauN+' Messungen)':' (Standardwert, noch nicht gelernt)')}
+$('frostHeat').onclick=async()=>{const p=S.frost&&S.frost.prot;if(!p)return;
+  if(!confirm('Frostschutz-Heizen: '+p.target+' °C bis '+p.until+' (ca. '+nf(p.fuel,1)+' l Diesel, ca. '+p.ah+' Ah)?\n\nNur im Freien – nicht in einer geschlossenen Garage.'))return;
+  try{await api('/api/frostheat',{});toast('Frostschutz-Heizen gestartet');setTimeout(refresh,300)}catch(e){toast('Fehler: '+e.message)}};
 function mSave(){autoSave('maint',()=>({maintMode:+$('mMode').value,maintDays:+$('mDays').value,maintRunMin:+$('mRun').value,maintAt:$('mAt').value}),'Wartungslauf gespeichert')}
 $('mMode').onchange=()=>{mAutoUI();mSave()};['mDays','mRun','mAt'].forEach(id=>$(id).onchange=mSave);
 async function maintRun(){try{await api('/api/maint/run',{});toast('Wartungslauf gestartet');setTimeout(refresh,300)}catch(e){toast('Fehler: '+e.message)}}
@@ -2064,6 +2140,9 @@ function setSummaries(){
     const e=S.eco||{};
     put('system','Sparmodus '+['aus','automatisch','an'][e.mode??1]+(e.active?' (spart gerade)':e.low?' (Batterie niedrig)':'')+(S.timeValid?'':' · Uhrzeit unbekannt'),S.timeValid?'':'warn');
     put('victron',!SET||!SET.vicEn?'aus':S.vic&&S.vic.wait?S.vic.wait:S.vic&&S.vic.pv!=null?S.vic.pv+' W · heute '+vicNum(S.vic.yt,2,' kWh'):'an',S.vic&&S.vic.wait&&/passt nicht|fehlt|keine Daten/i.test(S.vic.wait)?'warn':'');
+    {const fo=S.frost||{},f=fo.fr||{},a=fo.aw||{},l=Math.max(f.en?f.lvl||0:0,a.en?a.lvl||0:0);
+     put('frost',!f.en&&!a.en?'aus':l==2?'Warnung'+(f.lvl&&f.en?' Frischwasser':'')+(a.lvl&&a.en?(f.lvl&&f.en?' und':'')+' Abwasser':''):l==1?'Hinweis – Frost möglich':
+       [f.en?'Frischwasser':'',a.en?'Abwasser':''].filter(x=>x).join(' + ')+' · keine Frostgefahr'+(fo.fc?'':' (keine Vorhersage)'),l==2?'bad':l==1||!fo.fc?'warn':'')}
     put('erweitert',S.sniff?'Mithören läuft':'W-Bus-Diagnose, Messwerte, Mithören',S.sniff?'warn':'');
   }
   if(SET){
