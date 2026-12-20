@@ -1774,7 +1774,7 @@ function lineChart(box,d,o){
   const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
   let vals=[];o.series.forEach(se=>se.v.forEach(v=>{if(v!=null)vals.push(v)}));(o.lines||[]).forEach(l=>vals.push(l.v));
   if(!vals.length){box.innerHTML=`<p class="hint">Noch keine Daten. Der Verlauf füllt sich mit einem Punkt ${week?'alle 10 Minuten':'pro Minute'}.</p>`;return}
-  let lo=Math.min(...vals),hi=Math.max(...vals);if(o.zero!=null){lo=0;hi=Math.max(hi,o.zero)}else if(hi-lo<o.minSpan){const m=(hi+lo)/2;lo=m-o.minSpan/2;hi=m+o.minSpan/2}
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(o.range){lo=o.range[0];hi=o.range[1]}else if(o.zero!=null){lo=0;hi=Math.max(hi,o.zero)}else if(hi-lo<o.minSpan){const m=(hi+lo)/2;lo=m-o.minSpan/2;hi=m+o.minSpan/2}
   const tk=ticks(lo,hi,4);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);const Y=v=>T+ih-(v-lo)/(hi-lo)*ih;
   let g='';tk.forEach(v=>{if(v<lo-1e-9||v>hi+1e-9)return;const y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt(v)}</text>`});
   if(span>8*86400){ // Monat: Raster und Datum an jedem Montag
@@ -1879,14 +1879,22 @@ async function loadLines(){const r=RANGE=='1y'?'30d':RANGE;
   const step=REMOTE?{'24h':10,'7d':9,'30d':6}[r]:{'24h':10,'7d':1,'30d':1}[r];
   const h=await api('/api/history',{range:r,step});CH.hist=h;const bt=S&&S.batt,txt=RT[r];
   lineChart($('chTemp'),h,{series:[{n:'Heizgerät',c:C_HEAT,v:h.tin},{n:'Außen',c:C_OUT,v:h.tout},{n:'Ziel',c:C_VOLT,v:h.z||[],dash:true,stepLine:true}],power:h.p,minSpan:6,fmt:(v,full)=>full?nf(v,1)+' °C':nf(v,0)+'°',aria:'Temperaturverlauf '+txt});
-  lineChart($('chVolt'),h,{series:[{n:'Spannung',c:C_VOLT,v:h.v}],lines:bt?[{v:bt.warn,c:'var(--warn)'},{v:bt.off,c:'var(--bad)'}]:[],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Spannungsverlauf '+txt});
-  if(ST&&ST.solar)try{await loadSolLines(r,txt)}catch(e){const t='<p class="hint">Solarverlauf nicht verfügbar: '+e.message+'</p>';$('chPvW').innerHTML=t;$('chPvV').innerHTML=''}}
-async function loadSolLines(r,txt){
+  // Solarverlauf zuerst holen: Bordspannung und Batteriespannung laut Laderegler bekommen dieselbe Skala
+  let sol=null,solErr=null;if(ST&&ST.solar)try{sol=await loadSolHist(r)}catch(e){solErr=e}
+  const vr=voltRange([h.v,sol?sol.v:[]],bt?[bt.warn,bt.off]:[]);
+  lineChart($('chVolt'),h,{series:[{n:'Spannung',c:C_VOLT,v:h.v}],lines:bt?[{v:bt.warn,c:'var(--warn)'},{v:bt.off,c:'var(--bad)'}]:[],range:vr,minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Spannungsverlauf '+txt});
+  if(sol)drawSolLines(sol,txt,vr);
+  else if(solErr){const t='<p class="hint">Solarverlauf nicht verfügbar: '+solErr.message+'</p>';$('chPvW').innerHTML=t;$('chPvV').innerHTML=''}}
+// gemeinsamer Bereich für beide Spannungs-Diagramme (mindestens 1 V hoch); null = keine Werte
+function voltRange(arrs,extra){const v=[...extra];arrs.forEach(a=>(a||[]).forEach(x=>{if(x!=null)v.push(x)}));if(!v.length)return null;
+  let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}return[lo,hi]}
+async function loadSolHist(r){
   // Fernzugriff (8 KB je MQTT-Nachricht): wie beim Temperaturverlauf weniger Punkte
   const step=REMOTE?{'24h':10,'7d':9,'30d':6}[r]:{'24h':5,'7d':1,'30d':1}[r];
-  const h=await api('/api/solarhist',{range:r,step});h.f=h.t.map(()=>0);CH.sol=h;
+  const h=await api('/api/solarhist',{range:r,step});h.f=h.t.map(()=>0);CH.sol=h;return h}
+function drawSolLines(h,txt,vr){
   lineChart($('chPvW'),h,{series:[{n:'Solarleistung',c:C_SUN,v:h.pv}],zero:(SET&&SET.pvWp)||100,fmt:v=>nf(v,0)+' W',aria:'Solarleistung '+txt});
-  lineChart($('chPvV'),h,{series:[{n:'Batterie',c:C_VOLT,v:h.v}],minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Batteriespannung laut Laderegler '+txt})}
+  lineChart($('chPvV'),h,{series:[{n:'Batterie',c:C_VOLT,v:h.v}],range:vr,minSpan:1,fmt:(v,full)=>nf(v,full?2:1)+' V',aria:'Batteriespannung laut Laderegler '+txt})}
 function rangeUi(){document.querySelectorAll('#stRange button').forEach(b=>b.classList.toggle('act',b.dataset.r==RANGE));
   document.querySelectorAll('#tab-stat .rtxt').forEach(e=>e.textContent=e.classList.contains('lt')&&RANGE=='1y'?RT['30d']:RT[RANGE]);$('stLineHint').hidden=RANGE!='1y'}
 document.querySelectorAll('#stRange button').forEach(b=>b.onclick=async()=>{if(RANGE==b.dataset.r)return;RANGE=b.dataset.r;try{localStorage.setItem('sh_strange',RANGE)}catch(e){}

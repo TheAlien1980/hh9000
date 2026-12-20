@@ -1,7 +1,7 @@
 {
- "version": "3.38.0",
+ "version": "3.38.1",
  "file": "firmware.bin",
- "size": 2151632,
- "sha256": "855ff5389d6832095b3acc741ae5b4e11ed05395e117c6496d8d7b5dd260bd7e",
- "notes": "Neu: Frostwarnung für das Wasser im Fahrzeug. Frischwasser (innen): Aus der Wettervorhersage (48 h) und dem gelernten Auskühlverhalten des Fahrzeugs wird die Innentemperatur vorausberechnet – Hinweis/Warnung unter einstellbaren Grenzen, Knopf „Frostschutz-Heizen“ (5 °C bis zum Ende der Frostnacht, nie automatisch). Abwasser (außen): Warnung bei mehreren Stunden Frost. Anzeige auf Startseite, Display (Schneeflocke, Info-Seite) und in Home Assistant. Einstellungen › Frostwarnung."
+ "size": 2151936,
+ "sha256": "6152ae3bcc83558152e13a73be7eafa2d91717cbbd949fa391ad5afcc5bd14e5",
+ "notes": "Statistik: „Bordspannung“ und „Batteriespannung laut Laderegler“ haben jetzt immer dieselbe Skala, damit man sie direkt vergleichen kann."
 }
