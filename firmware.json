@@ -1,7 +1,7 @@
 {
- "version": "3.38.1",
+ "version": "3.39.0",
  "file": "firmware.bin",
- "size": 2151936,
- "sha256": "6152ae3bcc83558152e13a73be7eafa2d91717cbbd949fa391ad5afcc5bd14e5",
- "notes": "Statistik: „Bordspannung“ und „Batteriespannung laut Laderegler“ haben jetzt immer dieselbe Skala, damit man sie direkt vergleichen kann."
+ "size": 2156208,
+ "sha256": "e2eab21da2ccec16c6bea43ae8246b391a54e73845bd105b674c9eaac52a05ac",
+ "notes": "Frostschutz-Heizen startet jetzt erst kurz bevor es innen laut Vorhersage unter 5 °C geht (30 min vorher) – ist es schon so kalt oder fehlt die Vorhersage, sofort. Der Plan steht auf der Startseite und lässt sich bis zum Start abbrechen; bei kälterer Vorhersage wird der Start vorverlegt. Home Assistant: zusätzlich „Frostschutz-Heizen abbrechen“ und „Frostschutz-Heizen geplant“."
 }
