@@ -1,7 +1,7 @@
 {
- "version": "3.39.1",
+ "version": "3.40.0",
  "file": "firmware.bin",
- "size": 2156784,
- "sha256": "62952df5d32d124154227793a256ee6cfb9dc95fe8f4b2320fa111f95007b8f8",
- "notes": "Display: geplantes Frostschutz-Heizen wird angezeigt – Schneeflocke in der Statuszeile (orange, auch ohne Warnung) und auf der Frost-Info-Seite „Frostschutz ab heute 23:30“. Hauptgerät und Zweitdisplay brauchen beide diese Version."
+ "size": 2158512,
+ "sha256": "432901e22d1b95708d337e5a6da1238185a9a93d3b9f9da2592a0821ab3e2c3b",
+ "notes": "Display: Frostschutz-Heizen lässt sich jetzt auch am Display planen und abbrechen – im Menü erscheint bei einem Frischwasser-Hinweis „Frostschutz-Heizen“ (bzw. „Frostschutz abbrechen“, wenn geplant), mit Bestätigungsseite (Startzeit, Ende, Diesel/Strom). Geht auch am Zweitdisplay. Hauptgerät und Zweitdisplay brauchen beide diese Version."
 }
