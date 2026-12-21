@@ -1,7 +1,7 @@
 {
- "version": "3.39.0",
+ "version": "3.39.1",
  "file": "firmware.bin",
- "size": 2156208,
- "sha256": "e2eab21da2ccec16c6bea43ae8246b391a54e73845bd105b674c9eaac52a05ac",
- "notes": "Frostschutz-Heizen startet jetzt erst kurz bevor es innen laut Vorhersage unter 5 °C geht (30 min vorher) – ist es schon so kalt oder fehlt die Vorhersage, sofort. Der Plan steht auf der Startseite und lässt sich bis zum Start abbrechen; bei kälterer Vorhersage wird der Start vorverlegt. Home Assistant: zusätzlich „Frostschutz-Heizen abbrechen“ und „Frostschutz-Heizen geplant“."
+ "size": 2156784,
+ "sha256": "62952df5d32d124154227793a256ee6cfb9dc95fe8f4b2320fa111f95007b8f8",
+ "notes": "Display: geplantes Frostschutz-Heizen wird angezeigt – Schneeflocke in der Statuszeile (orange, auch ohne Warnung) und auf der Frost-Info-Seite „Frostschutz ab heute 23:30“. Hauptgerät und Zweitdisplay brauchen beide diese Version."
 }
