@@ -1877,7 +1877,7 @@ function drawBars(){const d=barData();if(!d.length)return;
   const tip=x=>`<b>${x.head}</b><br>Heizen ${fmtH(x.h)}${x.s!=null?' · '+x.s+(x.s==1?' Start':' Starts'):''}<br>Diesel ${nf(x.l,x.l<1?2:1)} l · ${nf(x.l*PRICE,2)} €`;
   barChart($('chHeat'),d.map(x=>({v:x.h,lbl:x.lbl,tip:tip(x)})),{color:C_HEAT,fmt:v=>nf(v,v%1?1:0)+' h',minMax:RANGE=='24h'?1:RANGE=='1y'?10:1,aria:'Heizstunden '+RT[RANGE]});
   barChart($('chFuel'),d.map(x=>({v:x.l,lbl:x.lbl,tip:tip(x)})),{color:C_PWR,fmt:v=>nf(v,v>0&&v<1?(v<0.1?2:1):0)+' l',minMax:RANGE=='24h'?0.1:RANGE=='1y'?2:0.2,aria:'Dieselverbrauch '+RT[RANGE]});
-  if(ST.solar)barChart($('chPv'),d.map(x=>({v:x.pv||0,lbl:x.lbl,tip:`<b>${x.head}</b><br>Solarertrag ${fmtKwh(x.pv||0)}${x.pm?'<br>Spitze '+x.pm+' W':''}`})),{color:C_SUN,fmt:v=>!v?'0':v<1?nf(v*1000,0)+' Wh':nf(v,v%1?1:0)+' kWh',minMax:RANGE=='24h'?0.1:RANGE=='1y'?10:0.5,aria:'Solarertrag '+RT[RANGE]})}
+  if(ST.solar)barChart($('chPv'),d.map(x=>({v:x.pv||0,lbl:x.lbl,tip:`<b>${x.head}</b><br>Solarertrag ${fmtKwh(x.pv||0)}${x.pm?'<br>Spitze '+x.pm+' W':''}`})),{color:C_SUN,fmt:v=>!v?'0':v<1?nf(v*1000,0)+' Wh':nf(v,v%1?1:0)+' kWh',minMax:0.1,aria:'Solarertrag '+RT[RANGE]})}
 function lineErr(e){const t='<p class="hint">Verlauf nicht verfügbar: '+e.message+(REMOTE?' – über den Fernzugriff ist die Datenmenge begrenzt, im WLAN geht es vollständig.':'')+'</p>';$('chTemp').innerHTML=t;$('chVolt').innerHTML=t}
 async function loadLines(){const r=RANGE=='1y'?'30d':RANGE;
   // Fernzugriff: eine MQTT-Nachricht ist auf 8 KB begrenzt -> max. ca. 120–145 Punkte (24 h: 10 min, 7 Tage: 90 min, 30 Tage: 6 h)

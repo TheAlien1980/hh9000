@@ -1,7 +1,7 @@
 {
- "version": "3.40.0",
+ "version": "3.40.1",
  "file": "firmware.bin",
  "size": 2158512,
- "sha256": "432901e22d1b95708d337e5a6da1238185a9a93d3b9f9da2592a0821ab3e2c3b",
- "notes": "Display: Frostschutz-Heizen lässt sich jetzt auch am Display planen und abbrechen – im Menü erscheint bei einem Frischwasser-Hinweis „Frostschutz-Heizen“ (bzw. „Frostschutz abbrechen“, wenn geplant), mit Bestätigungsseite (Startzeit, Ende, Diesel/Strom). Geht auch am Zweitdisplay. Hauptgerät und Zweitdisplay brauchen beide diese Version."
+ "sha256": "c41fa573b37aade6886d7af704cb2422bf7d5980dd279d8ab001e26fc58ad433",
+ "notes": "Statistik: Die Skala beim Solarertrag geht jetzt nur bis 100 Wh und wird erst größer, wenn höhere Werte da sind – so sind auch kleine Erträge im Winter gut zu sehen."
 }
